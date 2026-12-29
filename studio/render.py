@@ -33,8 +33,8 @@ def camera(task, t, detail=False):
     if task == "airpods":
         if detail or t > 0.512:
             return (
-                (0.060 - 0.090 * t, 0.080, 0.162),
-                (-0.014, 0.263, 0.034),
+                (-0.014 + 0.184 * np.sin(0.135), 0.264 - 0.184 * np.cos(0.135), 0.162),
+                (-0.014, 0.264, 0.034),
                 23 if detail else 27,
             )
         if t < 0.226:

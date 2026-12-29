@@ -1,6 +1,7 @@
-"""Non-learning controllers. Standard Gymnasium tasks and a paddle tracking study."""
+"""Non-learning controllers. Standard Gymnasium tasks and an RGB brick-breaking study."""
 
 import time
+from collections import deque
 
 import mujoco as mj
 import numpy as np
@@ -12,17 +13,93 @@ GYM = {
     "atari": "ALE/Breakout-v5",
 }
 
-# A separate 3-D instrument for ball and paddle telemetry, not used for Atari physics.
-COURT = """<mujoco><worldbody><light pos="0 0 1"/>
-<geom type="box" name="court" pos="0 0 -.012" size=".171 .148 .011" rgba=".045 .09 .15 1"/>
-<body name="paddle" pos="0 -.108 .006">
-<joint type="slide" axis="1 0 0"/>
-<geom name="bat" type="box" size=".016 .004 .005" rgba=".1 .92 .7 1"/>
-</body>
-<body name="ball" pos="0 0 .006">
-<joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 1 0"/><joint type="slide" axis="0 0 1"/>
-<geom name="signal" type="sphere" size=".0042" rgba="1 .45 .05 1"/>
-</body></worldbody></mujoco>"""
+# The court is a telemetry display. ALE runs the game and resolves every collision.
+ROWS, COLS = 6, 18
+TILES = slice(4, 4 + ROWS * COLS)
+SPARK_ANGLES = (5, 37, 61, 110, 142, 169, 208, 260, 304, 332)
+HIDDEN = -0.05
+PALETTE = ("fb607c", "ff9464", "ffd15c", "47d6ad", "42b8ef", "7978ff")
+
+
+def board_xy(x, y):
+    return (x - 79.5) * 0.002, (111 - y) * 0.00136
+
+
+def tile_xy(row, col):
+    return board_xy(11.5 + 8 * col, 59.5 + 6 * row)
+
+
+def court_xml():
+    elements = [
+        """<mujoco><default><geom contype="0" conaffinity="0"/></default>
+    <worldbody><light pos="0 0 1"/>
+    <geom type="box" name="court" pos="0 0 -.012" size=".171 .148 .011" rgba=".045 .09 .15 1"/>
+    <body name="paddle" pos="0 -.10812 .006">
+    <joint type="slide" axis="1 0 0"/>
+    <geom name="bat" type="box" size=".016 .0031 .004" rgba=".1 .92 .7 1"/>
+    </body>
+    <body name="ball" pos="0 0 .006">
+    <joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 1 0"/><joint type="slide" axis="0 0 1"/>
+    <geom name="signal" type="sphere" size=".0036" rgba="1 .45 .05 1"/>
+    </body>"""
+    ]
+    for row, color in enumerate(PALETTE):
+        rgb = " ".join(str(channel / 255) for channel in bytes.fromhex(color))
+        for col in range(COLS):
+            x, y = tile_xy(row, col)
+            elements.append(f"""<body name="tile_{row}_{col}" pos="{x} {y} .003">
+                <joint type="slide" axis="0 0 1"/>
+                <geom type="box" size=".00735 .00345 .0026" rgba="{rgb} 1"/></body>""")
+    for i, angle in enumerate(SPARK_ANGLES):
+        elements.append(f"""<body name="spark_{i}">
+        <joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 1 0"/><joint type="slide" axis="0 0 1"/>
+        <geom type="box" size="{0.0008 + 0.0005 * (i % 3)} .00055 .00055" euler="0 0 {angle}" rgba="1 .87 .55 1"/>
+        </body>""")
+    return "".join(elements) + "</worldbody></mujoco>"
+
+
+def read_court(rgb):
+    # A full cell spans 8 by 6 pixels. A passing ball covers at most eight.
+    play = rgb[32:189, 8:152]
+    cells = play[25:61, :, 0].reshape(ROWS, 6, COLS, 8)
+    tiles = np.count_nonzero(cells, axis=(1, 3)) > 24
+    # In the wall the ball takes on the color of each scanline, including in
+    # empty slots. Subtract the occupied area instead of looking for a red ball.
+    moving = play[..., 0] != 0
+    moving[25:61] &= ~tiles.repeat(6, axis=0).repeat(8, axis=1)
+    yy, xx = np.nonzero(moving)
+    ball = (float(xx.mean() + 8), float(yy.mean() + 32)) if len(xx) else None
+    bat = np.flatnonzero(rgb[191, 8:152, 0] > 172)
+    px = float(bat.mean() + 8) if len(bat) else 79.5
+    return px, ball, tiles
+
+
+def display_court(data, px, ball, tiles, frame, last_hit):
+    q = data.qpos
+    q[0] = board_xy(px, 191)[0]
+    if ball is None:
+        q[3] = HIDDEN
+    else:
+        q[1:3] = board_xy(*ball)
+        q[3] = 0
+    q[TILES] = np.where(tiles.ravel(), 0, HIDDEN)
+    chips = q[TILES.stop :].reshape(len(SPARK_ANGLES), 3)
+    chips[:, 2] = HIDDEN
+    if last_hit is None:
+        return
+    age = frame - last_hit["frame"]
+    if age < 20:
+        x, y = tile_xy(last_hit["row"], last_hit["col"])
+        for i, chip in enumerate(chips):
+            t = age / (14 + i % 3 * 3)
+            if t < 1:
+                a = np.radians(SPARK_ANGLES[i])
+                r = 0.003 + t * (0.012 + 0.006 * (i % 4))
+                chip[:] = (
+                    x + r * np.cos(a),
+                    y + r * np.sin(a),
+                    0.008 + 0.021 * t - 0.032 * t * t if age else HIDDEN,
+                )
 
 
 class Control:
@@ -35,14 +112,14 @@ class Control:
 
             gym.register_envs(ale_py)
             self.env = gym.make(GYM[task], frameskip=1)
-            self.m = mj.MjModel.from_xml_string(COURT)
+            self.m = mj.MjModel.from_xml_string(court_xml())
             self.d = mj.MjData(self.m)
         else:
             self.env = gym.make(GYM[task])
             self.m, self.d = self.env.unwrapped.model, self.env.unwrapped.data
         self.obs, self.info = self.env.reset(seed=seed)
         if task == "atari":
-            self.d.qpos[:] = [0.053, 0, 0, -0.05]
+            display_court(self.d, *read_court(self.obs), 0, None)
             mj.mj_forward(self.m, self.d)
 
     def __enter__(self):
@@ -93,22 +170,17 @@ def reach(obs):
 
 
 def atari(e, save):
-    # All estimates below come from RGB pixels, without access to emulator RAM.
-    o = e.obs
+    px, ball, tiles = read_court(e.obs)
     total = 0.0
-    last = None
-    hits = 0
+    returns = 0
+    flight = deque(maxlen=6)
     direction = 0
-    last_ball = None
+    last = None
     launch = True
     since_seen = 0
     lives = e.info["lives"]
+    broken = []
     for k in range(1, 1801):
-        red = (o[..., 0] > 172) & (o[..., 1] < 108)
-        paddle = np.flatnonzero(red[191, 8:152]) + 8
-        px = float(np.median(paddle)) if len(paddle) else 80.0
-        yy, xx = np.nonzero(red[93:189, 8:152])
-        ball = (float(xx.mean() + 8), float(yy.mean() + 93)) if len(xx) else None
         target = 80.0
         if ball:
             x, y = ball
@@ -117,39 +189,47 @@ def atari(e, save):
             if last:
                 dx, dy = x - last[0], y - last[1]
                 if dy < 0 and direction > 0 and last[1] > 177:
-                    hits += 1
+                    returns += 1
+                if dy * direction < 0:
+                    flight.clear()
                 if dy:
                     direction = dy
                 if dy > 0:
-                    predict = x + dx * (186 - y) / dy
-                    target = 79.5 + 70.5 - abs((predict - 9) % 282 - 141)
+                    # Estimate slope across several pixels to avoid reacting to raster jitter.
+                    if flight and dx * (x - flight[0][0]) < 0:
+                        flight.clear()
+                    x0, y0 = flight[0] if flight else last
+                    predict = x + (x - x0) * (187 - y) / (y - y0)
+                    target = 150 - abs((predict - 9) % 282 - 141)
+            flight.append(ball)
             last = ball
-            last_ball = ball
         else:
             since_seen += 1
-            last = None
+            flight.clear()
+            if since_seen >= 3:
+                last = None
+                direction = 0
         action = (
             1
             if launch or since_seen > 138
             else (2 if target - px > 3 else 3 if target - px < -3 else 0)
         )
-        launch = False
         o, r, term, trunc, info = e.env.step(action)
         total += r
-        if info["lives"] < lives:
-            launch = True
-            last_ball = None
+        launch = info["lives"] < lives
+        if launch:
+            flight.clear()
             last = None
             direction = 0
         lives = info["lives"]
-        bx, by = last_ball or (80.0, 93.0)
-        visible = last_ball is not None and since_seen <= 2
-        e.d.qpos[:] = [
-            (px - 79.5) * 0.002,
-            (bx - 79.5) * 0.002,
-            (136 - by) * 0.002,
-            0 if visible else -0.05,
-        ]
+        # The ball, gaps and paddle must all describe the same emulated frame.
+        px, ball, current = read_court(o)
+        for row, col in np.argwhere(tiles & ~current):
+            broken.append({"frame": k, "row": int(row), "col": int(col)})
+        tiles = current
+        # ALE can fully occlude the sprite behind the wall, edge or paddle
+        # for 1–3 frames. Hold the last observation through that short gap.
+        display_court(e.d, px, ball or last, tiles, k, broken[-1] if broken else None)
         e.d.time = k / 60
         mj.mj_forward(e.m, e.d)
         if save:
@@ -158,11 +238,14 @@ def atari(e, save):
             break
     return {
         "score": total,
-        "observed_returns": hits,
+        "observed_returns": returns,
+        "bricks_cleared": len(broken),
+        "bricks_remaining": int(tiles.sum()),
+        "impacts": broken,
         "lives": int(lives),
         "steps": k,
         "frameskip": 1,
-    }, hits >= 1
+    }, returns >= 1 and bool(broken)
 
 
 def evaluate_control(e, seed, save=None):

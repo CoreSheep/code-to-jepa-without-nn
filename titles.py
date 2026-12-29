@@ -7,7 +7,7 @@ TASK_NAMES = {
     "marker": "Place Two Pens in a Cup",
     "airpods": "Dock the Earbud and Close the Case",
     "penspin": "Five-Finger Pen Spin",
-    "atari": "Atari Ball Return",
+    "atari": "Atari Brick Breaker",
     "pendulum": "Balance the Inverted Pendulum",
     "reacher": "Reach the Target",
 }

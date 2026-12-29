@@ -98,23 +98,56 @@ def shell(w, d, height, r, bottom, top):
     return tm.Trimesh(pts, faces)
 
 
+# One profile drives both the visible bud and the matching negative in each half.
+BUD_HEAD = (
+    ((0, 0, 0), (0.0086, 0.0081, 0.0079), WHITE, 0.155),
+    ((0.004, 0.0003, 0.0009), (0.0065, 0.007, 0.0065), WHITE, 0.16),
+    ((0.009, 0.0003, 0.0007), (0.003, 0.0068, 0.0058), "e5e6e7", 0.51),
+    ((0.0114, 0, 0.0007), (0.0009, 0.0038, 0.0032), INK, 0.6),
+)
+
+
+def pod_cavity(lid):
+    clearance = 0.00085 if lid else 0.00065
+    unit_sphere = tm.creation.icosphere(subdivisions=4).vertices
+    points = np.vstack(
+        [
+            unit_sphere * (np.array(radii) + clearance) + center
+            for center, radii, _, _ in BUD_HEAD
+        ]
+    )
+    if not lid:
+        return tm.convex.convex_hull(points + [0.014, 0, 0.0355 - 0.0097])
+
+    # Sweep the head past the lip about the hinge, expressed in the flipped lid mesh.
+    pivot = points + [0.014, -0.014, 0.0355 - 0.0335]
+    sweep = []
+    for angle in np.linspace(0, 1.1, 21):
+        cloud = pivot @ Rotation.from_euler("x", angle).as_matrix().T
+        cloud = (cloud - [0, -0.014, 0.0146]) * [1, -1, -1]
+        sweep.append(cloud[cloud[:, 2] <= 0.0147])
+    return tm.convex.convex_hull(np.vstack(sweep))
+
+
 def pod_shell(lid):
     height = 0.0144 if lid else 0.0235
     part = shell(0.060, 0.028, height, 0.012, 0.0108 if lid else 0.009, 0.0008)
-    holes = []
-    for x in (-0.014, 0.014):
-        well = tm.creation.icosphere(subdivisions=4).apply_scale(
-            [0.0117, 0.0105, 0.0126 if lid else 0.017]
+    holes = [pod_cavity(lid)]
+    if not lid:
+        # A flared entrance guides the off-axis stem to the contact pad.
+        bore = tm.creation.revolve(
+            [
+                [0, 0.0026],
+                [0.0042, 0.0026],
+                [0.0042, 0.011],
+                [0.0059, 0.022],
+                [0, 0.022],
+            ],
+            sections=80,
         )
-        well.apply_translation([x, 0, height + 0.00035])
-        holes.append(well)
-        if not lid:
-            holes.append(
-                tm.creation.cylinder(0.0056, 0.019, sections=64).apply_translation(
-                    [x - 0.002, 0, 0.012]
-                )
-            )
-    return tm.boolean.difference([part, *holes], engine="manifold")
+        holes.append(bore.apply_translation([0.011, 0, 0]))
+    mirror = [hole.copy().apply_scale([-1, 1, 1]) for hole in holes]
+    return tm.boolean.difference([part, *holes, *mirror], engine="manifold")
 
 
 def letter_mesh(letter):
@@ -460,7 +493,7 @@ class Geometry:
                         self.box(
                             0, (x, 0, 0.001), (0.001, 0.237, 0.002), "4e7099", 0.0002
                         )
-                    for y in [-0.116, 0.116, 0.085]:
+                    for y in [-0.116, 0.116]:
                         self.box(
                             0, (0, y, 0.001), (0.292, 0.0009, 0.002), "4e7099", 0.0002
                         )
@@ -472,6 +505,21 @@ class Geometry:
                             "526784",
                             0,
                         )
+                    continue
+                if name.startswith("tile_"):
+                    self.box(b, p, g.size * 2, c, 0.0011, 0.26)
+                    self.box(
+                        b,
+                        (0, 0.00175, 0.00260),
+                        (0.0118, 0.00042, 0.00013),
+                        c,
+                        0.00005,
+                        0.28,
+                        4,
+                    )
+                    continue
+                if name.startswith("spark_"):
+                    self.box(b, p, g.size * 2, c, 0.00022, 0.25, 6, rot)
                     continue
                 if g.name in ["bat", "signal"]:
                     tag = 4
@@ -661,22 +709,20 @@ class Geometry:
         self.ell("case", (0, -0.01395, 0.033), (0.008, 0.00034, 0.001), "8d9394")
         for s in (-1, 1):
             self.ell(
-                "case", (0.014 * s, 0, 0.018), (0.0046, 0.0046, 0.002), "c19750", 0.2, 2
-            )
-            self.ell(
-                "lid", (0.014 * s, -0.014, 0.0103), (0.003, 0.003, 0.001), "b8bfc7"
+                "case",
+                (0.011 * s, 0, 0.0126),
+                (0.0035, 0.0035, 0.00055),
+                "c19750",
+                0.2,
+                2,
             )
         for b, s, origin in [("case", -1, (-0.014, 0, 0.0355)), ("bud", 1, Z)]:
 
             def at(x, y, z, origin=origin, s=s):
                 return np.array(origin) + (x * s, y, z)
 
-            self.ell(b, at(0, 0, 0), (0.0086, 0.0081, 0.0079), WHITE, 0.155)
-            self.ell(b, at(0.004, 0.0003, 0.0009), (0.0065, 0.007, 0.0065), WHITE, 0.16)
-            self.ell(
-                b, at(0.009, 0.0003, 0.0007), (0.003, 0.0068, 0.0058), "e5e6e7", 0.51
-            )
-            self.ell(b, at(0.0114, 0, 0.0007), (0.0009, 0.0038, 0.0032), INK, 0.6)
+            for center, radii, material, rough in BUD_HEAD:
+                self.ell(b, at(*center), radii, material, rough)
             self.cyl(b, at(-0.003, 0, -0.011), 0.00325, 0.0205, WHITE, 0.155)
             self.ell(
                 b, at(-0.003, 0, -0.0209), (0.00325, 0.00325, 0.00145), STEEL, 0.26, 2

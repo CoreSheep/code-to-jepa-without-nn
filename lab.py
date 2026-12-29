@@ -25,6 +25,10 @@ GROUPS = {"all": (*ROBOTS, "atari"), "robots": ROBOTS, "control": tuple(GYM)}
 
 
 def components(task):
+    if task == "airpods":
+        from docking import DockingScene, evaluate_docking
+
+        return DockingScene, evaluate_docking
     if task == "penspin":
         return Spin, evaluate_spin
     if task in GYM:
@@ -133,7 +137,7 @@ def trial(task, args, folder, log):
         if args.video or args.studio:
             from studio.render import export
 
-            default_speed = {"penspin": 0.25, "reacher": 0.5}.get(task, 4)
+            default_speed = {"penspin": 0.25, "reacher": 0.5, "atari": 2}.get(task, 4)
             speed = args.speed or (
                 1 if args.studio and task != "penspin" else default_speed
             )

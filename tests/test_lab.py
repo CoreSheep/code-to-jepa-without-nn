@@ -43,7 +43,7 @@ class LocalTrials(unittest.TestCase):
         self.assertEqual(
             [title(key)[0] for key in main], [f"{k:02d}" for k in range(1, 8)]
         )
-        self.assertEqual(title("atari"), ("07", "Atari Ball Return"))
+        self.assertEqual(title("atari"), ("07", "Atari Brick Breaker"))
 
     def test_registered_controllers(self):
         self.assertEqual(len(TASKS), 9)
@@ -58,6 +58,121 @@ class LocalTrials(unittest.TestCase):
                     self.assertEqual(result["end"]["reward"], 1000)
                 if task == "atari":
                     self.assertGreater(result["end"]["score"], 0)
+
+    def test_ball_does_not_replace_a_brick_in_an_empty_cell(self):
+        from control import read_court
+
+        factory, _ = components("atari")
+        with factory("atari", 40100) as e:
+            frame = e.obs.copy()
+            _, ball, full = read_court(frame)
+            self.assertTrue(full.all())
+            self.assertIsNone(ball)
+            # Even in the red row, a ball in an empty slot is still identifiable.
+            frame[57:63, 24:32] = 0
+            frame[58:62, 27:29] = frame[57, 8]
+            _, ball, tiles = read_court(frame)
+            self.assertEqual(ball, (27.5, 59.5))
+            self.assertEqual(np.argwhere(~tiles).tolist(), [[0, 2]])
+            # On blue scanlines ALE draws the ball in blue as well.
+            frame = e.obs.copy()
+            frame[87:93, 24:32] = 0
+            frame[88:92, 27:29] = frame[87, 8]
+            _, ball, tiles = read_court(frame)
+            self.assertEqual(ball, (27.5, 89.5))
+            self.assertEqual(np.argwhere(~tiles).tolist(), [[5, 2]])
+
+    def test_ale_impacts_leave_visible_gaps(self):
+        factory, score = components("atari")
+        with factory("atari", 40100) as e:
+            tiles = np.array(
+                [[e.m.body(f"tile_{r}_{c}").id for c in range(18)] for r in range(6)]
+            )
+            frames = [e.d.xpos.copy()]
+            result, _ = score(e, 40100, lambda data, k: frames.append(data.xpos.copy()))
+            positions = np.array(frames)
+            alive = positions[:, tiles, 2] > 0
+            # Verify transitions on the actual rendered bodies and proximity of the ball.
+            events = result["end"]["impacts"]
+            self.assertGreater(len(events), 1)
+            self.assertEqual(result["end"]["bricks_remaining"], 108 - len(events))
+            self.assertEqual(result["end"]["bricks_cleared"], len(events))
+            self.assertFalse((~alive[:-1] & alive[1:]).any())
+            self.assertEqual(
+                np.argwhere(alive[:-1] & ~alive[1:]).tolist(),
+                [[hit["frame"] - 1, hit["row"], hit["col"]] for hit in events],
+            )
+            for hit in events:
+                k = hit["frame"]
+                tile = tiles[hit["row"], hit["col"]]
+                ball = positions[k - 1 : k + 1, e.m.body("ball").id, :2]
+                distance = np.linalg.norm(ball - positions[k - 1, tile, :2], axis=1)
+                self.assertGreater(positions[k, e.m.body("ball").id, 2], 0)
+                self.assertLess(distance.min(), 0.016)
+                self.assertGreater(positions[k + 2, e.m.body("spark_0").id, 2], 0)
+
+    def test_seat_only_acts_inside_socket(self):
+        factory, score = components("airpods")
+        with factory("airpods", 40100) as e:
+            self.assertIsNone(e.seat_force())
+            pose = e.d.joint("bud_free").qpos
+            pose[3:] = e.d.body("case").xquat
+            for offset in ((0, 0, 0.016), (0.006, 0, 0), (0, 0.006, 0)):
+                pose[:3] = e.d.site("socket").xpos + offset
+                mj.mj_forward(e.m, e.d)
+                self.assertIsNone(e.seat_force())
+            result, _ = score(e, 40100)
+            self.assertTrue(result["pass_trial"], result)
+            self.assertTrue(result["end"]["aligned_open"])
+            worst = result["end"]["max_seated_error"]
+            self.assertLess(worst["rotation_deg"], 1)
+            self.assertLess(max(worst["height_mm"], worst["lateral_mm"]), 0.25)
+            self.assertFalse(e.d.xfrc_applied.any())
+            # Reproduce the original tilted drop. The loose upstream check accepted it.
+            with patch.object(e, "seat_force", return_value=None):
+                tilted, _ = score(e, 40100)
+            self.assertTrue(tilted["seated"])
+            self.assertFalse(tilted["pass_trial"])
+
+    def test_mirrored_pockets_clear_both_heads_and_stems(self):
+        import trimesh as tm
+
+        from studio.geometry import BUD_HEAD, ball, pod_shell
+
+        head = tm.convex.convex_hull(
+            np.vstack([ball(radii).vertices + p for p, radii, *_ in BUD_HEAD])
+        )
+        base = pod_shell(False).apply_translation([0, 0, 0.0097])
+        lid = (
+            pod_shell(True)
+            .apply_scale([1, -1, -1])
+            .apply_translation([0, -0.014, 0.0146])
+        )
+        for side in (-1, 1):
+            bud = (
+                head.copy()
+                .apply_scale([side, 1, 1])
+                .apply_translation([side * 0.014, 0, 0.0355])
+            )
+            stem = tm.creation.cylinder(0.00325, 0.0205).apply_translation(
+                [side * 0.011, 0, 0.0245]
+            )
+            self.assertTrue(
+                tm.boolean.intersection([stem, base], engine="manifold").is_empty
+            )
+            self.assertTrue(
+                tm.boolean.intersection([bud, base], engine="manifold").is_empty
+            )
+            for angle in np.linspace(-1.82, 0.01, 18):
+                turn = tm.transformations.rotation_matrix(angle, [1, 0, 0])
+                top = (
+                    lid.copy()
+                    .apply_transform(turn)
+                    .apply_translation([0, 0.014, 0.0335])
+                )
+                self.assertTrue(
+                    tm.boolean.intersection([bud, top], engine="manifold").is_empty
+                )
 
     def test_pen_needs_moving_fingers(self):
         with Spin("penspin", 40100) as e:
