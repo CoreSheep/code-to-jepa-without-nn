@@ -60,6 +60,10 @@ def resample(m, record, speed, fps, hold=0.45):
 
 def trial(task, args, folder):
     factory, scorer = components(task)
+    if task == "tracking" and args.reactive:
+        from tracking import evaluate_reactive
+
+        scorer = evaluate_reactive
     with ExitStack() as stack:
         scene = stack.enter_context(factory(task, args.seed))
         window = None
@@ -125,7 +129,14 @@ def main():
     mode.add_argument("--video", action="store_true", help="导出 4K 60 fps HEVC")
     parser.add_argument("--hd", action="store_true", help="导出 1080p 60 fps")
     parser.add_argument("--speed", type=int, choices=[1, 2, 4], help="指定播放倍速")
+    parser.add_argument(
+        "--reactive",
+        action="store_true",
+        help="用 RGB 位移和静止检测触发 tracking 抓取",
+    )
     args = parser.parse_args()
+    if args.reactive and args.task not in ("all", "robots", "tracking"):
+        parser.error("--reactive 仅用于 tracking、robots 或 all")
     folder = ROOT / "output" / f"{args.task}-{args.seed}-{time.time_ns()}"
     folder.mkdir(parents=True)
     tasks = GROUPS.get(args.task, [args.task])

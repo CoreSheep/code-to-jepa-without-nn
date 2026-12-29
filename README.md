@@ -19,6 +19,7 @@ cd code-to-jepa-without-nn
 | 命令 | 用途 |
 | --- | --- |
 | `./run.sh airpods --studio` | 重新计算轨迹，在 Metal 窗口循环播放。拖动旋转，滚动缩放，空格暂停，左右箭头逐帧，R 复位，Esc 关闭 |
+| `./run.sh tracking --reactive --studio` | 用 RGB 画面判断 J 的移动与停顿，观看机械臂四次重新抓取 |
 | `./run.sh jepa --show` | 在 MuJoCo 原生窗口查看实时物理过程与简化场景 |
 | `./run.sh penspin --video --speed 1` | 导出转笔原速录像 |
 | `./run.sh robots --video` | 导出六项操作的分段录像和总片 |
@@ -46,12 +47,29 @@ Atari 使用 [ALE 标准环境](https://ale.farama.org/environments/breakout/)�
 
 转笔时笔是自由刚体，初始已放在指间。两个活动指和带电机的拇指滚动接触面共同驱动笔。它是专用三指结构，与人的五指解剖结构有差异。仿真每 0.5 ms 处理一次接触，每 20 ms 记录一次姿态和接触。没有焊接笔杆或直接设置运动中的笔位姿。
 
+### 视觉触发的干扰恢复
+
+`./run.sh tracking --reactive` 保留上游的四次抓放动作，改用视觉反馈决定何时开始每一次抓取。等待期间每 100 ms 读取一张头部相机的 RGB 图像。首次以起始蓝色像素质心为参照，之后以目标位置的标定质心作参照。位移至少 25 mm 且连续五帧中各次质心与末次相差均小于 0.5 mm 时，使用最新图像计算抓点。蓝色像素不足会清空静止计数。该策略仍假定固定相机、蓝色 J 和四次干扰，抓取期间按已算出的轨迹执行。
+
+`results.jsonl` 中的 `rgb_times`、`trigger_s` 和 `cycles` 分别记录观察时刻、出手时刻和四个检查点的结果。运行 `./run.sh all --reactive --video` 可以在合辑中采用这套策略。省略 `--reactive` 可对照原来按固定时间观察的版本。
+
 ## 画面与物理
 
 - `lab.py` 调度任务、记录实际姿态、用 MuJoCo 的关节空间插值为 60 fps。日志 `results.jsonl` 中每行一个任务，`pass_trial` 表示是否通过，`end` 给出度量。
 - `studio/geometry.py` 根据机器人刚体坐标组装展示网格。耳机盒有圆角壳、左右凹槽、铰链、指示灯、耳塞、柄和传感器。其余场景增加木纹、分色机械臂、立体字母、魔方贴片和杯身细节。
 - `studio/lab.metal` 和 `studio/metal.mm` 负责阴影、环境遮蔽、材质高光和本机硬件编码。观看相机与控制相机独立。升级的展示模型不会改变原来的碰撞几何、物体质量或输入策略的图像。
-- MuJoCo 用其接触求解器推进物理状态。LQR 直接求解矩阵方程。两者都不使用可训练网络或通过损失函数更新参数的过程。
+- MuJoCo 采用 Newton 求解器计算接触和约束力。LQR 直接求解矩阵方程。两者都不使用可训练网络或通过损失函数更新参数的过程。
+
+## 本地验证
+
+完成包含 Luna 的安装后，在根目录执行以下命令。
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+./run.sh all --seed 2026
+```
+
+测试会实际运行九个任务，检查控制器直接导入的库、MuJoCo 求解器、四次视觉恢复、姿态插值以及 4K HEVC 文件的帧率和尺寸。负对照固定指关节指令，验证自由笔杆无法自行转圈。依赖检查用于提示代码评审，手写算法仍需阅读源代码确认。控制入口在 `sim/policy.py`、`tracking.py`、`penspin.py` 和 `control.py`。
 
 ## 来源与复现边界
 

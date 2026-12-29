@@ -219,10 +219,10 @@ def evaluate_spin(e, seed, save=None, debug=False):
     angles = np.degrees(np.unwrap(trace[:, :2], axis=0))
     delta = angles[-1] - angles[0]
     end = {
-        "orbit_deg": round(delta[0], 2),
-        "pen_deg": round(delta[1], 2),
-        "thumb_contact": round(trace[:, 4].mean(), 3),
-        "peak_drift_mm": round(np.max(abs(trace[:, 2] - HOME)) * 1000, 2),
+        "orbit_deg": round(float(delta[0]), 2),
+        "pen_deg": round(float(delta[1]), 2),
+        "thumb_contact": round(float(trace[:, 4].mean()), 3),
+        "peak_drift_mm": round(float(np.max(abs(trace[:, 2] - HOME))) * 1000, 2),
     }
     ok = (
         np.all(abs(delta - 360) < 8)
