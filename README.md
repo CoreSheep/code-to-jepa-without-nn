@@ -1,6 +1,6 @@
 # Heuristic Learning for Robotics and Atari
 
-[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md)
+[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [Junhan’s 5 JEPA tasks][junhan]
 
 Seven simulated tasks run locally on **16.47 KiB of policy code**. The controllers use no neural networks or gradient descent.
 
@@ -41,6 +41,7 @@ python3 verify.py                  # Check the recorded results offline
 ./run.sh all --reactive --video    # Export 4K at 60 fps
 ```
 
+[junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
 [videos]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/tag/m4-demos-v1
 [reel]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/all-seven.mp4
