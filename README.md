@@ -2,8 +2,6 @@
 
 [**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md)
 
-Junhan’s five JEPA tasks ([watch on X][junhan]) got me wondering how far I could get with simple rules.
-
 Seven simulated tasks run locally on **16.47 KiB of policy code**. The controllers use no neural networks or gradient descent.
 
 Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
@@ -42,6 +40,11 @@ python3 verify.py                  # Check the recorded results offline
 ./run.sh penspin --studio          # Open an interactive replay
 ./run.sh all --reactive --video    # Export 4K at 60 fps
 ```
+
+## References
+
+- Junhan — [Five JEPA tasks on X][junhan]
+- Jiayi Weng — [*Beating Neural Nets with Code*][weng]
 
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
