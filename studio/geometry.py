@@ -15,7 +15,7 @@ WHITE = "f8f8f6"
 PEARL = "e6e8e9"
 INK = "161c24"
 STEEL = "abb5bf"
-WARM = "e2c6a4"
+WARM = "d1aa80"
 
 
 def unit(v):
@@ -38,6 +38,9 @@ def soft_normals(mesh, angle=46):
         vn,
         fn[:, None, :],
     )
+    # Planar end faces must not interpolate side normals across the cap.
+    planar = np.abs(fn[:, 2]) > 0.9999999
+    normals[planar] = fn[planar, None, :]
     return (
         tri.reshape(-1, 3),
         normals.reshape(-1, 3),
@@ -168,6 +171,60 @@ class Geometry:
         self.v = []
         self.f = []
         self.n = 0
+        if task == "penspin":
+            from .hand import build
+
+            self.box(
+                0, (0, 0.04, -0.026), (1.65, 0.72, 0.044), "ad7a57", 0.006, 0.67, 1
+            )
+            self.box(0, (0, 0.01, -0.002), (0.39, 0.30, 0.004), "39434a", 0.002, 0.7, 3)
+            for x in (-0.185, 0.185):
+                self.box(
+                    0,
+                    (x, 0.01, 0.00003),
+                    (0.0005, 0.26, 0.00012),
+                    "788186",
+                    0.00005,
+                    0.67,
+                    3,
+                )
+            for y in (-0.124, 0.144):
+                self.box(
+                    0,
+                    (0, y, 0.00003),
+                    (0.37, 0.0005, 0.00012),
+                    "788186",
+                    0.00005,
+                    0.67,
+                    3,
+                )
+            self.panel(0.42)
+            # Machined calibration rings in the pad around the wrist.
+            for rad in [0.071, 0.072, 0.097]:
+                self.add(
+                    0,
+                    tm.creation.torus(
+                        rad, 0.00022, major_sections=192, minor_sections=6
+                    ),
+                    (0, 0.025, 0),
+                    "727c80",
+                    0.56,
+                    3,
+                )
+            for i in range(60):
+                a = pi * i / 30
+                self.box(
+                    0,
+                    (0.093 * cos(a), 0.025 + 0.093 * sin(a), 0.00003),
+                    (0.005 if i % 5 == 0 else 0.002, 0.0006, 0.00005),
+                    "838d93",
+                    0,
+                    0.45,
+                    3,
+                    Rotation.from_euler("z", a).as_matrix(),
+                )
+            build(self)
+            return
         self.base(m)
         if task == "airpods":
             self.earphones()
@@ -238,6 +295,9 @@ class Geometry:
                 continue
             if name == "world" and abs(p[0]) > 0.59 and p[2] > 0.1:
                 continue
+            if g.name == "back":
+                self.panel(p[1] - 0.016)
+                continue
             if g.name == "desk":
                 self.box(b, p, g.size * 2, WARM, 0.006, 0.72, 1)
                 if self.task == "airpods":
@@ -304,12 +364,6 @@ class Geometry:
                 else:
                     self.box(b, p, g.size * 2, "14171b", 0.0016, 0.35, rot=rot)
                 continue
-            if self.task == "penspin":
-                if abs(c[0] - 0.49) < 0.05:
-                    tag = 2
-                if max(c) < 0.3:
-                    c = "292e35"
-                r = 0.27
             if self.task == "reacher":
                 if g.name == "ground":
                     self.box(0, (0, 0, -0.018), (1.6, 1.6, 0.035), "e2e1da", 0.006)
@@ -343,11 +397,53 @@ class Geometry:
                     c = "21c7a6"
             if self.task == "pendulum":
                 if g.name == "cart":
-                    self.box(0, (0, 0.36, 0.25), (5, 0.12, 3), "d2d4d7", 0.01)
+                    self.box(0, (0, 0.36, 0.25), (5, 0.12, 3), "53606a", 0.01)
+                    for i in range(-10, 11):
+                        self.box(
+                            0,
+                            (i * 0.1, 0.296, 0.26),
+                            (0.0024, 0.001, 0.79),
+                            "637179",
+                            0,
+                        )
+                        self.box(
+                            0, (0, 0.295, i * 0.1), (2, 0.001, 0.0024), "637179", 0
+                        )
+                    self.box(0, (0, 0.294, 0.31), (0.002, 0.001, 0.83), "cfdbdb", 0)
+                    for side in (-1, 1):
+                        self.box(
+                            0,
+                            (side * 1.0, 0, -0.045),
+                            (0.10, 0.18, 0.16),
+                            "4b5864",
+                            0.015,
+                            0.29,
+                            2,
+                        )
+                        self.box(
+                            0,
+                            (side * 1.0, 0, 0.034),
+                            (0.056, 0.136, 0.013),
+                            "eb8547",
+                            0.005,
+                        )
                     self.box(0, (0, 0, -0.16), (5, 3, 0.07), WARM, 0.01, 0.58, 1)
                     self.box(b, (0, 0, 0), (0.35, 0.21, 0.18), "303e52", 0.035)
                     self.cyl(b, (0, -0.115, 0), 0.067, 0.03, STEEL, 0.26, 2, X)
-                    self.cyl(b, (0, -0.135, 0), 0.03, 0.012, INK, 0.26, 0, X)
+                    self.cyl(b, (0, -0.15, 0), 0.032, 0.012, INK, 0.26, 0, X)
+                    self.cyl(b, (0, -0.159, 0), 0.015, 0.009, "ef8848", 0.26, 2, X)
+                    for side in (-1, 1):
+                        for z in (-0.05, 0.05):
+                            self.cyl(
+                                b,
+                                (0.14 * side, -0.106, z),
+                                0.008,
+                                0.007,
+                                STEEL,
+                                0.26,
+                                2,
+                                X,
+                            )
                     continue
                 if g.name == "rail":
                     c = STEEL
@@ -435,6 +531,61 @@ class Geometry:
                         0.22,
                         2,
                     )
+
+    def panel(self, y):
+        self.box(0, (0, y + 0.024, 0.25), (3.8, 0.045, 2.4), "293439", 0.004, 0.78)
+        for i in range(-10, 11):
+            x = i * 0.15
+            self.box(
+                0,
+                (x, y - 0.005, 0.24),
+                (0.146, 0.011, 1.35),
+                "444f58" if i % 3 else "374149",
+                0.003,
+                0.64,
+            )
+            if i % 4 == 1:
+                self.box(
+                    0, (x, y - 0.016, 0.44), (0.033, 0.016, 1.12), "1a2028", 0.004, 0.4
+                )
+                self.box(
+                    0,
+                    (x, y - 0.025, 0.44),
+                    (0.014, 0.002, 1.08),
+                    "b8dcee",
+                    0.0008,
+                    0.36,
+                    6,
+                )
+        self.box(
+            0, (0, y - 0.022, 0.022), (3.68, 0.041, 0.046), "1d252c", 0.005, 0.34, 2
+        )
+        if self.task in ("penspin", "airpods", "cube"):
+            self.box(
+                0,
+                (0, y - 0.043, 0.032),
+                (3.65, 0.002, 0.0032),
+                "efad6c",
+                0.0008,
+                0.4,
+                6,
+            )
+        self.box(
+            0, (0, y - 0.018, 0.127), (3.68, 0.01, 0.009), "1a2226", 0.002, 0.43, 2
+        )
+        for x in (-0.28, 0.38):
+            self.box(
+                0, (x, y - 0.025, 0.075), (0.11, 0.028, 0.046), "2a3138", 0.004, 0.52
+            )
+            for i in range(6):
+                self.ell(
+                    0,
+                    (x + i * 0.012 - 0.03, y - 0.039, 0.075),
+                    (0.0024, 0.0007, 0.0024),
+                    "dfaa60" if i % 3 == 0 else "78cacc",
+                    0.45,
+                    4,
+                )
 
     def markers(self):
         c = "40756c"

@@ -1,5 +1,6 @@
 """Frame the actual trajectory. Leave camera calibration, dynamics and scoring unchanged."""
 
+import json
 import struct
 import subprocess
 import tempfile
@@ -17,7 +18,14 @@ HERE = Path(__file__).parent
 def camera(task, t, detail=False):
     # world-space camera position, point of interest, vertical field of view
     if task in ("jepa", "tracking"):
-        return (0.075 - 0.105 * t, -0.198, 0.744), (0, 0.250, 0.025), 36
+        # Tilt towards the table as the grippers clear the final letter.
+        u = float(np.clip((t - 0.68) / 0.29, 0, 1)) if task == "jepa" else 0
+        u = u * u * (3 - 2 * u)
+        return (
+            (0.046 - 0.066 * t, -0.249 - 0.197 * u, 0.739 - 0.317 * u),
+            (0, 0.235 - 0.025 * u, 0.025),
+            35 - 5 * u,
+        )
     if task == "cube":
         return (0.188 - 0.050 * t, -0.19, 0.347), (0.0, 0.246, 0.12), 36
     if task == "marker":
@@ -35,7 +43,13 @@ def camera(task, t, detail=False):
             return (0.080, 0.587, 0.33), (0.098, 0.246, 0.068), 33
         return (-0.197, 0.358, 0.163), (-0.006, 0.264, 0.063), 31
     if task == "penspin":
-        return (0.075 - 0.14 * t, 0.411, 0.235), (0, 0, 0.196), 28
+        u = np.clip((t - 0.05) / 0.64, 0, 1)
+        rise = np.sin(np.pi * u) ** 2
+        return (
+            (0.151 - 0.246 * t, -0.322 + 0.102 * rise, 0.299 + 0.171 * rise),
+            (0, 0, 0.138 + 0.043 * rise),
+            32 - 2 * rise,
+        )
     if task == "atari":
         return (0, -0.12, 0.64), (0, 0, 0), 27
     if task == "reacher":
@@ -53,7 +67,7 @@ def view(eye, to):
     return v
 
 
-def mats(task, t, detail):
+def mats(task, t, detail, labelled=False):
     eye, to, fov = camera(task, t, detail)
     near, far = 0.02, 7.0
     y = 1 / tan(radians(fov / 2))
@@ -67,7 +81,7 @@ def mats(task, t, detail):
     ) @ view(eye, to)
     focus = {
         "airpods": (0.086, 0.24, 0.046),
-        "penspin": (0, 0, 0.196),
+        "penspin": (0, 0, 0.13),
         "pendulum": (0, 0, 0.3),
         "reacher": (0, 0, 0),
     }.get(task, (0, 0.268, 0.11))
@@ -80,14 +94,25 @@ def mats(task, t, detail):
     params[:, 0] = [*eye, near]
     params[:, 1] = [y / 2, 0, 0, far]
     params[:, 2] = [*to, 1.0]
+    params[:, 3] = [
+        float(labelled),
+        t,
+        0.0
+        if task in ("atari", "reacher")
+        else 0.46
+        if task in ("jepa", "tracking", "marker", "cube")
+        else 1.0,
+        0.0,
+    ]
     return np.stack((vp, shadow, params))
 
 
-def export(m, task, poses, path, fps=60, width=3840, detail=False):
+def export(m, task, poses, path, fps=60, width=3840, detail=False, caption=None):
     path = Path(path).resolve() if path else "WINDOW"
     exe = HERE / "lab-render"
     if not exe.exists() or exe.stat().st_mtime < max(
-        (HERE / f).stat().st_mtime for f in ("metal.mm", "window.h", "build.sh")
+        (HERE / f).stat().st_mtime
+        for f in ("metal.mm", "window.h", "overlay.h", "build.sh")
     ):
         subprocess.run(["zsh", str(HERE / "build.sh")], check=True)
     geo = Geometry(m, task)
@@ -116,11 +141,18 @@ def export(m, task, poses, path, fps=60, width=3840, detail=False):
             t = i / max(1, count - 1)
             data.qpos[:] = q
             mj.mj_kinematics(m, data)
-            matrices[:3] = mats(task, t, detail)
+            matrices[:3] = mats(task, t, detail, bool(caption))
             matrices[3:, :3, 3] = data.xpos
             matrices[3:, :3, :3] = data.xmat.reshape(-1, 3, 3)
             tmp.write(matrices.transpose(0, 2, 1).astype("f").tobytes())
         tmp.flush()
         subprocess.run(
-            [str(exe), str(HERE / "lab.metal"), tmp.name, str(path)], check=True
+            [
+                str(exe),
+                str(HERE / "lab.metal"),
+                tmp.name,
+                str(path),
+                json.dumps(caption or []),
+            ],
+            check=True,
         )

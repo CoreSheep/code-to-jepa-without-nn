@@ -24,8 +24,8 @@ struct Playback {
                                         defer:NO];
     window.releasedWhenClosed = NO;
     window.contentAspectRatio = NSMakeSize(16, 9);
-    window.title = @"JEPA  /  Metal     ·     拖动旋转     滚动缩放     空格暂停     ← → 逐帧     "
-                   @"R 复位     Esc 结束";
+    window.title = @"JEPA  /  Metal     ·     Drag to orbit     Scroll to zoom     Space to pause  "
+                   @"   ← → Step     R Reset     Esc Close";
     surface = [CAMetalLayer layer];
     surface.device = device;
     surface.pixelFormat = MTLPixelFormatBGRA8Unorm;

@@ -6,6 +6,7 @@
 #include <vector>
 #include <unistd.h>
 #import "window.h"
+#import "overlay.h"
 using namespace std;
 void fail(NSString *why) {
   fprintf(stderr, "%s\n", why.UTF8String);
@@ -13,7 +14,7 @@ void fail(NSString *why) {
 }
 int main(int argc, char **argv) {
   @autoreleasepool {
-    if (argc != 4)
+    if (argc != 5)
       return 1;
     id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
     if (!dev)
@@ -51,6 +52,13 @@ int main(int argc, char **argv) {
     uint32_t h[8];
     readbuf(h, sizeof(h));
     auto [nv, ni, nb, nf, w, ht, fps, rate] = h;
+    NSArray *fields =
+        [NSJSONSerialization JSONObjectWithData:[@(argv[4]) dataUsingEncoding:NSUTF8StringEncoding]
+                                        options:0
+                                          error:&err];
+    if (!fields)
+      fail(err.localizedDescription);
+    auto caption = captionTexture(dev, w, ht, fields);
     auto buf = [&](long bytes) {
       id<MTLBuffer> b = [dev newBufferWithLength:bytes options:MTLResourceStorageModeShared];
       readbuf(b.contents, bytes);
@@ -201,6 +209,7 @@ int main(int argc, char **argv) {
           else {
             [enc setFragmentTexture:color atIndex:0];
             [enc setFragmentTexture:depth atIndex:1];
+            [enc setFragmentTexture:caption atIndex:2];
             [enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
           }
           [enc endEncoding];
