@@ -1,11 +1,11 @@
 """A free pen rolls round a robotic thumb under two articulated fingers."""
 
 import time
-import numpy as np
-import mujoco as mj
-from math import sin, cos, pi, atan2, acos, hypot
-from pathlib import Path
+from math import acos, atan2, cos, hypot, pi, sin
 from xml.etree import ElementTree as X
+
+import mujoco as mj
+import numpy as np
 
 H = 0.196
 R = 0.011
@@ -218,12 +218,12 @@ def evaluate_spin(e, seed, save=None, debug=False):
     trace = np.array(logs)
     angles = np.degrees(np.unwrap(trace[:, :2], axis=0))
     delta = angles[-1] - angles[0]
-    end = dict(
-        orbit_deg=round(delta[0], 2),
-        pen_deg=round(delta[1], 2),
-        thumb_contact=round(trace[:, 4].mean(), 3),
-        peak_drift_mm=round(np.max(abs(trace[:, 2] - HOME)) * 1000, 2),
-    )
+    end = {
+        "orbit_deg": round(delta[0], 2),
+        "pen_deg": round(delta[1], 2),
+        "thumb_contact": round(trace[:, 4].mean(), 3),
+        "peak_drift_mm": round(np.max(abs(trace[:, 2] - HOME)) * 1000, 2),
+    }
     ok = (
         np.all(abs(delta - 360) < 8)
         and end["thumb_contact"] > 0.82
@@ -231,14 +231,14 @@ def evaluate_spin(e, seed, save=None, debug=False):
         and not d.warning.number.any()
         and np.max(np.abs(trace[:, 3])) < 0.008
     )
-    return dict(
-        task=e.task,
-        seed=seed,
-        pass_trial=bool(ok),
-        end=end,
-        duration_s=round(d.time, 2),
-        wall_s=round(time.monotonic() - start, 3),
-    ), []
+    return {
+        "task": e.task,
+        "seed": seed,
+        "pass_trial": bool(ok),
+        "end": end,
+        "duration_s": round(d.time, 2),
+        "wall_s": round(time.monotonic() - start, 3),
+    }, []
 
 
 if __name__ == "__main__":

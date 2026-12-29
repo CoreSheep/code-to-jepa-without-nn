@@ -1,9 +1,10 @@
 """Non-learning controllers. Standard Gymnasium tasks and a paddle tracking study."""
 
 import time
-import numpy as np
+
 import mujoco as mj
-from scipy.linalg import solve_discrete_are
+import numpy as np
+from scipy.linalg import expm, solve_discrete_are
 
 GYM = {
     "pendulum": "InvertedPendulum-v5",
@@ -19,7 +20,7 @@ COURT = """<mujoco><worldbody><light pos="0 0 1"/>
 <geom name="bat" type="box" size=".016 .004 .005" rgba=".1 .92 .7 1"/>
 </body>
 <body name="ball" pos="0 0 .006">
-<joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 1 0"/>
+<joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 1 0"/><joint type="slide" axis="0 0 1"/>
 <geom name="signal" type="sphere" size=".0042" rgba="1 .45 .05 1"/>
 </body></worldbody></mujoco>"""
 
@@ -41,7 +42,7 @@ class Control:
             self.m, self.d = self.env.unwrapped.model, self.env.unwrapped.data
         self.obs, self.info = self.env.reset(seed=seed)
         if task == "atari":
-            self.d.qpos[:] = [0.053, 0, -0.17]
+            self.d.qpos[:] = [0.053, 0, 0, -0.05]
             mj.mj_forward(self.m, self.d)
 
     def __enter__(self):
@@ -52,25 +53,27 @@ class Control:
 
 
 def stabilizer(m):
-    # Differentiate the two RK4 steps performed for each Gymnasium action.
-    d = mj.MjData(m)
-
-    def advance(vec):
-        mj.mj_resetData(m, d)
-        d.qpos[:] = vec[:2]
-        d.qpos[1] -= np.arctan(0.001 / 0.6)
-        d.qvel[:] = vec[2:4]
-        d.ctrl[0] = vec[4]
-        mj.mj_step(m, d, nstep=2)
-        return np.r_[d.qpos, d.qvel]
-
-    jac = np.column_stack([(advance(v) - advance(-v)) / 2e-6 for v in np.eye(5) * 1e-6])
-    A, B = jac[:, :4], jac[:, 4:]
+    # Closed-form upright cart/pole equations, with the offset of the XML rod.
+    cart, pole = m.body_mass[1:3]
+    x, _, z = m.body_ipos[2]
+    length = np.hypot(x, z)
+    upright = -np.arctan2(x, z)
+    ml = pole * length
+    mass = np.array([[cart + pole, ml], [ml, m.body_inertia[2, 1] + ml * length]])
+    forces = np.zeros((2, 5))
+    forces[1, 1] = -ml * m.opt.gravity[2]
+    forces[:, 2:4] = -np.diag(m.dof_damping)
+    forces[0, 4] = m.actuator_gear[0, 0]
+    dynamics = np.zeros((5, 5))
+    dynamics[:2, 2:4] = np.eye(2)
+    dynamics[2:4] = np.linalg.solve(mass, forces)
+    step = expm(dynamics * (2 * m.opt.timestep))
+    A, B = step[:4, :4], step[:4, 4:]
     Q = np.diag([2.0, 40.0, 1.0, 3.0])
     R = np.array([[0.3]])
     P = solve_discrete_are(A, B, Q, R)
     K = np.linalg.solve(R + B.T @ P @ B, B.T @ P @ A)
-    return lambda obs: np.clip(-K @ (obs - [0, -np.arctan(0.001 / 0.6), 0, 0]), -3, 3)
+    return lambda obs: np.clip(-K @ (obs - [0, upright, 0, 0]), -3, 3)
 
 
 def reach(obs):
@@ -139,23 +142,27 @@ def atari(e, save):
             last = None
             direction = 0
         lives = info["lives"]
-        if last_ball:
-            bx, by = last_ball
-            # Hide the indicator during the interval in which the ball is above the tracking strip.
-            if since_seen > 2:
-                by = 240
-        else:
-            bx, by = 80.0, 240
-        e.d.qpos[:] = [(px - 79.5) * 0.002, (bx - 79.5) * 0.002, (136 - by) * 0.002]
+        bx, by = last_ball or (80.0, 93.0)
+        visible = last_ball is not None and since_seen <= 2
+        e.d.qpos[:] = [
+            (px - 79.5) * 0.002,
+            (bx - 79.5) * 0.002,
+            (136 - by) * 0.002,
+            0 if visible else -0.05,
+        ]
         e.d.time = k / 60
         mj.mj_forward(e.m, e.d)
         if save:
             save(e.d, k)
         if term or trunc:
             break
-    return dict(
-        score=total, observed_returns=hits, lives=int(lives), steps=k, frameskip=1
-    ), hits >= 1
+    return {
+        "score": total,
+        "observed_returns": hits,
+        "lives": int(lives),
+        "steps": k,
+        "frameskip": 1,
+    }, hits >= 1
 
 
 def evaluate_control(e, seed, save=None):
@@ -180,7 +187,7 @@ def evaluate_control(e, seed, save=None):
                 save(e.d, k)
             if term or trunc:
                 break
-        result = dict(steps=k, reward=round(total, 4))
+        result = {"steps": k, "reward": round(total, 4)}
         if task == "pendulum":
             result.update(peak_angle_deg=round(float(np.degrees(peak)), 4))
             ok = k == 1000 and not term
@@ -190,12 +197,12 @@ def evaluate_control(e, seed, save=None):
                 last_5_max_mm=round(float(max(dist[-5:])), 3),
             )
             ok = max(dist[-5:]) <= 10.0
-    return dict(
-        task=task,
-        env=GYM[task],
-        seed=seed,
-        pass_trial=bool(ok),
-        end=result,
-        duration_s=round(e.d.time, 4),
-        wall_s=round(time.monotonic() - start, 3),
-    ), []
+    return {
+        "task": task,
+        "env": GYM[task],
+        "seed": seed,
+        "pass_trial": bool(ok),
+        "end": result,
+        "duration_s": round(e.d.time, 4),
+        "wall_s": round(time.monotonic() - start, 3),
+    }, []
