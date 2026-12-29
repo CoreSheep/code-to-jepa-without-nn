@@ -1,0 +1,54 @@
+{
+  "chip": "Apple M4 Pro",
+  "macOS": "27.4",
+  "python": "3.12.13",
+  "pen": {
+    "command": [
+      "./run.sh",
+      "penspin",
+      "--seed",
+      "40100"
+    ],
+    "seconds": [
+      0.416,
+      0.397,
+      0.405,
+      0.395,
+      0.401
+    ],
+    "median_s": 0.401
+  },
+  "atari": {
+    "command": [
+      "./run.sh",
+      "atari",
+      "--seed",
+      "40100"
+    ],
+    "seconds": [
+      1.592,
+      1.592,
+      1.591,
+      1.586,
+      1.582
+    ],
+    "median_s": 1.591
+  },
+  "suite": {
+    "command": [
+      "./run.sh",
+      "all",
+      "--reactive",
+      "--seed",
+      "40100"
+    ],
+    "seconds": [
+      12.067,
+      12.177,
+      12.295,
+      12.202,
+      12.252
+    ],
+    "median_s": 12.202
+  }
+}

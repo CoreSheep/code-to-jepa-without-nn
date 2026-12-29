@@ -1,152 +1,52 @@
-# Code to JEPA on Apple Silicon
+# Heuristic Learning for Robotics and Atari
 
-主片包含 01–06 六项机械操作和 07 Atari 打砖块。控制器使用几何、规则、解析逆运动学和经典反馈控制。**项目不使用神经网络、反向传播或梯度下降**，无需训练数据、模型权重或云服务。JEPA 在这里指四个字母的排列任务。
+[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md)
 
-## 在 Mac 上运行
+Seven simulated tasks run locally on **16.47 KiB of policy code**. The controllers use no neural networks or gradient descent.
 
-在 M4 Pro、原生 arm64 Python 3.12、MuJoCo 3.4.0 上测试。准备 Git、Xcode Command Line Tools、uv 和 FFmpeg。初次安装会联网获取依赖与模型，之后运行和渲染均可离线完成。
+The project author reports using **GPT-6.3 Astra (Extra High)** in Codex throughout development. Following [Jiayi Weng’s heuristic learning approach][weng], we reviewed failed runs and edited the policies between trials.
 
-```bash
-git clone --branch codex/m4-metal-heuristics git@github.com:CoreSheep/code-to-jepa-without-nn.git
-cd code-to-jepa-without-nn
+[![Robot arms spelling JEPA, a five-finger pen spin and an Atari brick clear](docs/preview.webp)][videos]
+
+| # | Task | [Code](validation/policy-sizes.json) | Standard | Shifted | Demo |
+|---|---|---:|---:|---:|---|
+| 01 | Spell JEPA | 1.75 KiB | 100/100 | 20/20 | [MP4][01] |
+| 02 | Restore J after four disturbances | 3.68 KiB | 100/100 | 20/20 | [MP4][02] |
+| 03 | Turn a cube layer 90° | 1.62 KiB | 100/100 | 20/20 | [MP4][03] |
+| 04 | Put two pens in a cup | 1.46 KiB | 100/100 | 20/20 | [MP4][04] |
+| 05 | Dock an earbud and close the case | 1.22 KiB | 100/100 | 20/20 | [MP4][05] |
+| 06 | Spin a pen 360° and catch it | 5.15 KiB | 100/100 | 98/100 | [MP4][06] |
+| 07 | Clear all 108 Atari bricks | 5.18 KiB | 98/100 | 100/100 | [MP4][07] |
+
+We froze the policies and [committed 1,000 fresh seeds](validation/plan.json) before testing. Results show passes / trials. [Shifted starts](REPRODUCE.md#fresh-test) move objects farther or vary the paddle position. The demos use a separate seed.
+
+## What changed
+
+- **Atari** — Choosing where the ball hits the paddle raised clears from [75 to 99](validation/aim-comparison.json) on the 100 seeds behind the video’s 99% label. The median frame count fell 37% in the 74 games both versions cleared.
+- **Pen spin** — Coordinating the thumb lift and catch raised success from [78 to 98](validation/results.json) on 100 paired starts within ±4 mm.
+- **Feedback time** — A headless rerun on an M4 Pro took [0.40 s for the pen, 1.59 s for Atari and 12.20 s for all seven](validation/timing.json). These medians exclude editing and rendering.
+
+On [two separate MuJoCo tasks](REPRODUCE.md#neural-comparison), our controllers matched the published neural baseline on one and trailed on the other. We did not benchmark online learning speed.
+
+## Run on Apple Silicon
+
+Requires Xcode Command Line Tools, `uv` and FFmpeg.
+
+```sh
+python3 verify.py                  # Check the recorded results offline
 ./setup.sh
-./run.sh penspin --studio
-./run.sh all
+./run.sh all --reactive
+./run.sh penspin --studio          # Open an interactive replay
+./run.sh all --reactive --video    # Export 4K at 60 fps
 ```
 
-已有本机环境可直接进入项目根目录执行 `./run.sh`。输出按任务、随机种子和运行时间分别保存在 `output/`，不覆盖之前的结果。用 `--seed 2026` 切换种子，默认种子为 40100。
-
-| 命令 | 用途 |
-| --- | --- |
-| `./run.sh airpods --studio` | 重新计算轨迹，在 Metal 窗口循环播放。拖动旋转，滚动缩放，空格暂停，左右箭头逐帧，R 复位，Esc 关闭 |
-| `./run.sh tracking --reactive --studio` | 用 RGB 画面判断 J 的移动与停顿，观看机械臂四次重新抓取 |
-| `./run.sh jepa --show` | 在 MuJoCo 原生窗口查看实时物理过程与简化场景 |
-| `./run.sh penspin --video --speed 1` | 导出转笔原速录像 |
-| `./run.sh robots --video` | 导出六项操作的分段录像和总片 |
-| `./run.sh atari --studio` | 观察 07 的接球、击碎砖块和留下的缺口 |
-| `./run.sh all --video` | 导出七项主片和分段录像，3840 × 2160、60 fps HEVC，主片带英文章节 |
-| `./run.sh all --video --hd` | 快速检查 1920 × 1080、60 fps 输出 |
-
-### 导出七项英文主片
-
-```bash
-./run.sh all --seed 40100 --reactive --video
-./run.sh all --seed 40100 --reactive --trials 10 --spin-trials 100
-```
-
-- `--trials N` 按连续种子实测 N 轮，`--spin-trials` 可单独指定转笔轮数。第一条命令导出视频，第二条单独执行批量测试。两种模式也可同时使用，视频固定展示首轮，统计涵盖全部轮次。任何一轮失败都会令命令最终返回非零退出码。
-- `simulation.mp4` 按 01–07 分章。画面左上角为编号和英文任务名，左下角标注 `No neural networks / No gradient descent`，右下角显示该项策略源码大小和回放倍速。默认 01–05 和 07 使用 4 倍速，06 使用 0.25 倍慢放。可指定 `--speed` 为 0.25、0.5、1、2 或 4。每段末尾短暂停留，拼接时直接复制视频流。
-- 07 右侧的 `Held-out clear rate` 来自独立测试，`All 7 policies` 是七项策略去重后的总大小，`Bricks cleared` 是当前局的击碎数。只有本地源码、依赖版本和测试种子清单都符合留存报告时才显示测试率。
-- `--studio` 默认对转笔使用 0.25 倍慢放，其余任务按原速回放。关闭窗口后结束当前任务。高清导出的帧率不代表实时渲染帧率。MuJoCo 原生窗口使用英文任务名。
-- `trials.jsonl` 每行保存一个种子的原始结果，`pass_trial` 是该次判定。`results.jsonl` 每行给出首轮的完整指标以及该任务的 `passed` 和 `trials`。通过率只描述该任务在指定扰动和判据下的测试结果。
-
-## 七项任务与通过条件
-
-| 编号 | 任务 | 控制输入及方法 | 通过条件摘要 |
-| --- | --- | --- | --- |
-| 01 | Spell JEPA `jepa` | RGB 颜色阈值、标定投影、解析逆解 | 抬起四个字母，按 JEPA 顺序落位 |
-| 02 | Restore the Letter J `tracking` | RGB 蓝色质心和运动检测，或定时观察 | 四次外力干扰后分别恢复 |
-| 03 | Turn a Cube Layer `cube` | 图像定位、关节路点 | 抬起并双臂接触，转动一层 90° 后放下 |
-| 04 | Place Two Pens in a Cup `marker` | 按颜色找笔、逆解与夹具轨迹 | 两支笔均进入直立杯口 |
-| 05 | Dock the Earbud and Close the Case `airpods` | 图像质心修正右手抓取，左手合盖 | 开盖时对齐，合盖过程中保持对齐，最终盒盖闭合 |
-| 06 | Five-Finger Pen Spin `penspin` | 五指机械手，21 个关节电机、几何逆解、接触动力学 | 笔杆水平转向 360° ±6°，检查松指、支撑、五指接触和接稳 |
-| 07 | Atari Brick Breaker `atari` | ALE/Breakout-v5，RGB 定位，预测落点并选择接球位置 | 54,000 帧内清空第一面墙，108 个不同砖位全部消失且得到 432 分 |
-
-倒立摆和机械臂触点保留为独立实验，可分别用 `./run.sh pendulum` 和 `./run.sh reacher` 运行。`all` 合辑不包含这两项。
-
-### 05 右耳入盒
-
-左右耳机和两侧槽口共用一组外形参数，耳柄孔向内镜像偏移 3 mm。上盖内腔按耳机相对铰链的运动轨迹留出间隙。正面特写沿盒身中线拍摄，展示网格始终跟随仿真刚体。
-
-`docking.py` 在原场景里加入理想化的短程磁吸定位和弹性充电触点。仅在夹爪脱离、耳柄已插入右槽且位置和朝向都接近目标时，才对自由耳机施加有上限的力和力矩。机械臂仍由原来的 RGB 策略控制。磁吸与弹簧参数用于本地模拟，未经真机标定。
-
-除了上游的抓取、放置和合盖检查，右耳还需要在开盖时连续 10 个控制采样点达到对齐要求，并一直维持到合盖结束。水平偏差和高度差分别小于 0.25 mm，整体旋转误差小于 1°。日志的 `end.max_seated_error` 记录这段时间的最大偏差。
-
-### 06 五指协同转笔
-
-用 `./run.sh penspin --video --thumb-view` 导出固定机位的拇指特写。加上 `--speed 1` 可检查实际动作时长。两种机位回放同一条物理轨迹。
-
-拇指先抬起再回落，配合食指和无名指从相反方向拨动。笔转动期间，拇指沿弧线二次抬起，向掌内移动，再回落交接。两段连杆按余弦定理解算，指间关节反向屈伸保持指腹近似水平。中指与小指屈曲让出空间。笔借惯性在拇指指腹上转动，食指与小指先制动，中指和无名指随后合拢。四指交错夹住笔后，拇指撤开。测量角度是笔杆在水平面内的累计转向，笔心保持在拇指附近。这个动作属于指尖支撑转笔，与笔心沿拇指外侧绕行的转笔花式有区别。
-
-- 四根长指各有侧摆、掌指屈伸、近端和远端指间屈伸四个自由度，拇指有五个自由度。控制器以时间分段规划指腹位置，用几何关系与二分法求出耦合指节角度，再下发关节伺服目标。没有训练、梯度下降或自动微分。
-- 物理步长为 0.25 ms，每 2 ms 记录姿态和接触。自由笔杆没有电机、焊接或外加驱动力。仅重置时设置初始位置，沿笔轴随机偏移 ±1 mm。实验使用固定手腕、平衡配重笔和标定过的指腹摩擦参数。
-- 每根手指都必须接触过笔。430–740 ms 的观察窗口内，除拇指外的四指必须松开，笔杆转向超过 180°，拇指支撑采样占比超过 10%。末尾 200 ms 要求四根长指同时接触占比超过 90%，转角波动小于 2°。另检查关节限位、倾角、笔心漂移、末速度和非手指碰撞。
-- 默认演示中，在 400–780 ms 窗口内测得拇指指腹高度变化 3.90 mm，掌指关节屈伸范围 9.91°。计分条件沿用前版。下文另外报告同一批随机偏移的配对比较。
-
-### 07 Atari 打砖块
-
-[ALE 标准环境](https://ale.farama.org/environments/breakout/) 负责球的反弹、碰撞和计分，`frameskip=1`。控制器只从 RGB 图像估计球和球拍位置，根据最近几帧的速度和边墙反射预测落点。砖墙分为 6 行、18 列，每格 8 × 6 像素。根据各格亮像素占比识别剩余砖块，再从画面中排除完整砖块来定位球。球被完全遮挡时，显示端最多保留最后位置三帧。
-
-`brick_policy.py` 根据近几帧的速度估计落点，考虑边墙反射、输入延迟和球拍惯性。它比较拍心左右约 2 像素的接球位置，估算两条出球路径分别会碰到哪一块砖，包括经顶墙返回的路径。优先打通空隙，连续几拍没有进展时切换方向。环境决定实际反弹角度，控制器只发出等待、发球和左右移动四种指令。控制器看不到种子、分数、剩余生命、内存或未来帧。
-
-立体球台按同一帧的观测绘制球、挡板和砖墙。一格从有砖变为空时，该砖立即消失，缺口处短暂散出碎片。碎片只用于表现碰撞。日志中 `end.impacts` 记录命中帧号和从左上角开始、以 0 为起点的行列。击碎数 `bricks_cleared`、剩余数 `bricks_remaining`、游戏得分 `score` 和按球速反转估算的回球次数 `observed_returns` 分别统计。
-
-每局只重置一次，保留原始 5 条命和 0.25 的重复动作概率。清台必须同时满足 108 个砖位各消失一次、剩余为零、砖墙没有重置且 ALE 奖励共 432 分。54,000 帧或游戏结束时仍未清空即失败。编号 40100 的演示局在第 11,204 帧清台，余 5 条命。末尾仅延续碎片和画面停留。
-
-### 视觉触发的干扰恢复
-
-`./run.sh tracking --reactive` 保留上游的四次抓放动作，改用视觉反馈决定何时开始每一次抓取。等待期间每 100 ms 读取一张头部相机的 RGB 图像。首次以初始位置的蓝色像素质心为参照，之后以目标位置的标定质心作参照。位移至少 25 mm 且连续五帧中各次质心与末次相差均小于 0.5 mm 时，使用最新图像计算抓点。蓝色像素不足会清空静止计数。该策略仍假定固定相机、蓝色 J 和四次干扰，抓取期间按已算出的轨迹执行。
-
-`results.jsonl` 中的 `rgb_times`、`trigger_s` 和 `cycles` 分别记录观察时刻、出手时刻和四个检查点的结果。运行 `./run.sh all --reactive --video` 可以在合辑中采用这套策略。省略 `--reactive` 可对照原来按固定时间观察的版本。
-
-## 画面与物理
-
-- `lab.py` 调度任务、记录实际姿态、用 MuJoCo 的关节空间插值为 60 fps。`titles.py` 统一任务名称和编号，`studio/overlay.h` 按输出分辨率绘制字幕。
-- `studio/geometry.py` 和 `studio/hand.py` 根据机器人刚体坐标组装展示网格。手部使用分段指壳、关节轴、硅胶指腹和腕部刻度盘。耳机盒有圆角壳、左右凹槽、铰链、指示灯、耳塞、柄和传感器。其余场景增加木纹、分色机械臂、立体字母、魔方贴片和杯身细节。
-- `studio/lab.metal` 和 `studio/metal.mm` 负责柔和阴影、环境遮蔽、金属与柔性材料的表面纹理、棚灯反射、景深、边缘平滑和本机硬件编码。观看相机与控制相机独立。升级的展示模型不会改变原来的碰撞几何、物体质量或输入策略的图像。
-- MuJoCo 采用 Newton 求解器计算接触和约束力。LQR 直接求解矩阵方程。两者都不使用可训练网络或通过损失函数更新参数的过程。
-
-## 每项策略代码量与验证
-
-下表对应 `--reactive` 主片。使用 UTF-8 原始源码字节，1 KiB 等于 1,024 字节，保留注释和空白。单项统计包含使用的公共函数。合计将公共部分只算一次。只统计控制、感知和目标插值，排除场景模型、计分、渲染、第三方库和验证工具。05 的理想磁吸力属于环境。源码大小不表示模型参数量或运行内存。
-
-| 任务 | 字节 | KiB | 独立验证 |
-| --- | ---: | ---: | ---: |
-| 01 Spell JEPA | 1,793 | 1.75 | 12/12 |
-| 02 Restore the Letter J | 3,767 | 3.68 | 12/12 |
-| 03 Turn a Cube Layer | 1,662 | 1.62 | 12/12 |
-| 04 Place Two Pens in a Cup | 1,496 | 1.46 | 12/12 |
-| 05 Dock the Earbud and Close the Case | 1,248 | 1.22 | 12/12 |
-| 06 Five-Finger Pen Spin | 5,270 | 5.15 | 100/100 |
-| 07 Atari Brick Breaker | 5,307 | 5.18 | 99/100 |
-| 七项去重合计 | 16,864 | 16.47 | — |
-
-[计量脚本](policy_sizes.py) 依据上游固定文件的 SHA-256，按任务选取分支、入口和辅助函数。自动测试在同一相机输入上检查提取前后的关节指令逐项相等。[文件清单](evidence.py) 给出其余截取范围。去重合计包括上游策略 4,430 字节、视觉触发 1,857 字节、转笔 5,270 字节和打砖块 5,307 字节。使用预设时序时，02 和合计中均去掉视觉触发部分。
-
-### 测试集如何划分
-
-[逐局记录和源码指纹](validation/results.json) 包含全部 292 个独立种子。开发时用 40100 附近的局和预设的笔杆偏移测试、手工选择规则常数。冻结控制器后，用 [验证脚本](validate.py) 的固定分组和序号生成另一批种子，均大于等于 1,000,000。每个条件每个种子运行一次，失败保留。复跑同一批种子用于核对可复现性，不扩充样本。没有训练数据集、权重拟合或梯度更新。
-
-- Atari 主测试中 99/100 清空第一面墙，Wilson 95% 区间为 94.55%–99.82%。失败局 810115804 超时，还剩两块。额外把动作重复概率从 0.25 提到 0.35，另 32 局清台 32 局，这组不计入视频比例。
-- [同种子对照](validation/aim-comparison.json) 保留落点预测、惯性补偿和相同帧数上限，只把左右选点改成始终用拍心接球。100 局中，拍心策略清台 75 局，主动选点清台 99 局。两种策略都清台的 74 局中，拍心接球与主动选点的用时中位数分别为 17,135.5 帧和 10,809.5 帧，主动选点有 53 局更快。
-- 转笔对比提交 `9f7381a` 与当前版，使用同一批 100 个种子。默认沿笔轴 ±1 mm，两版均 100/100。把同一批偏移放大四倍至 ±4 mm，旧版 78/100，新版 98/100。其中 21 次由失败变为成功，1 次由成功变为失败，1 次两版均失败。新版的两次失败起始偏移约为 +3.92 和 +3.95 mm。
-- 01–05 仅检查每轴 ±12 mm 初始扰动，02 使用固定干扰轨迹和视觉触发。每项 12 次，样本较小。06 使用定时关节策略和配重笔，07 依赖 ALE 的固定像素布局和速度区间。留出测试只验证这些条件内的表现，不能排除针对场景调参带来的局限，也没有验证新游戏、任意手型或真实设备。
-
-### 复现实测
-
-在有 Git 历史的完整安装中运行以下命令，验证目录须为新路径。
-
-```bash
-mkdir -p output
-git show 9f7381a:penspin.py > output/penspin_reference.py
-.venv/bin/python policy_sizes.py
-.venv/bin/python validate.py output/penspin_reference.py "output/check-$(date +%s)"
-.venv/bin/python compare_aim.py
-```
-
-## 本地验证
-
-完成包含 Luna 的安装后，在根目录执行以下命令。
-
-```bash
-.venv/bin/python -m unittest discover -s tests -v
-./run.sh all --seed 2026
-```
-
-测试会检查七项主片的顺序和章节、控制器直接导入的库、MuJoCo 求解器、四次视觉恢复、五指运动与接触、姿态插值和 4K HEVC 文件。还会检查耳机与盒盖的几何间隙、入槽偏差以及砖墙缺口是否对应真实命中位置。负对照覆盖禁用耳机磁吸、固定手指和取消接笔。依赖检查用于提示代码评审，手写算法仍需阅读源代码确认。控制入口在 `sim/policy.py`、`tracking.py`、`penspin.py` 和 `brick_policy.py`。
-
-## 来源与复现边界
-
-前五项使用 [intact-zero-5kb 的固定版本](https://github.com/ZhiyaoWen999/intact-zero-5kb/tree/4a611fdd5a1fe1f1a2d8d29bc0f31a300db659f5) 的场景、策略和基础判据，05 另有上述入槽模型和精度要求。任务来自 [INTACT-Zero 演示](https://roboparty.github.io/INTACT-Zero/)。[code2policy](https://github.com/chingswy/code2policy) 只作为另一种字母规划方法的参考。未确认 LIGHT 所使用的引擎。原始四项操作在开始时看一次图，扰动测试使用预设时序。随机种子仅在初始位置附近产生每轴最多 ±12 mm 的扰动，无法从少量种子推断任意布局或真机成功率。
-
-模型来自 [PiPER](https://github.com/google-deepmind/mujoco_menagerie/tree/main/agilex_piper) 和 [Gento Luna V3](https://docs.gentorobotics.ai/resources/downloads/)。仓库不包含厂商模型、ROM、录像或上游仓库副本。安装时会从公开来源获取所需文件。Luna 型号为 V3.0 M6S Lite 615 D405GA Gripper。如厂商下载暂不可用，可先运行 `./setup.sh --no-luna`，除 `airpods` 外的任务可逐个运行。将对应原包放在 `assets/luna.rar` 后重新执行 `./setup.sh` 即可完成校验与转换。
+[weng]: https://trinkle23897.github.io/beating-neural-nets/#en
+[videos]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/tag/m4-demos-v1
+[reel]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/all-seven.mp4
+[01]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/01-spell-jepa.mp4
+[02]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/02-restore-j.mp4
+[03]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/03-turn-cube.mp4
+[04]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/04-pens-in-cup.mp4
+[05]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/05-dock-earbud.mp4
+[06]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/06-pen-spin.mp4
+[07]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/07-atari.mp4

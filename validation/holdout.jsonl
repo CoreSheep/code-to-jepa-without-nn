@@ -1,0 +1,1000 @@
+{"task": "jepa", "group": "standard", "seed": 2124638313, "start": [-5.909638, -10.566245, 5.128544, -1.730896, 7.884671, 11.108145, -11.218441, -10.098636], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2075800917, "start": [-2.625772, 19.398775, 13.040321, -4.882196, -13.402397, 0.01513, -8.539247, 4.036156], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2104918589, "start": [-7.570276, -0.30079], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2060916916, "start": [-19.46437, -16.709441], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2066731734, "start": [-0.181882, -0.864335], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2129273315, "start": [-0.705359, -13.956159], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2109262037, "start": [-0.50733, 8.913434, -5.951251, -7.007541], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2117010780, "start": [-18.891936, 10.512657, 0.783998, 3.832354], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2104923499, "start": [11.167146, -1.323818], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2066650293, "start": [-5.811011, -14.692823], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2079638332, "start": [-0.460245], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2087897013, "start": [-3.686376], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2118567498, "start": [106.5], "pre_serve_frames": 0, "frames": 8582, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2073674331, "start": [49.5], "pre_serve_frames": 14, "frames": 10727, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2067755425, "start": [-11.353805, 1.272571, 3.066085, -2.498569, 6.744019, 11.148785, 8.845033, 9.819581], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2073281063, "start": [11.242457, -12.349946, -16.358054, 13.828405, 2.66353, 8.086085, -12.55048, -15.669816], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2137094263, "start": [-8.617568, -8.237078], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2064472517, "start": [16.946255, -5.210679], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2071382108, "start": [10.830158, -9.879059], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2135842380, "start": [-6.005961, -18.560442], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2077498139, "start": [11.559982, -9.252004, 5.292807, -0.053028], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2112600266, "start": [-2.189101, 16.302155, -2.162559, 9.089932], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2130228584, "start": [-7.850039, 5.594852], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2112260247, "start": [7.599903, -18.977076], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2051046182, "start": [-0.245219], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2086021451, "start": [-1.703229], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2111996461, "start": [106.5], "pre_serve_frames": 0, "frames": 8911, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2087809796, "start": [101.5], "pre_serve_frames": 5, "frames": 10070, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2098433412, "start": [-8.21774, 1.15308, 0.85324, -4.125378, -4.170355, -7.339363, 2.767426, -1.211448], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2111380619, "start": [1.042829, -7.401753, -1.618858, -8.717715, -2.767637, 16.689142, 15.354503, -16.796428], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2081288261, "start": [-11.60519, 6.845579], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2107260943, "start": [10.706629, -17.600871], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2109468101, "start": [-3.171821, 8.035709], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2055510803, "start": [-14.091475, 9.147137], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2091208242, "start": [-1.986639, 11.337164, -4.844524, 2.633249], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2075800509, "start": [-12.372015, -7.721172, 17.466184, 9.222913], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2133711763, "start": [10.586693, -2.103227], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2127362922, "start": [13.510745, -0.498815], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2131474150, "start": [-0.918655], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2081386715, "start": [1.403113], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2132980936, "start": [106.5], "pre_serve_frames": 0, "frames": 15088, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2054460780, "start": [79.5], "pre_serve_frames": 9, "frames": 8884, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2137483993, "start": [-4.836026, -5.214519, 7.048752, -10.350456, -8.685753, 7.649961, 11.102952, -2.979767], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2125480405, "start": [-8.177713, -7.681067, -9.316822, -2.838746, 12.603429, -11.300056, -8.703562, 11.984396], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2097947612, "start": [6.16207, 8.226565], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2091921862, "start": [-16.232341, 16.125865], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2118725470, "start": [-3.387186, -4.426021], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2051034766, "start": [-16.523168, 19.770498], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2127634653, "start": [11.778652, -5.641668, 6.68726, 0.605513], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2083482034, "start": [14.536626, 18.129879, -11.239155, -10.982553], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2059986137, "start": [-11.562336, -0.628231], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2114669666, "start": [-8.343569, -17.538622], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2062561117, "start": [-0.065641], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2104314159, "start": [-2.046599], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2126887435, "start": [106.5], "pre_serve_frames": 0, "frames": 30642, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2138281224, "start": [101.5], "pre_serve_frames": 5, "frames": 11936, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2127988202, "start": [6.15025, 11.913591, 4.389317, -1.029074, -11.945811, -11.378359, -0.304216, 10.76981], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2109370995, "start": [-9.239716, -1.942654, 10.813065, -12.786452, 1.414131, 5.067887, -4.466455, -18.311046], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2089759352, "start": [-11.290174, 3.47833], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2088779865, "start": [-2.38554, -12.631101], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2140749748, "start": [10.521101, 6.497155], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2081133492, "start": [-8.357683, -16.021146], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2079410912, "start": [-6.515091, 11.101532, 9.364367, -2.283988], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2113611618, "start": [1.003841, -13.766314, -17.263842, 15.197776], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2098118285, "start": [2.371064, -11.262848], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2111732235, "start": [14.960058, -2.328936], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2132174013, "start": [0.283884], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2114901032, "start": [-1.513064], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2109982851, "start": [106.5], "pre_serve_frames": 0, "frames": 11346, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2061374256, "start": [83.5], "pre_serve_frames": 8, "frames": 11304, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2083282757, "start": [7.557874, -2.842748, 1.442692, 1.789258, 4.601965, -1.629071, 2.43234, -1.211145], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2069832806, "start": [-18.480461, -18.819437, -18.0313, 18.399953, -9.12823, -13.034389, 15.823489, -17.251547], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2080736109, "start": [-7.414397, 4.971749], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2104628314, "start": [-1.388387, -13.565], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2115283739, "start": [10.377429, -0.161294], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2115075625, "start": [16.582231, 5.960812], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2079089669, "start": [-10.461007, 3.876501, 8.93165, -9.713327], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2080447708, "start": [4.250652, -14.523075, 7.305824, 0.786668], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2121166097, "start": [-8.095945, -8.209875], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2085937624, "start": [13.829601, -3.296905], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2096128411, "start": [-0.2952], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2067977139, "start": [-3.76419], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2070932043, "start": [106.5], "pre_serve_frames": 0, "frames": 8631, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2086609804, "start": [27.5], "pre_serve_frames": 18, "frames": 9452, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2117416596, "start": [-3.773259, -8.031965, -4.134689, 0.120804, 5.950828, 8.136956, 7.389788, 5.827181], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2098458736, "start": [12.355871, 19.330798, -8.164421, -14.790367, 19.738514, -17.099239, 19.475541, 4.768987], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2059129860, "start": [-10.559282, -6.515477], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2062508266, "start": [11.032992, 12.980643], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2090757783, "start": [-8.377635, 0.497075], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2057368538, "start": [17.696652, 7.810071], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2067764108, "start": [-11.885708, -5.99144, 11.181781, -3.227431], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2084861678, "start": [2.728672, 19.842513, 12.111681, -17.949724], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2104547239, "start": [7.48731, -7.198865], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2058495659, "start": [-15.633695, 1.347869], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2099489053, "start": [0.325491], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2084741552, "start": [-2.323911], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2139288486, "start": [106.5], "pre_serve_frames": 0, "frames": 12036, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2126014486, "start": [140.5], "pre_serve_frames": 10, "frames": 8477, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2070547189, "start": [-10.406105, 10.356177, -3.25614, -1.469568, 0.399837, -7.990221, -11.448062, -8.256927], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2089148345, "start": [4.552945, -7.090655, 5.846559, 6.920198, -6.16564, 7.111259, 19.831959, -0.008979], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2102980396, "start": [-6.257763, -3.351496], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2088723064, "start": [0.904237, -12.052458], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2100944559, "start": [6.30952, -3.627982], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2118469737, "start": [-18.711694, 11.246341], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2108108512, "start": [-6.259949, 8.331491, 4.072232, -7.937342], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2141972433, "start": [5.90038, -3.804871, -6.670383, 19.728858], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2072231158, "start": [-10.454043, 8.361388], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2063871027, "start": [-11.817905, -19.158138], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2086853041, "start": [-0.384644], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2128516566, "start": [-1.59304], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2058028019, "start": [106.5], "pre_serve_frames": 0, "frames": 14278, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2121366174, "start": [128.5], "pre_serve_frames": 10, "frames": 9688, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2139827847, "start": [-5.46958, 7.667487, -7.404052, -5.656148, -7.812421, -5.126323, -10.742925, -11.443029], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2108779220, "start": [0.294751, -6.944651, -0.60936, -5.101759, -6.750053, 19.368317, -8.03746, 19.357509], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2112667461, "start": [-2.359424, 10.219901], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2097652712, "start": [-16.218915, 18.592707], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2145600129, "start": [7.316827, 7.852023], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2062004906, "start": [16.879365, 2.641865], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2078308003, "start": [4.843775, 11.997169, -10.092018, 8.680877], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2072713892, "start": [-9.224863, 10.294487, -12.552622, -10.24524], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2078515696, "start": [-9.541349, 9.439632], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2055335143, "start": [18.562098, 6.7115], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2119659004, "start": [-0.635482], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2094151138, "start": [-1.408557], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2126380834, "start": [106.5], "pre_serve_frames": 0, "frames": 7843, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2115002475, "start": [21.5], "pre_serve_frames": 19, "frames": 9981, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2135127738, "start": [-5.424172, 10.441627, -7.033266, 7.531249, -6.042127, -3.954151, 0.472224, 1.533638], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2076168589, "start": [4.029181, -5.606552, 7.584717, 0.177182, 4.399859, 1.333393, -0.888999, 14.833763], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2114580972, "start": [0.251698, -1.802345], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2099615185, "start": [-19.293183, 13.000626], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2077556308, "start": [4.312475, 6.466912], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2143341219, "start": [-3.5077, 17.791052], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2130309727, "start": [4.778503, 1.12306, -1.970435, -7.001406], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2098889843, "start": [15.562828, 4.037103, -3.973161, -18.771087], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2136326480, "start": [-6.282579, 6.554928], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2112222788, "start": [4.666588, 16.356194], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2143281717, "start": [-0.823609], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2050487786, "start": [-1.974828], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2055748369, "start": [106.5], "pre_serve_frames": 0, "frames": 9462, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2142455477, "start": [55.5], "pre_serve_frames": 13, "frames": 19480, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2141334026, "start": [-4.867797, -11.6296, 2.347876, 6.357119, -0.222208, 7.263289, 6.231632, 5.647385], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2135512315, "start": [-18.252191, 4.401929, -9.121827, 17.971504, 1.481164, 11.807706, 8.484317, -1.73321], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2066993918, "start": [-6.200977, -7.57388], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2071550025, "start": [-10.144431, -14.217165], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2065599225, "start": [3.180286, 10.461533], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2067552124, "start": [-16.487262, -1.348072], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2109803890, "start": [1.474216, -7.752886, -2.331241, 7.981354], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2098147593, "start": [17.002955, -0.522608, 9.903572, -18.323081], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2114207399, "start": [-8.894681, 4.013643], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2132086876, "start": [18.742859, -0.487018], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2062357353, "start": [-0.41597], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2095799878, "start": [-2.745891], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2091241573, "start": [106.5], "pre_serve_frames": 0, "frames": 12400, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2134110907, "start": [15.5], "pre_serve_frames": 20, "frames": 11068, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2063831172, "start": [6.608557, -0.412528, 9.956186, -5.076583, 5.089038, 6.086263, -6.43592, 7.793269], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2135613992, "start": [-8.109952, -2.126504, -2.424778, 2.233684, 15.832227, 6.691873, -3.919891, -1.573309], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2111569451, "start": [-1.944832, 6.74755], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2080165818, "start": [-16.144186, -8.472951], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2132554353, "start": [8.349318, 9.3232], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2145350884, "start": [-14.163385, 15.520286], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2146380225, "start": [1.868344, 11.536314, -4.143419, 9.500423], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2071963308, "start": [-3.130602, 2.912416, 19.8293, -15.274999], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2117087049, "start": [-1.746329, 4.851638], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2055211223, "start": [-16.383177, 4.420923], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2058997131, "start": [-0.206812], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2112872356, "start": [1.742579], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2069461424, "start": [106.5], "pre_serve_frames": 0, "frames": 8580, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2128861046, "start": [27.5], "pre_serve_frames": 19, "frames": 10961, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2091163132, "start": [-1.568602, -3.666604, 11.71766, -3.122645, 1.312483, 1.097762, -2.032052, 6.602415], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2080775876, "start": [-12.246876, -4.058441, 19.762177, 8.018976, 13.59067, 11.814383, -1.940359, 9.199409], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2084695340, "start": [-7.43389, -4.676225], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2125772914, "start": [-1.922195, 17.360095], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2130195100, "start": [1.898226, -8.984048], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2135392678, "start": [-4.427643, 18.716094], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2065461212, "start": [-9.321276, 5.806342, 5.064717, 10.026427], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2136580026, "start": [10.1513, -17.21675, -5.431475, 14.25194], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2061343811, "start": [-10.184329, 10.908514], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2056834643, "start": [19.064483, 1.097362], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2107888568, "start": [-0.997183], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2140887377, "start": [-1.364767], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2051442676, "start": [106.5], "pre_serve_frames": 0, "frames": 10814, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2108203954, "start": [51.5], "pre_serve_frames": 12, "frames": 9506, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2143719754, "start": [2.509772, 1.323157, 11.703077, -9.899038, -5.525759, 4.297512, 3.000379, 5.542316], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2098826010, "start": [1.251241, 1.095674, 12.639253, -5.184392, -9.875039, 19.0047, -8.120764, 19.453147], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2101641834, "start": [10.444598, -8.419613], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2054982198, "start": [18.019374, -7.222577], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2069585198, "start": [0.472314, -2.562594], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2098516936, "start": [-12.702974, 4.439802], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2109977085, "start": [-5.216982, -9.219575, 1.010199, 7.029957], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2070865464, "start": [-2.602574, 4.014769, 14.438988, 1.08438], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2066110843, "start": [3.112042, -7.097231], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2111063537, "start": [7.966863, -17.17129], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2122316717, "start": [0.507436], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2071069901, "start": [1.571323], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2080073033, "start": [106.5], "pre_serve_frames": 0, "frames": 38936, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2141803399, "start": [15.5], "pre_serve_frames": 20, "frames": 9142, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2128564339, "start": [10.687393, 10.00391, -7.596345, 2.76957, 5.95144, 4.405329, -7.537503, -5.980823], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2110834114, "start": [16.659177, 7.588224, -12.77079, 16.679082, -2.655298, 6.68802, -14.910753, -19.675012], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2099378039, "start": [-0.223577, 11.96347], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2083266829, "start": [13.682784, 2.562971], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2146488065, "start": [6.684733, -3.674029], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2092687284, "start": [-17.087303, 4.408463], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2096660071, "start": [-5.188631, -9.329922, 1.981694, 6.204678], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2136760153, "start": [-19.026804, -19.36057, 15.795873, -4.031554], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2139866424, "start": [8.839284, -3.85325], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2109156783, "start": [8.003359, -12.057861], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2081794753, "start": [0.135965], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2072074109, "start": [1.466115], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2062150063, "start": [106.5], "pre_serve_frames": 0, "frames": 54000, "bricks": 107, "score": 431.0, "passed": false}
+{"task": "atari", "group": "shifted", "seed": 2087582891, "start": [16.5], "pre_serve_frames": 19, "frames": 9516, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2081972260, "start": [-10.955053, -9.556914, -0.593962, 6.390784, 9.028347, -3.93801, 7.238824, -9.035763], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2107060836, "start": [9.909007, -5.315958, -1.919261, -14.163007, -19.469835, -16.392579, -11.972186, 0.254915], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2135360055, "start": [-5.910646, 8.850008], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2128626723, "start": [-7.497053, -18.001309], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2097024905, "start": [10.466269, -6.731835], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2053821950, "start": [15.666812, 1.115435], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2071177711, "start": [-5.103169, 8.800745, -8.706385, 8.790054], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2051218571, "start": [2.289565, -16.312543, -19.699325, 19.595565], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2051386345, "start": [10.536658, 4.416762], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2128991764, "start": [-5.093566, 16.298865], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2055654863, "start": [-0.538946], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2056444458, "start": [3.317181], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2141817351, "start": [106.5], "pre_serve_frames": 0, "frames": 27325, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2059422126, "start": [21.5], "pre_serve_frames": 19, "frames": 11768, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2070423501, "start": [6.419889, 11.223774, -0.101215, 3.091925, -11.195257, -4.292755, 1.047609, 1.372583], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2114880114, "start": [6.42168, 6.236586, -15.708932, 7.436352, 3.668983, -11.87284, -3.183353, -11.804653], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2138800866, "start": [-8.070236, -6.417192], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2095060096, "start": [-17.341806, 17.473726], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2084758112, "start": [-3.446396, 4.681463], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2105706706, "start": [-9.458094, 13.769252], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2103120329, "start": [2.044008, 4.744342, -10.306252, 10.955837], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2094185387, "start": [-1.096701, -13.38715, 2.446945, -3.854708], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2064184876, "start": [2.436863, 10.644594], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2100268358, "start": [13.554753, 15.670118], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2052664302, "start": [-0.940502], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2062266427, "start": [3.932833], "passed": false, "end": {"thumb_lift_mm": 3.904, "thumb_mcp_deg": 9.907, "pen_deg": 300.31, "peak_drift_mm": 119.678, "contact_samples": {"index": 158, "middle": 177, "ring": 25, "little": 5, "thumb": 281}, "free_spin_deg": 238.45, "thumb_support_fraction": 0.51, "four_finger_hold_fraction": 0.0, "within_joint_limits_and_clear": false}, "error": ""}
+{"task": "atari", "group": "standard", "seed": 2100213629, "start": [106.5], "pre_serve_frames": 0, "frames": 14011, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2054983366, "start": [112.5], "pre_serve_frames": 5, "frames": 9433, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2112702991, "start": [-0.940908, -4.913349, -1.868316, 7.110747, -3.002616, -11.722794, -5.238564, -5.361829], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2079226870, "start": [2.006125, -10.714723, 9.258833, 6.370931, -14.565546, 4.384664, 19.572773, 13.785866], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2109606535, "start": [4.202955, -5.864547], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2116985076, "start": [14.003473, 11.166602], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2073067552, "start": [7.492671, 7.730644], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2101046871, "start": [1.513707, -13.941265], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2108334368, "start": [7.538808, -6.693365, 6.319479, -9.121819], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2136686845, "start": [6.718277, -1.835169, 13.457777, 11.030425], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2059230885, "start": [1.859948, 2.667516], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2094893654, "start": [-12.78976, 4.716128], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2073771989, "start": [0.680919], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2063098038, "start": [-2.148468], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2071116358, "start": [106.5], "pre_serve_frames": 0, "frames": 7708, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2080061946, "start": [55.5], "pre_serve_frames": 13, "frames": 9681, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2100956931, "start": [3.975596, 6.170738, 10.609108, 10.964573, -7.633704, 1.800326, 1.02142, 11.236786], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2093597972, "start": [2.222552, 11.923455, -1.227007, 17.025852, -14.091294, -19.670891, -5.72675, -19.936898], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2091560344, "start": [-0.635278, -3.669682], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2076665309, "start": [16.590135, 8.980484], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2088892344, "start": [11.666951, 7.139544], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2069869920, "start": [-17.788946, 6.642258], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2146582880, "start": [-11.170342, -6.071613, 4.85657, -10.518807], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2085839455, "start": [-18.183349, 13.38626, 12.959463, 12.955454], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2090424377, "start": [2.467371, 0.050365], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2118599203, "start": [-15.464755, -3.385779], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2093869155, "start": [-0.400615], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2110112260, "start": [3.407794], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2066649379, "start": [106.5], "pre_serve_frames": 0, "frames": 8699, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2058593072, "start": [74.5], "pre_serve_frames": 9, "frames": 29267, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2077394299, "start": [-5.301066, 5.13085, 8.105708, 7.55086, 1.50726, 0.038487, -1.339761, 5.827821], "passed": true}
+{"task": "jepa", "group": "shifted", "seed": 2068606823, "start": [-19.082119, -12.944946, -18.009993, -10.586337, 13.036519, -6.986744, 1.734346, 9.590498], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2088332906, "start": [10.335933, -1.445261], "passed": true}
+{"task": "tracking", "group": "shifted", "seed": 2081238832, "start": [16.818489, -13.678395], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2111957206, "start": [8.486486, -9.938075], "passed": true}
+{"task": "cube", "group": "shifted", "seed": 2091778647, "start": [-17.414163, -10.683124], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2069628960, "start": [7.452061, -9.438106, -3.152064, -8.102593], "passed": true}
+{"task": "marker", "group": "shifted", "seed": 2073982625, "start": [18.983788, 15.303919, 15.645068, -13.605277], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2134054758, "start": [4.172234, -1.979569], "passed": true}
+{"task": "airpods", "group": "shifted", "seed": 2109742414, "start": [-12.069408, 10.220446], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2127357624, "start": [-0.7363], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2088850298, "start": [-2.048781], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2130157263, "start": [106.5], "pre_serve_frames": 0, "frames": 9745, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2143025417, "start": [27.5], "pre_serve_frames": 18, "frames": 10334, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2065298188, "start": [-2.186325, -3.344592, 7.245029, 1.532011, 2.403673, 8.57697, 8.52342, 5.803475], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2129841915, "start": [2.342775, 5.646731], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2095427035, "start": [4.784933, 8.028942], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2129664504, "start": [-2.74784, -8.634483, 7.063279, -3.196545], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2144257892, "start": [3.399955, 8.757412], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2145871338, "start": [0.924997], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2099098796, "start": [-1.084363], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2056314192, "start": [106.5], "pre_serve_frames": 0, "frames": 11678, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2116740398, "start": [90.5], "pre_serve_frames": 6, "frames": 8339, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2058502781, "start": [0.703333, -3.681328, -10.779111, 4.362912, -2.87191, -6.851592, -1.919611, -8.761385], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2051513239, "start": [0.447338, 2.67269], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2124417855, "start": [-11.254659, 6.796607], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2053470421, "start": [-6.036254, -5.270634, -8.092195, -11.950302], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2135860980, "start": [0.693115, 5.00809], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2067106413, "start": [-0.560404], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2064464461, "start": [1.383351], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2106497959, "start": [106.5], "pre_serve_frames": 0, "frames": 8458, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2102162828, "start": [21.5], "pre_serve_frames": 19, "frames": 9693, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2119808773, "start": [-2.102517, -9.110527, 1.126467, -11.228578, -0.335857, 11.373315, -0.767452, 11.695322], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2119302709, "start": [-0.272959, 8.113973], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2107077009, "start": [7.622238, 6.029931], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2060911858, "start": [6.059596, 9.040624, 2.741889, 11.026848], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2094964685, "start": [-11.98964, -11.745256], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2061240213, "start": [0.411823], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2133721919, "start": [-3.704604], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2121961448, "start": [106.5], "pre_serve_frames": 0, "frames": 54000, "bricks": 107, "score": 431.0, "passed": false}
+{"task": "atari", "group": "shifted", "seed": 2085341942, "start": [17.5], "pre_serve_frames": 18, "frames": 8018, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2055769443, "start": [-8.832367, 8.570837, -8.723044, 5.985085, -11.748686, -4.613538, 6.448432, -1.539829], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2144261645, "start": [-6.334436, 4.736418], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2052051989, "start": [-6.475799, -11.951771], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2096559515, "start": [-8.443483, -3.119833, -11.139088, 3.0396], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2113713923, "start": [8.2902, 7.717489], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2115397206, "start": [-0.750581], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2137690025, "start": [-3.828485], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2105613325, "start": [106.5], "pre_serve_frames": 0, "frames": 7730, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2057981149, "start": [27.5], "pre_serve_frames": 18, "frames": 13399, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2104517651, "start": [6.41876, -0.996544, 7.403632, -1.612107, -9.334698, -3.47683, -11.436896, 0.411349], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2082998888, "start": [5.221831, -8.166316], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2087267888, "start": [0.34169, 8.991592], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2140031946, "start": [1.230867, -3.300086, 1.409899, -10.895966], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2122112462, "start": [11.043439, -2.632928], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2102264059, "start": [-0.392004], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2123490274, "start": [1.735494], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2094522746, "start": [106.5], "pre_serve_frames": 0, "frames": 18752, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2122363266, "start": [89.5], "pre_serve_frames": 7, "frames": 10445, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2108029640, "start": [-1.855002, -8.812411, -8.613491, -10.464383, 2.912063, 11.521947, -5.130251, -6.539017], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2093118168, "start": [7.297044, -8.231168], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2130812506, "start": [-8.29643, 2.904037], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2099176455, "start": [-10.859022, 4.533011, -0.704917, 8.87776], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2119471847, "start": [-0.877292, -6.413523], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2146884059, "start": [-0.405378], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2077754238, "start": [1.093037], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2105340705, "start": [106.5], "pre_serve_frames": 0, "frames": 10807, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2133221358, "start": [73.5], "pre_serve_frames": 10, "frames": 9990, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2114170176, "start": [-5.548112, 7.884324, 9.953236, 1.599888, 4.580422, 0.245627, -3.516964, -7.265445], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2053676338, "start": [8.764783, -2.060054], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2094140072, "start": [-8.736258, 4.157421], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2136984258, "start": [1.530892, -3.407404, 10.031694, 1.312136], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2143462408, "start": [-4.894963, -4.305955], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2105252450, "start": [0.777668], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2065311903, "start": [-3.397521], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2078535857, "start": [106.5], "pre_serve_frames": 0, "frames": 10457, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2113125009, "start": [73.5], "pre_serve_frames": 13, "frames": 9484, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2056379193, "start": [10.422353, 1.760471, -8.853621, -4.215568, -2.687548, -8.61832, -10.77266, 2.546667], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2083779877, "start": [9.171894, 4.283747], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2081925664, "start": [6.213477, 9.062151], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2140501994, "start": [5.582131, -0.885705, -0.898702, -8.408702], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2069754199, "start": [11.261398, -5.979218], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2136955888, "start": [0.799725], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2054496098, "start": [1.990433], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2071317363, "start": [106.5], "pre_serve_frames": 0, "frames": 14007, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2109716609, "start": [147.5], "pre_serve_frames": 12, "frames": 9878, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2075115983, "start": [-7.381186, 0.316826, -11.250111, -0.096652, 6.261448, 2.894849, 3.635123, -7.918018], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2050360390, "start": [9.755925, 7.868956], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2139596233, "start": [-9.440308, -11.427704], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2057317827, "start": [2.776156, 9.420333, 10.621919, 3.827864], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2086387565, "start": [10.415053, 11.509849], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2059928243, "start": [-0.466071], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2050078644, "start": [-1.517968], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2094670120, "start": [106.5], "pre_serve_frames": 0, "frames": 9081, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2099949423, "start": [101.5], "pre_serve_frames": 7, "frames": 16430, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2146007640, "start": [-5.674234, -11.701036, -11.793153, -9.328156, -2.235054, -0.169828, 5.313191, -8.578825], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2068012130, "start": [-3.514717, 11.131263], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2091974391, "start": [2.944854, -11.595877], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2120170468, "start": [-8.08289, -8.589994, -3.052113, 5.943158], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2125877457, "start": [3.218987, 0.86454], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2102010755, "start": [-0.422564], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2132690338, "start": [-1.742025], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2051362307, "start": [106.5], "pre_serve_frames": 0, "frames": 10163, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2112027397, "start": [31.5], "pre_serve_frames": 17, "frames": 9283, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2144921792, "start": [4.273719, -2.557949, -2.611774, 11.44846, 6.631655, -1.137446, 11.310037, -3.047584], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2123516037, "start": [1.685869, 2.230515], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2123159233, "start": [5.7438, -5.781096], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2055348304, "start": [-3.077009, -8.386851, -8.248955, 10.826134], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2115354171, "start": [-0.79016, -7.201275], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2087473100, "start": [-0.383212], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2098409409, "start": [-3.516431], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2062821266, "start": [106.5], "pre_serve_frames": 0, "frames": 13164, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2074798543, "start": [140.5], "pre_serve_frames": 10, "frames": 12702, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2131448949, "start": [8.388079, -0.717128, 8.996457, -1.654242, 3.970085, 11.860535, -3.491823, 10.437505], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2053787969, "start": [-4.551271, 4.754838], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2064336779, "start": [-3.34102, 6.349332], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2133239124, "start": [-5.289308, 4.771262, -11.984425, 7.684692], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2124222085, "start": [-7.192376, 9.182511], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2111808149, "start": [-0.812819], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2067149271, "start": [2.549974], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2083664985, "start": [106.5], "pre_serve_frames": 0, "frames": 13685, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2082631287, "start": [147.0], "pre_serve_frames": 12, "frames": 12648, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2065722897, "start": [-6.224409, 4.492251, -7.099287, 8.683723, 1.965018, 9.811013, 7.107449, -4.687444], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2061795740, "start": [-1.609815, -4.08912], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2143586548, "start": [10.598876, 11.457575], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2083999221, "start": [-0.286926, 5.119228, 9.016694, 7.002857], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2142996880, "start": [-7.437771, -9.449152], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2096008038, "start": [-0.640548], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2133421266, "start": [-2.839611], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2050870227, "start": [106.5], "pre_serve_frames": 0, "frames": 10894, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2070033431, "start": [118.5], "pre_serve_frames": 7, "frames": 8292, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2059878531, "start": [7.325026, -7.473484, 4.332739, -2.963546, 4.152624, 7.936125, -1.045451, -9.602353], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2060204744, "start": [3.798188, 9.947675], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2111980090, "start": [11.478029, -4.390481], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2125801607, "start": [-4.979432, -3.083838, 3.004837, -1.625441], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2137859126, "start": [1.74018, -5.425552], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2134142619, "start": [0.187613], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2065660955, "start": [-3.776282], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2101188724, "start": [106.5], "pre_serve_frames": 0, "frames": 7841, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2110159939, "start": [27.5], "pre_serve_frames": 20, "frames": 9541, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2056777507, "start": [-1.90787, 0.014155, -7.690861, -2.339131, -6.209293, -3.247481, 4.421114, 2.140497], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2117773615, "start": [-10.721462, 7.076669], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2106499965, "start": [-9.775569, -5.475448], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2090888758, "start": [11.509681, -4.689823, 11.685513, -7.145744], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2080010288, "start": [-6.96963, -9.329993], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2115868761, "start": [-0.591441], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2140756233, "start": [-3.044119], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2089468908, "start": [106.5], "pre_serve_frames": 0, "frames": 11710, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2105234329, "start": [44.5], "pre_serve_frames": 14, "frames": 13900, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2106336066, "start": [-9.778297, 4.150678, -11.28981, -11.89237, 10.730366, -2.365074, 4.581989, -8.207556], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2068617541, "start": [-9.475953, -1.003685], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2145895069, "start": [-6.444791, -8.102618], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2083279859, "start": [8.982853, -11.093829, -10.974095, 9.694962], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2140822126, "start": [-10.952497, 1.421917], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2095144240, "start": [-0.111074], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2085817588, "start": [-1.844432], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2051758695, "start": [106.5], "pre_serve_frames": 0, "frames": 9884, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2082261937, "start": [134.5], "pre_serve_frames": 9, "frames": 20706, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2058040754, "start": [-3.114667, -8.21335, -3.525424, -5.540283, 5.994987, 7.845213, -3.45795, 0.487845], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2145401152, "start": [7.978457, -3.176989], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2120741893, "start": [-6.105908, 4.800435], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2109538826, "start": [-1.799086, -6.45955, -2.937134, 11.248253], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2087669193, "start": [-4.172856, 4.659867], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2080492458, "start": [0.900241], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2096034582, "start": [-2.347792], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2132822172, "start": [106.5], "pre_serve_frames": 0, "frames": 7687, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2098121745, "start": [67.5], "pre_serve_frames": 11, "frames": 13978, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2125456072, "start": [0.83772, -10.86252, 2.042522, -8.925959, -2.588104, -8.481625, -1.492085, 5.600446], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2076494213, "start": [-3.469439, -6.120282], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2067633440, "start": [-7.395097, -9.217748], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2143939317, "start": [-7.030916, 3.820121, 3.661497, 8.246926], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2122447382, "start": [11.304117, 1.045491], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2120181323, "start": [0.961666], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2109004910, "start": [-1.928048], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2087541217, "start": [106.5], "pre_serve_frames": 0, "frames": 26963, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2133024040, "start": [146.5], "pre_serve_frames": 11, "frames": 9220, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2101402558, "start": [-8.533046, -7.008048, 5.298214, -1.400783, 8.378567, -11.076366, 5.742345, 2.639724], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2053333414, "start": [-7.240309, 10.796879], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2087097946, "start": [-3.5582, 2.67765], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2102986413, "start": [4.249551, 7.996767, -8.982601, -8.997835], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2093256928, "start": [-9.781518, 4.298318], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2094913086, "start": [-0.300891], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2112522369, "start": [1.086012], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2102737288, "start": [106.5], "pre_serve_frames": 0, "frames": 9096, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2089911691, "start": [95.5], "pre_serve_frames": 6, "frames": 25227, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2098280806, "start": [-10.346279, -2.442575, -5.354511, 2.078551, 11.848015, -10.686688, 1.300613, -6.037864], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2068581633, "start": [7.068949, 0.504971], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2116594638, "start": [1.623112, -6.137798], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2060015684, "start": [7.070437, 11.797439, -7.3795, -11.543402], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2097974564, "start": [-4.020047, 1.111234], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2082716107, "start": [-0.26749], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2123693775, "start": [-2.783327], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2084753202, "start": [106.5], "pre_serve_frames": 0, "frames": 10001, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2118885052, "start": [61.5], "pre_serve_frames": 13, "frames": 13696, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2144319822, "start": [11.28846, 9.635159, -6.014908, -4.447508, -1.921927, 2.037031, 6.648327, 3.833501], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2092435137, "start": [5.365473, 2.106856], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2114343994, "start": [10.22696, -9.700841], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2103281406, "start": [-2.833394, 7.002404, 5.510325, 1.827544], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2096493683, "start": [8.294357, -0.794264], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2050246845, "start": [-0.96087], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2103526654, "start": [-3.631121], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2083694251, "start": [106.5], "pre_serve_frames": 0, "frames": 8403, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2081958569, "start": [27.5], "pre_serve_frames": 18, "frames": 10358, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2102135579, "start": [10.842361, 9.147653, 1.553886, 5.621957, 0.289556, -3.133483, 7.003928, -8.577769], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2142584077, "start": [-11.323895, 1.492975], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2109563459, "start": [7.225672, -8.893186], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2107868822, "start": [3.360021, 6.358236, 6.325549, 6.774781], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2120935472, "start": [-11.626529, -11.037381], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2115238226, "start": [0.117103], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2109790480, "start": [1.328282], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2100364871, "start": [106.5], "pre_serve_frames": 0, "frames": 10384, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2128400770, "start": [89.5], "pre_serve_frames": 7, "frames": 13022, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2061942318, "start": [0.022807, 4.843674, 2.440626, 7.059715, 6.413771, -4.278937, 9.032002, 1.603854], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2113223409, "start": [-9.199766, -4.197392], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2074987378, "start": [-11.867519, -7.141853], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2143398260, "start": [-8.096607, 3.010424, -10.398791, 6.209509], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2107962703, "start": [0.496632, -5.006151], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2126396135, "start": [0.173199], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2111009536, "start": [-1.698982], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2085927802, "start": [106.5], "pre_serve_frames": 0, "frames": 20057, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2089291875, "start": [55.5], "pre_serve_frames": 13, "frames": 10237, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2080710165, "start": [-10.46673, 1.603187, -9.205709, -3.570593, 4.657376, -0.791217, 2.514488, -9.446345], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2050370726, "start": [-3.10732, 6.80198], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2076478032, "start": [6.651918, 1.148294], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2102869689, "start": [11.78545, -5.108614, -9.554655, -6.304846], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2056414263, "start": [11.415069, 10.26277], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2130780236, "start": [0.494712], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2076454812, "start": [-3.917432], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2111422871, "start": [106.5], "pre_serve_frames": 0, "frames": 10473, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2064679193, "start": [74.5], "pre_serve_frames": 9, "frames": 8192, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2099060050, "start": [-1.246479, 2.875137, 6.373285, 9.484447, 8.84797, -10.427022, 4.763814, -11.10369], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2132117204, "start": [-4.806701, -10.551862], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2135145121, "start": [9.324629, -0.922658], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2102415699, "start": [8.853748, 2.464091, 9.681476, -0.521123], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2073845186, "start": [-6.208213, -2.813053], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2098144146, "start": [0.539691], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2061489416, "start": [-1.487925], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2136765311, "start": [106.5], "pre_serve_frames": 0, "frames": 12144, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2104828360, "start": [83.5], "pre_serve_frames": 9, "frames": 11094, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2134759651, "start": [-11.536445, 9.913261, -10.418977, -4.878878, 5.68298, 8.972093, 6.143254, -2.249925], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2141906421, "start": [-1.046706, 1.311582], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2081000214, "start": [10.855717, -2.562113], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2066337494, "start": [-1.629423, 4.252481, -5.69072, 8.594679], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2092818041, "start": [-9.740039, -10.99374], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2061190962, "start": [0.289086], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2087968856, "start": [3.184683], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2101242984, "start": [106.5], "pre_serve_frames": 0, "frames": 10108, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2050594792, "start": [106.5], "pre_serve_frames": 5, "frames": 9889, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2060218864, "start": [-8.970941, 2.497087, -6.818149, 5.506107, -8.744891, 4.759645, -9.653435, -8.717054], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2121063611, "start": [-5.065226, 3.768984], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2129266321, "start": [-1.945335, 9.422311], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2135806385, "start": [-11.063166, -9.344098, 3.981017, 1.455641], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2087158713, "start": [-0.362972, -9.214362], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2103837004, "start": [-0.054168], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2086104156, "start": [2.0562], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2142105596, "start": [106.5], "pre_serve_frames": 0, "frames": 16506, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2050817951, "start": [22.5], "pre_serve_frames": 18, "frames": 38978, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2091070375, "start": [-5.29052, 9.032537, 10.469949, 9.644268, -11.7751, -9.984169, 1.420293, 4.123205], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2123946888, "start": [-10.422595, 7.592785], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2071627106, "start": [7.712958, 6.529973], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2074146210, "start": [7.543831, -3.54847, -9.107231, -1.097225], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2094382527, "start": [-2.798518, 2.666784], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2146212973, "start": [-0.987256], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2053869915, "start": [-2.42701], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2083633727, "start": [106.5], "pre_serve_frames": 0, "frames": 10771, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2119062450, "start": [147.5], "pre_serve_frames": 11, "frames": 8034, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2104105810, "start": [1.937592, -9.856514, -5.69928, 0.833726, 5.439279, 3.086514, -10.724748, -1.70562], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2084902989, "start": [-2.408558, 3.051438], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2127330292, "start": [5.224396, -0.192171], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2129458321, "start": [-6.957557, -5.258298, -6.12615, 4.337352], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2081542778, "start": [3.053172, -9.539074], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2116468224, "start": [-0.848993], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2079731511, "start": [-1.695828], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2099278173, "start": [106.5], "pre_serve_frames": 0, "frames": 10142, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2107647970, "start": [112.5], "pre_serve_frames": 5, "frames": 8614, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2091475780, "start": [4.595236, 2.810111, 1.560953, -2.326713, -6.705591, 7.585189, -0.356646, -6.989341], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2051687801, "start": [10.406186, 7.93008], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2094629872, "start": [5.858772, 11.01988], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2141447608, "start": [0.843181, 7.505925, 2.360878, -10.988603], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2117933037, "start": [9.734305, -5.178831], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2106499646, "start": [0.341076], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2136227458, "start": [-3.777065], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2091739100, "start": [106.5], "pre_serve_frames": 0, "frames": 9158, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2122408731, "start": [106.5], "pre_serve_frames": 6, "frames": 7600, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2120261873, "start": [-10.311654, -11.828927, 2.659662, 1.666191, 2.144993, -10.044441, 9.154715, 9.268837], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2066522130, "start": [0.668669, 3.976153], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2136824168, "start": [-4.850591, 11.856628], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2147138649, "start": [-6.169979, 11.913534, -2.868372, 0.748987], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2086485569, "start": [4.231539, -7.642655], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2103844311, "start": [-0.032157], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2106911406, "start": [3.339], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2130893804, "start": [106.5], "pre_serve_frames": 0, "frames": 17385, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2050817543, "start": [128.5], "pre_serve_frames": 9, "frames": 9978, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2063613924, "start": [3.496004, 1.885525, -10.950716, 8.301597, -0.75198, 5.974465, 3.700132, 11.351128], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2079154908, "start": [5.191004, -3.580949], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2134130551, "start": [-11.599841, -7.149289], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2080417744, "start": [6.992768, 10.286137, -10.166399, 5.247702], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2129225123, "start": [-6.016357, 7.420175], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2106881646, "start": [0.139971], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2143429062, "start": [-3.223688], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2134774385, "start": [106.5], "pre_serve_frames": 0, "frames": 7938, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2060575142, "start": [145.0], "pre_serve_frames": 11, "frames": 11495, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2141836716, "start": [9.922127, -1.224364, -3.906688, 7.52784, -0.771183, -4.961729, 3.86618, -3.079956], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2146862881, "start": [-7.830399, -11.642272], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2099666852, "start": [7.568386, -10.723251], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2114788509, "start": [-9.858766, 7.803186, 0.196964, 6.242519], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2099491799, "start": [1.403244, 11.959926], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2062867777, "start": [0.031504], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2136065911, "start": [-1.226269], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2124393705, "start": [106.5], "pre_serve_frames": 0, "frames": 8850, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2115462250, "start": [79.5], "pre_serve_frames": 9, "frames": 10783, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2118412019, "start": [3.10721, 7.583638, -5.223056, 7.635556, -3.219428, -2.820727, 7.086035, 0.243138], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2108139652, "start": [3.46716, 5.776659], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2133040922, "start": [-8.487387, 2.009136], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2101140730, "start": [-9.102644, -5.384043, 0.461442, 0.209039], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2101545135, "start": [-8.579295, 4.655553], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2108903823, "start": [-0.844727], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2124386150, "start": [-1.555088], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2064565364, "start": [106.5], "pre_serve_frames": 0, "frames": 13056, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2095225458, "start": [21.5], "pre_serve_frames": 20, "frames": 47999, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2063705434, "start": [-5.017601, -5.301622, 9.857595, -4.680362, -7.318572, 4.745762, 5.187734, -4.880898], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2063141169, "start": [2.816198, -3.056716], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2107235711, "start": [-6.986114, 9.437194], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2135368109, "start": [-10.276894, 0.462305, -2.192936, 9.425303], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2096662923, "start": [9.757484, 8.521842], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2063768325, "start": [-0.673792], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2136161006, "start": [-2.921951], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2103845307, "start": [106.5], "pre_serve_frames": 0, "frames": 14093, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2140160883, "start": [21.5], "pre_serve_frames": 19, "frames": 14578, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2087374631, "start": [4.063418, -9.234262, -8.908196, 6.944125, 3.414663, -3.328497, 5.219149, -7.49815], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2101939236, "start": [-9.895828, 6.608867], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2118390981, "start": [8.997081, -1.266225], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2099995128, "start": [-2.273882, 5.67217, 4.751116, 1.292384], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2105780804, "start": [10.417451, 3.886728], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2134701410, "start": [0.988794], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2136063481, "start": [2.232298], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2053269127, "start": [106.5], "pre_serve_frames": 0, "frames": 12301, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2139458420, "start": [134.5], "pre_serve_frames": 10, "frames": 9599, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2071925034, "start": [1.213767, -4.776815, 5.190898, 3.663883, -5.706594, -8.367252, -9.581303, -9.387323], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2113843810, "start": [-9.702439, -4.471915], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2085384060, "start": [-4.924178, -4.791901], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2144476426, "start": [0.607389, 0.106295, 0.449299, -6.480721], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2109184288, "start": [-3.275522, 10.084023], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2071343316, "start": [0.603814], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2070388670, "start": [-1.811943], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2082157954, "start": [106.5], "pre_serve_frames": 0, "frames": 7968, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2052107173, "start": [106.5], "pre_serve_frames": 6, "frames": 9170, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2124204842, "start": [-1.633674, -3.429529, -5.97841, 8.322009, -0.879995, -4.748736, 1.749767, 3.73514], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2099904646, "start": [7.388222, 5.579982], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2102587535, "start": [-6.749047, 11.073943], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2139538814, "start": [-0.054416, 6.198618, 7.520472, -0.730922], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2079636643, "start": [-6.849513, 8.682826], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2117291079, "start": [0.387972], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2118590527, "start": [2.23737], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2092279837, "start": [106.5], "pre_serve_frames": 0, "frames": 11980, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2069756659, "start": [27.5], "pre_serve_frames": 18, "frames": 24076, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2051536955, "start": [9.195213, 0.171802, -9.014734, -8.472416, 2.788306, -5.901487, 6.406685, 8.375533], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2145958734, "start": [-3.058219, -1.436755], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2112692239, "start": [-8.703581, 11.264536], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2082355083, "start": [-8.71526, 1.802574, 3.437459, 11.449476], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2058868257, "start": [0.004082, 4.439946], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2082535825, "start": [0.294654], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2078421117, "start": [-1.341113], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2068804354, "start": [106.5], "pre_serve_frames": 0, "frames": 10953, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2077621954, "start": [106.5], "pre_serve_frames": 6, "frames": 12283, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2111264370, "start": [9.027917, -3.201179, 5.22816, -4.028161, -3.750755, 0.846405, -8.891844, 1.584813], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2110147879, "start": [-6.500879, -9.152695], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2057931241, "start": [7.21204, -0.229501], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2118090657, "start": [-9.479674, 7.599527, 5.761946, -7.047953], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2054800468, "start": [-2.844387, 4.257698], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2132087845, "start": [-0.236461], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2107395362, "start": [3.254514], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2139045268, "start": [106.5], "pre_serve_frames": 0, "frames": 14653, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2052027126, "start": [89.5], "pre_serve_frames": 7, "frames": 8835, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2128829044, "start": [-6.527883, -1.907235, -6.686537, 7.112765, 11.76689, 3.554166, 11.160152, -3.018672], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2137788574, "start": [-6.154438, -9.104377], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2095932237, "start": [-4.722369, -0.557382], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2109834744, "start": [1.410562, -4.087523, -10.194571, 7.538553], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2129694966, "start": [-9.117923, 3.866645], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2146158125, "start": [0.728101], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2141443251, "start": [3.875388], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2064264149, "start": [106.5], "pre_serve_frames": 0, "frames": 9705, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2122039202, "start": [90.5], "pre_serve_frames": 7, "frames": 13495, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2127625406, "start": [7.250035, 4.963495, 2.317227, -0.56968, 5.097073, -3.516802, -7.160837, 8.605027], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2075551380, "start": [8.997359, -1.965638], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2136493025, "start": [11.572034, -11.465328], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2090108077, "start": [5.491431, -1.066816, 3.209538, 6.994134], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2144071731, "start": [10.200461, 6.376719], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2133664898, "start": [-0.596107], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2050342822, "start": [3.451929], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2134733624, "start": [106.5], "pre_serve_frames": 0, "frames": 19651, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2053364705, "start": [67.5], "pre_serve_frames": 11, "frames": 9217, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2072223084, "start": [11.351169, 2.426088, 5.461228, -4.204411, 1.110292, 4.653452, 1.460269, -3.506602], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2089532800, "start": [-6.278362, -5.217722], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2106573612, "start": [10.456033, 11.571494], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2115941913, "start": [11.93364, 7.111753, 0.77236, 11.04646], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2087749983, "start": [10.553011, 6.395497], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2141018968, "start": [0.713235], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2053715893, "start": [-3.440446], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2098791351, "start": [106.5], "pre_serve_frames": 0, "frames": 10590, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2131295055, "start": [134.5], "pre_serve_frames": 9, "frames": 9337, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2132938020, "start": [-10.486466, -1.685365, -9.84979, -2.434241, -5.803543, 3.284615, 10.790266, -2.66666], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2106551205, "start": [-1.237221, 3.443361], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2059157461, "start": [-10.710668, 1.385509], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2079941649, "start": [-9.328447, 2.8148, 9.350117, -1.512704], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2100571626, "start": [-8.237337, 2.937506], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2124698168, "start": [0.539839], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2141495374, "start": [1.156193], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2085224130, "start": [106.5], "pre_serve_frames": 0, "frames": 20088, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2060667833, "start": [27.5], "pre_serve_frames": 18, "frames": 8970, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2115834233, "start": [-2.900194, -5.508294, 6.088269, -6.897606, 6.499453, -8.604303, 0.737883, -1.146859], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2086172642, "start": [-5.746125, 2.367739], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2143390022, "start": [-11.944115, -10.314951], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2112342133, "start": [-3.432584, -7.587113, 3.617662, 8.752062], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2053493554, "start": [-4.427377, -3.072309], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2138761291, "start": [-0.214885], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2106245642, "start": [2.201101], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2143244398, "start": [106.5], "pre_serve_frames": 0, "frames": 11228, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2108434479, "start": [50.5], "pre_serve_frames": 14, "frames": 14313, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2123765652, "start": [10.882624, 5.040672, -4.807672, -2.690346, -7.051758, 0.59472, 10.980697, -10.469426], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2064319638, "start": [-5.318821, 0.792805], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2051935600, "start": [0.591886, 0.869658], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2124061305, "start": [-0.180636, -5.691679, 7.744068, -5.862917], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2116752072, "start": [-10.771017, -11.447876], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2146710116, "start": [-0.623401], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2063994974, "start": [3.149819], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2092680150, "start": [106.5], "pre_serve_frames": 0, "frames": 10814, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2084048351, "start": [67.5], "pre_serve_frames": 12, "frames": 10786, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2053166054, "start": [-9.411655, 1.637205, 4.243319, 1.234717, -3.35757, 5.16288, -6.312744, -10.564977], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2122836756, "start": [-8.494425, -5.014326], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2131108642, "start": [2.551775, -10.12432], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2077274790, "start": [0.176156, -5.513737, -8.410497, 10.905577], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2050592591, "start": [9.232085, 6.936412], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2056872215, "start": [-0.4181], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2089416799, "start": [-3.520721], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2083084191, "start": [106.5], "pre_serve_frames": 0, "frames": 11536, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2126641352, "start": [15.5], "pre_serve_frames": 20, "frames": 14946, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2124912018, "start": [8.472724, 0.718478, -3.24458, -8.627634, 5.345443, -9.610089, -3.064885, -4.443584], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2125351150, "start": [5.525466, 11.611214], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2057403393, "start": [7.348337, -2.804746], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2088697695, "start": [-11.817201, 8.694316, -2.743214, 1.338604], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2073157531, "start": [-2.131987, -8.206557], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2051370386, "start": [-0.17143], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2146339562, "start": [2.721071], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2089550764, "start": [106.5], "pre_serve_frames": 0, "frames": 9039, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2134290184, "start": [96.5], "pre_serve_frames": 6, "frames": 8946, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2112043105, "start": [-9.66077, 11.838504, 7.344243, 8.713119, -7.454947, -1.798073, -11.459959, -2.664391], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2096845062, "start": [2.697786, -8.667147], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2107051840, "start": [3.585696, -3.602761], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2059568823, "start": [-10.357922, 1.874655, 10.960778, -8.535202], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2129279579, "start": [-4.559834, -0.986021], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2111678254, "start": [0.898662], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2118029857, "start": [3.098194], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2084346018, "start": [106.5], "pre_serve_frames": 0, "frames": 10690, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2116359387, "start": [117.5], "pre_serve_frames": 5, "frames": 12543, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2118520352, "start": [2.575969, 1.491123, 1.063689, -4.2903, 7.522598, -2.876226, 4.063362, -5.515458], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2117583269, "start": [-8.462528, -7.070698], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2058850785, "start": [4.067102, 0.506116], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2064393199, "start": [10.075272, 6.579333, 1.093065, 11.181666], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2098418229, "start": [4.644627, -7.877474], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2125717934, "start": [0.08557], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2083381793, "start": [1.248649], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2053449254, "start": [106.5], "pre_serve_frames": 0, "frames": 8810, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2124301648, "start": [83.5], "pre_serve_frames": 9, "frames": 12250, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2126778976, "start": [6.815399, 7.674824, -10.789906, -10.807776, 8.158076, -4.791379, 11.917291, -9.90289], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2143424823, "start": [-8.931604, 2.101478], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2069124346, "start": [7.444479, -4.291966], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2100623333, "start": [1.132494, 4.858719, 3.470337, 3.994696], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2143233457, "start": [0.462777, 11.616656], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2078327528, "start": [0.563524], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2082304151, "start": [-3.135854], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2143826097, "start": [106.5], "pre_serve_frames": 0, "frames": 16338, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2096147869, "start": [74.5], "pre_serve_frames": 10, "frames": 16377, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2063566653, "start": [0.611608, 7.190375, 0.640565, -2.103785, -1.597084, -9.354621, 5.199817, 7.486838], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2055374244, "start": [3.557072, 1.367406], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2066135738, "start": [5.410909, -3.067332], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2097627419, "start": [-4.387125, -9.260287, 5.276294, -9.974907], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2093614264, "start": [7.962861, 1.158628], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2075099692, "start": [-0.303944], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2081119035, "start": [-3.041026], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2073854644, "start": [106.5], "pre_serve_frames": 0, "frames": 8084, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2089551086, "start": [89.5], "pre_serve_frames": 7, "frames": 22452, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2132945533, "start": [-11.098801, 1.865886, -4.750701, -0.865928, 2.619344, 8.840143, 0.100179, 7.615097], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2129640634, "start": [1.168933, 9.298026], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2142458193, "start": [-0.311213, 2.125463], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2123855368, "start": [2.192247, -8.852816, 1.248912, -7.639196], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2071701639, "start": [-9.653215, 1.558342], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2115172647, "start": [-0.866698], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2141144572, "start": [-2.242182], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2082593931, "start": [106.5], "pre_serve_frames": 0, "frames": 8871, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2054596003, "start": [44.5], "pre_serve_frames": 14, "frames": 10660, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2135146216, "start": [10.858317, 11.088269, -1.838201, 11.522421, 5.53821, -6.904607, -1.320701, 9.051777], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2052286434, "start": [7.070812, -3.841656], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2063043033, "start": [3.391727, 11.987261], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2112313369, "start": [-7.822824, 8.79051, -9.966426, -11.103723], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2080837436, "start": [-6.375567, 11.090628], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2105221523, "start": [-0.085061], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2132293436, "start": [-1.239255], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2138621797, "start": [106.5], "pre_serve_frames": 0, "frames": 6612, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2141118037, "start": [145.0], "pre_serve_frames": 12, "frames": 18988, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2053442928, "start": [3.303556, -6.707442, 8.599588, 0.1077, -4.274269, -1.419956, 0.977151, 5.485542], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2091202409, "start": [-0.459275, -9.671698], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2110606869, "start": [6.72589, 4.430994], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2103737820, "start": [1.879401, -1.639205, 6.940074, 0.225206], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2075264021, "start": [6.81207, -7.291815], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2086551095, "start": [-0.071186], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2051012260, "start": [1.188839], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2077807127, "start": [106.5], "pre_serve_frames": 0, "frames": 9841, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2051728546, "start": [31.5], "pre_serve_frames": 17, "frames": 30119, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2088544253, "start": [8.348634, -11.925191, 7.631382, 5.526915, 6.187779, -6.245976, -4.293607, 5.106574], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2091289174, "start": [4.878128, 3.685688], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2104300056, "start": [-11.831987, -8.76007], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2063913182, "start": [-7.205309, -0.670892, 3.903243, 8.804339], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2138439964, "start": [-1.167439, -1.984652], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2135109911, "start": [-0.145033], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2079238703, "start": [2.406703], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2086621058, "start": [106.5], "pre_serve_frames": 0, "frames": 11424, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2078756189, "start": [74.5], "pre_serve_frames": 9, "frames": 10930, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2093908040, "start": [10.407789, 2.525056, 6.224979, -10.415543, -11.511859, 1.717025, 5.04402, -3.284856], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2107222301, "start": [-8.986974, -5.755583], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2116754434, "start": [-3.577388, 5.149215], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2128189102, "start": [7.460281, -0.089553, -10.322244, -11.279025], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2131938734, "start": [-5.027434, -5.385664], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2110372008, "start": [0.937611], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2114455544, "start": [3.3859], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2075224570, "start": [106.5], "pre_serve_frames": 0, "frames": 10540, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2053208751, "start": [49.5], "pre_serve_frames": 16, "frames": 53063, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2117886166, "start": [-1.62826, 7.014511, -11.403094, 1.522739, -11.912164, 8.7514, 5.742317, -5.155364], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2142322434, "start": [5.973694, -9.166612], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2144070231, "start": [10.939966, -0.347759], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2119139294, "start": [4.702572, -10.879072, -4.209847, 7.92932], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2104581393, "start": [-11.563686, 3.892017], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2098697781, "start": [-0.16929], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2140365265, "start": [2.356008], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2091072863, "start": [106.5], "pre_serve_frames": 0, "frames": 9146, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2087998780, "start": [61.5], "pre_serve_frames": 12, "frames": 8905, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2132804369, "start": [11.853602, 5.793117, 11.524234, -1.730063, -4.464095, -10.266257, -6.108346, 6.199906], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2104292527, "start": [11.360162, -7.674629], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2101272890, "start": [7.299663, 9.029968], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2064085707, "start": [-4.483867, -1.220886, -3.010508, -10.807705], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2124181261, "start": [-11.699936, -6.487869], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2117053343, "start": [-0.144401], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2116380733, "start": [-1.992313], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2083692284, "start": [106.5], "pre_serve_frames": 0, "frames": 9711, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2105532897, "start": [95.5], "pre_serve_frames": 6, "frames": 11637, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2050676703, "start": [-1.075172, -0.41185, 1.400252, 11.558498, -10.059716, 1.188947, 3.796752, 0.286972], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2130771066, "start": [5.611422, 9.601295], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2144609828, "start": [0.883506, 8.560206], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2118910734, "start": [7.56052, 1.291909, -2.55447, -7.300697], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2114425353, "start": [-11.884256, 3.227212], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2103327932, "start": [-0.142309], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2111691789, "start": [-2.660774], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2145098427, "start": [106.5], "pre_serve_frames": 0, "frames": 20406, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2052899005, "start": [73.5], "pre_serve_frames": 10, "frames": 11320, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2062859687, "start": [-10.084078, 6.850927, 5.89188, 3.741225, 6.552498, 4.750086, 7.439317, 1.392604], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2080593026, "start": [-3.003845, 4.143385], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2121246022, "start": [10.902456, 9.268573], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2070586996, "start": [1.654614, 5.57714, -9.43393, -9.353549], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2135121307, "start": [-4.348296, -6.23694], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2126725556, "start": [-0.587594], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2054701098, "start": [2.446675], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2120018682, "start": [106.5], "pre_serve_frames": 0, "frames": 10895, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2103918664, "start": [22.5], "pre_serve_frames": 18, "frames": 9080, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2112482226, "start": [-1.491637, -6.753322, 11.430446, -9.225696, 11.166939, -6.622082, -6.326046, 9.382241], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2080801597, "start": [4.815174, 0.758758], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2125946549, "start": [-7.067634, 2.739242], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2087070906, "start": [9.064767, 5.84767, 11.805623, 4.181924], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2091248492, "start": [-4.604504, -4.679222], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2107657705, "start": [0.426003], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2071556499, "start": [-3.602938], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2141658125, "start": [106.5], "pre_serve_frames": 0, "frames": 9912, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2050178583, "start": [106.5], "pre_serve_frames": 6, "frames": 10215, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2061385328, "start": [10.794456, -3.991216, -1.436675, -5.93477, -11.919104, -7.601946, -7.349454, 1.481945], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2147470750, "start": [-11.191879, -3.329972], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2103459467, "start": [-6.382987, -1.019401], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2145418520, "start": [-7.709811, -11.020153, 5.370171, 8.743166], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2067156447, "start": [-11.793778, -10.99919], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2063793601, "start": [-0.588676], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2119714569, "start": [-1.127425], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2130712226, "start": [106.5], "pre_serve_frames": 0, "frames": 11506, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2096922867, "start": [95.5], "pre_serve_frames": 6, "frames": 13276, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2146079364, "start": [-11.571417, 0.608006, -4.098442, 6.568698, 8.517874, 4.795384, -2.622408, -10.404511], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2105451704, "start": [6.476986, 2.649518], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2057494483, "start": [8.596347, 0.765991], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2137866495, "start": [1.561636, -5.877636, 11.834414, -0.443266], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2124058533, "start": [10.318784, -8.183924], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2087196136, "start": [0.20969], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2110758300, "start": [3.790765], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2094021013, "start": [106.5], "pre_serve_frames": 0, "frames": 20088, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2116494349, "start": [101.5], "pre_serve_frames": 5, "frames": 8951, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2144690065, "start": [6.552117, 6.104913, -0.432035, 5.663233, -6.154927, 2.804418, -2.164452, -10.184473], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2109112594, "start": [11.154018, 1.465835], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2070794023, "start": [3.713588, 2.459479], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2142846128, "start": [-11.141063, -1.695319, 4.484496, 4.694554], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2086397665, "start": [-11.822554, 7.660308], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2050552785, "start": [0.16199], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2088858563, "start": [1.06606], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2099404868, "start": [106.5], "pre_serve_frames": 0, "frames": 9435, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2054545595, "start": [81.5], "pre_serve_frames": 7, "frames": 7722, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2110300516, "start": [-1.089944, -6.592437, 4.484823, -0.819789, -0.479489, 10.256272, 2.350064, 11.762776], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2111364119, "start": [1.668993, -5.903964], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2067576827, "start": [3.0864, -8.482083], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2119565395, "start": [-5.662119, -10.099678, 10.890723, 4.580622], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2074278057, "start": [-10.600856, -11.173817], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2061957524, "start": [-0.844279], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2115006820, "start": [-1.514224], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2085411175, "start": [106.5], "pre_serve_frames": 0, "frames": 18513, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2102153657, "start": [55.5], "pre_serve_frames": 14, "frames": 8589, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2067069622, "start": [1.594334, -1.261128, 7.272512, -10.172283, -1.922156, -8.317687, 4.644917, 2.823508], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2140294429, "start": [11.666906, 7.23351], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2050899028, "start": [-5.142355, -10.813742], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2073808192, "start": [-6.141725, 8.83388, 7.375491, 1.353804], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2068155358, "start": [4.921244, 11.619115], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2050173464, "start": [-0.606942], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2133846394, "start": [-1.175965], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2130990735, "start": [106.5], "pre_serve_frames": 0, "frames": 11487, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2137224566, "start": [31.5], "pre_serve_frames": 18, "frames": 9929, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2132401783, "start": [-8.17985, -6.122401, 2.928144, 5.099028, -3.367537, -2.171126, 1.325392, 10.769269], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2054738606, "start": [4.661041, 3.029643], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2133687468, "start": [3.4264, -3.785843], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2103727183, "start": [-8.9769, 3.573238, -1.636258, -3.03864], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2062459063, "start": [-11.09279, -3.829236], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2077378967, "start": [-0.55115], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2087548841, "start": [1.931671], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2141683544, "start": [106.5], "pre_serve_frames": 0, "frames": 10580, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2089750384, "start": [89.5], "pre_serve_frames": 7, "frames": 11203, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2141675940, "start": [1.521051, 6.270606, 0.25056, -4.348245, -0.219284, -3.598905, -7.092371, -1.255618], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2067358782, "start": [-2.133705, -1.675506], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2133319060, "start": [-6.773094, 2.480147], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2146431115, "start": [3.945257, 8.774723, -1.955713, -6.649366], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2050503821, "start": [-0.87648, 2.989358], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2052776519, "start": [0.059756], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2147394811, "start": [3.962449], "passed": false, "end": {"thumb_lift_mm": 3.904, "thumb_mcp_deg": 9.908, "pen_deg": 360.02, "peak_drift_mm": 7.063, "contact_samples": {"index": 308, "middle": 300, "ring": 313, "little": 296, "thumb": 330}, "free_spin_deg": 237.91, "thumb_support_fraction": 0.594, "four_finger_hold_fraction": 1.0, "within_joint_limits_and_clear": true}, "error": ""}
+{"task": "atari", "group": "standard", "seed": 2082923391, "start": [106.5], "pre_serve_frames": 0, "frames": 18582, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2081181149, "start": [146.5], "pre_serve_frames": 11, "frames": 11301, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2063421652, "start": [0.43532, -7.154197, 11.083349, -11.062357, -9.463601, 4.757667, 9.379302, -6.361628], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2125963577, "start": [-7.417384, -10.366356], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2061870305, "start": [3.423571, 7.175729], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2138374395, "start": [-11.267358, 8.318817, -3.212837, -1.647073], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2103523207, "start": [3.974462, 4.265858], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2102855316, "start": [-0.63344], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2053274257, "start": [-1.440524], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2135047146, "start": [106.5], "pre_serve_frames": 0, "frames": 15122, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2056326601, "start": [80.5], "pre_serve_frames": 8, "frames": 9088, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2119873605, "start": [-4.280224, -2.040105, -3.917012, -1.8475, 6.066588, -6.38573, -2.975253, 2.836794], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2099021596, "start": [-0.409251, 1.064237], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2079655583, "start": [8.164975, 0.808405], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2068342102, "start": [1.95262, 4.756071, -8.931169, -5.971795], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2125243300, "start": [6.281769, 2.550418], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2092647518, "start": [0.355342], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2144429974, "start": [2.915509], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2141593712, "start": [106.5], "pre_serve_frames": 0, "frames": 10830, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2100377547, "start": [80.5], "pre_serve_frames": 8, "frames": 10914, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2086173581, "start": [-0.510888, -5.970306, -1.6558, -7.693076, 5.811482, 3.502068, -5.388304, 11.881003], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2051618755, "start": [-0.459026, 3.029809], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2102384496, "start": [7.946429, 9.481321], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2122365184, "start": [4.807413, 6.576912, -2.229232, 9.96493], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2136012587, "start": [6.289706, -8.261875], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2101842624, "start": [-0.474124], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2077096602, "start": [3.150657], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2112228795, "start": [106.5], "pre_serve_frames": 0, "frames": 32141, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2125111484, "start": [37.5], "pre_serve_frames": 18, "frames": 41402, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2128966422, "start": [-2.544384, -1.707224, -4.516346, 4.583292, 5.459085, 4.063793, 5.817985, -11.501121], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2101495954, "start": [11.941406, 4.703893], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2050936876, "start": [9.616154, -6.06478], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2067177554, "start": [6.22504, -0.631544, 6.275018, -11.813549], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2100032752, "start": [-1.277222, 6.25066], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2121025681, "start": [0.244777], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2126070569, "start": [-3.153928], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2097612906, "start": [106.5], "pre_serve_frames": 0, "frames": 37209, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2110981217, "start": [145.0], "pre_serve_frames": 11, "frames": 10827, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2062398101, "start": [6.166299, 3.84128, -3.720897, 2.722158, 7.361481, -3.070182, 3.044152, 1.261803], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2144341944, "start": [-4.50366, -0.243917], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2117672534, "start": [5.916051, 8.13616], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2143326185, "start": [9.955044, -3.551257, -2.854145, -2.908404], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2112870570, "start": [-10.812022, -10.381378], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2090176856, "start": [0.089476], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2116438003, "start": [3.142891], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2139338610, "start": [106.5], "pre_serve_frames": 0, "frames": 8795, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2087162698, "start": [23.5], "pre_serve_frames": 17, "frames": 11694, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2058868832, "start": [-4.278076, -11.825857, -0.452435, -6.889569, -9.025752, 10.639707, 3.853472, 9.16714], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2052330203, "start": [-2.42737, -6.812593], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2074132982, "start": [-4.113924, -10.623243], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2115020415, "start": [-7.068648, 6.572558, 4.140989, 10.667663], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2109777733, "start": [11.382227, 1.991845], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2107492150, "start": [-0.024141], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2054586883, "start": [3.60448], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2088934908, "start": [106.5], "pre_serve_frames": 0, "frames": 8838, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2098412033, "start": [69.5], "pre_serve_frames": 10, "frames": 14482, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2103929598, "start": [5.053494, 3.366189, 8.165351, 4.736931, -3.301428, -7.596448, -5.791016, -4.694843], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2130202949, "start": [8.369445, 6.15417], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2134018717, "start": [8.602383, -6.257278], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2079067590, "start": [1.803679, -10.48024, 0.273729, -3.156491], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2078730775, "start": [-11.460187, 9.420144], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2139421519, "start": [-0.54015], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2082006039, "start": [-1.940155], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2136776464, "start": [106.5], "pre_serve_frames": 0, "frames": 11967, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2145721715, "start": [83.5], "pre_serve_frames": 8, "frames": 7436, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2144325281, "start": [1.757152, 3.604323, 10.547705, 3.546323, 5.397167, -5.833575, 9.88135, -10.056103], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2079412198, "start": [7.050913, 11.901245], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2075104583, "start": [-9.422932, 11.255367], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2124251445, "start": [-10.701136, -8.544749, 9.900112, 6.849998], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2082993977, "start": [10.296986, -7.568217], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2066188078, "start": [-0.642466], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2124443550, "start": [-2.909609], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2079947288, "start": [106.5], "pre_serve_frames": 0, "frames": 17690, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2091688781, "start": [67.5], "pre_serve_frames": 12, "frames": 21628, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2116810833, "start": [-9.488188, 11.221286, -0.825415, 2.820656, -6.183828, -9.292365, 1.264777, -1.957781], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2102555298, "start": [-2.875754, -8.556706], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2096863349, "start": [10.360232, -1.925882], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2090491718, "start": [-9.14718, 10.987157, -8.287996, -1.439691], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2087305843, "start": [-2.613371, 8.889635], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2144235857, "start": [0.250078], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2119916369, "start": [2.954736], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2075563983, "start": [106.5], "pre_serve_frames": 0, "frames": 9926, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2139589394, "start": [140.5], "pre_serve_frames": 10, "frames": 9218, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2143036486, "start": [-0.919528, -1.947532, 7.771179, 3.567378, 11.734941, 1.065263, 8.961159, 2.253054], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2094326600, "start": [9.385971, 10.15347], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2103363725, "start": [-5.090871, 9.583967], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2142310179, "start": [11.897511, -11.698229, -6.249974, -4.48284], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2090396998, "start": [-6.236554, -7.628142], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2051340164, "start": [-0.940672], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2131068620, "start": [3.28706], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2082936005, "start": [106.5], "pre_serve_frames": 0, "frames": 9965, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2140704095, "start": [67.5], "pre_serve_frames": 12, "frames": 8004, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "jepa", "group": "standard", "seed": 2084271755, "start": [8.878216, 1.667153, 7.619316, -6.777683, -7.379156, 9.924649, -6.473111, 11.793062], "passed": true}
+{"task": "tracking", "group": "standard", "seed": 2099876698, "start": [11.05787, 4.832003], "passed": true}
+{"task": "cube", "group": "standard", "seed": 2096944156, "start": [3.222867, -7.788654], "passed": true}
+{"task": "marker", "group": "standard", "seed": 2083865430, "start": [-1.201319, -6.841646, 4.12558, 7.521283], "passed": true}
+{"task": "airpods", "group": "standard", "seed": 2104975307, "start": [-8.132532, 2.929642], "passed": true}
+{"task": "penspin", "group": "standard", "seed": 2084983778, "start": [0.20258], "passed": true}
+{"task": "penspin", "group": "shifted", "seed": 2145640566, "start": [1.457897], "passed": true}
+{"task": "atari", "group": "standard", "seed": 2079854775, "start": [106.5], "pre_serve_frames": 0, "frames": 8549, "bricks": 108, "score": 432.0, "passed": true}
+{"task": "atari", "group": "shifted", "seed": 2132750054, "start": [89.5], "pre_serve_frames": 7, "frames": 38571, "bricks": 108, "score": 432.0, "passed": true}
