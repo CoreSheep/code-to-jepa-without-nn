@@ -1,6 +1,8 @@
 # Heuristic Learning for Robotics and Atari
 
-[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [Junhan’s 5 JEPA tasks][junhan]
+[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md)
+
+Junhan’s five JEPA tasks ([watch on X][junhan]) got me wondering how far I could get with simple rules.
 
 Seven simulated tasks run locally on **16.47 KiB of policy code**. The controllers use no neural networks or gradient descent.
 
