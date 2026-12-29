@@ -1,0 +1,3316 @@
+{
+  "signature": {
+    "brick_policy.py": "6205770eb7b4d1589234d291e4eb48c7fbe72e2f599772e9b4d944cc7b32998d",
+    "control.py": "992b772b5b8b187c76d434ee8511685721928683b0ab619d2f46d9b8bee3c8aa",
+    "sim/policy.py": "02ed572c1cc00cc78d08e3285ffa4f50e856b7d0dc5f6357c21efe87ff8e0b1f",
+    "sim/env.py": "fb5d98f6dde826ef2d393ace04542f2ff6fe5de2b438741e828d6901213b7ec8",
+    "sim/evaluate.py": "c35a595a9de237f2abfaaecac92934003be012d1a382121ae497a5631987cb1b",
+    "penspin.py": "03404e6dccb10b9a25a2bd04e7b3a736985d17ad6c8540f80684b51ad88cf6d9",
+    "docking.py": "e837c7cde24ffeebd5d00ce4fc286c98dd2c7518b7666f545cbd95a62d01d824",
+    "tracking.py": "4dc256d095458e9324d03fbf083a57735b7d8c111c27314f7400fc768fcb6fe1",
+    "requirements-mac.txt": "c20c04467ccc4f6b66ff7181b028418f0c875bdacc732f67ec7a46919a7954e5",
+    "validate.py": "95e612e9bbdd1ac51a1221fd4ef548ba4a5d00ddaa99361ac437b3167cbb4d1b",
+    "evidence.py": "429a80362eb9f6af3a50d7d51219e4e5ab8f9b7ca87c7e08a3cf8206e4632bb7"
+  },
+  "source": {
+    "files": {
+      "sim/policy.py": {
+        "bytes": 4430,
+        "sha256": "02ed572c1cc00cc78d08e3285ffa4f50e856b7d0dc5f6357c21efe87ff8e0b1f"
+      },
+      "tracking.py": {
+        "bytes": 1857,
+        "sha256": "7637b4d9a5a19c1082437dd79df36c68e938b1aa126e0e7e79b0d35c15c37b0a"
+      },
+      "penspin.py": {
+        "bytes": 5270,
+        "sha256": "7d1389c8946a6a47fd337552118fc68f79b9d9e06eb9360132056e3a75f070e7"
+      },
+      "brick_policy.py": {
+        "bytes": 5307,
+        "sha256": "6205770eb7b4d1589234d291e4eb48c7fbe72e2f599772e9b4d944cc7b32998d"
+      }
+    },
+    "bytes": 16864
+  },
+  "baseline": "0501c5b622c5ad1ccee2f65003ac18dd158495d952c6dd623bd48c2375a7b6fc",
+  "versions": {
+    "ale-py": "0.12.1",
+    "gymnasium": "1.4.0",
+    "mujoco": "3.4.0",
+    "numpy": "2.6.0"
+  },
+  "jobs_digest": "64841809d67387ce02144648f179bcb29b9e46b3077c8015ab6ad3eb2da3c4ab",
+  "summary": {
+    "atari": {
+      "passed": 99,
+      "n": 100,
+      "wilson95_pct": [
+        94.55,
+        99.82
+      ]
+    },
+    "sticky": {
+      "passed": 32,
+      "n": 32,
+      "wilson95_pct": [
+        89.28,
+        100.0
+      ]
+    },
+    "penspin": {
+      "passed": 100,
+      "n": 100,
+      "wilson95_pct": [
+        96.3,
+        100.0
+      ]
+    },
+    "penspin_wide": {
+      "passed": 98,
+      "n": 100,
+      "wilson95_pct": [
+        93.0,
+        99.45
+      ]
+    },
+    "penspin_old_standard": {
+      "passed": 100,
+      "n": 100,
+      "wilson95_pct": [
+        96.3,
+        100.0
+      ]
+    },
+    "penspin_old_wide": {
+      "passed": 78,
+      "n": 100,
+      "wilson95_pct": [
+        68.93,
+        85.0
+      ]
+    },
+    "jepa": {
+      "passed": 12,
+      "n": 12,
+      "wilson95_pct": [
+        75.75,
+        100.0
+      ]
+    },
+    "tracking": {
+      "passed": 12,
+      "n": 12,
+      "wilson95_pct": [
+        75.75,
+        100.0
+      ]
+    },
+    "cube": {
+      "passed": 12,
+      "n": 12,
+      "wilson95_pct": [
+        75.75,
+        100.0
+      ]
+    },
+    "marker": {
+      "passed": 12,
+      "n": 12,
+      "wilson95_pct": [
+        75.75,
+        100.0
+      ]
+    },
+    "airpods": {
+      "passed": 12,
+      "n": 12,
+      "wilson95_pct": [
+        75.75,
+        100.0
+      ]
+    }
+  },
+  "runs": [
+    {
+      "group": "atari",
+      "seed": 1949456035,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9984,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        46,
+        47
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 557241133,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9920,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        48,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 237422941,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 7113,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        41,
+        22
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 181194659,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8648,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        42,
+        41
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1283224096,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 39053,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        158,
+        182
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 819784816,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 15621,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        64,
+        76
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 733354763,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 7998,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        44,
+        32
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1746019537,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8017,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        46,
+        40
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 856583493,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 14190,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        68,
+        63
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 913280087,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9796,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        39,
+        39
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 454083478,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8840,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        42
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 387523870,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8824,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        43,
+        37
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 107058258,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11875,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        67,
+        53
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1626536312,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 13829,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        71,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1357473238,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 6957,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        30,
+        28
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 111216318,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10190,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        49,
+        51
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1847239802,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10489,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        57,
+        42
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 906171983,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10939,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        55,
+        48
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 124634016,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11751,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        54,
+        55
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1887599705,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8508,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        35,
+        47
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 195831555,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 17540,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        71,
+        79
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1147202275,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10306,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        58,
+        42
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 239350312,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 20839,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        92,
+        77
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 441914258,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9379,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        39,
+        54
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 833270760,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10653,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        59
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 297074931,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9228,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        43,
+        44
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1668251932,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12028,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        49,
+        58
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 334240183,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9826,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        49,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 75023507,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 41278,
+      "lives": 2,
+      "wall_restored": false,
+      "planned_left_right": [
+        185,
+        137
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1153768452,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8456,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        39,
+        41
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 210132732,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 20886,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        83,
+        97
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 510912613,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9866,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        59,
+        44
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 592016313,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11693,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        61,
+        60
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1578938954,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 16008,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        79,
+        79
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 518915267,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8241,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        43,
+        35
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 556591365,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8439,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        50,
+        35
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 636981845,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9950,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        56,
+        46
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 244143288,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 17115,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        100,
+        68
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 800135851,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 28126,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        141,
+        143
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 203581726,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 14418,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        78,
+        71
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1830235411,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 25705,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        138,
+        104
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1135629614,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11213,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        54,
+        56
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1315387380,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10756,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        60,
+        45
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 141598791,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 7617,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        41,
+        35
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1124088580,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9185,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        59,
+        38
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1146114080,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9248,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        54,
+        51
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 372840851,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 15177,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        86,
+        67
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1012953679,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 36538,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        221,
+        153
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1284508605,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 13760,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        65,
+        54
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1106452982,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11798,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        48,
+        51
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 487722818,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10932,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        67,
+        63
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1692048601,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12381,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        65,
+        62
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1654954350,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10604,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        53,
+        51
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 872590461,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12522,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        42
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1648177088,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9909,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        63,
+        52
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1503181860,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 13486,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        82,
+        54
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 562027709,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12466,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        59
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 367860144,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12219,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        66,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 655868143,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9696,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        54,
+        48
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1038056789,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 18533,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        81,
+        114
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1056248716,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10015,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        38,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1494201371,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10395,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        54,
+        54
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1580451560,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 7948,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        37,
+        37
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 994902962,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10781,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        54
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 613408926,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10135,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        54,
+        49
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1078753936,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10496,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        50,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1922876276,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9750,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        59,
+        46
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1905494962,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9120,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        44,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1067608648,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8756,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        43,
+        48
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 748984731,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9371,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        47,
+        40
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 244227973,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10146,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        58,
+        45
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1830621039,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 29865,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        139,
+        136
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1266805942,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 14792,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        89,
+        66
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1577162337,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10935,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        57,
+        63
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1683972733,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9685,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        58,
+        40
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 195908585,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12534,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        61,
+        55
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 192112584,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 17700,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        79,
+        87
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 450121269,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9252,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        47,
+        46
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 321987908,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 24304,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        143,
+        98
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 862857921,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9074,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        58,
+        42
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1448688980,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 38934,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        162,
+        167
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 958523053,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 7947,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        35,
+        43
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1893628748,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 30026,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        131,
+        100
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 572199873,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10395,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        42,
+        50
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1370825655,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 14376,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        74,
+        74
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1930655723,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 13459,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        66,
+        59
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1938300670,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 7246,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        34,
+        33
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1033643629,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8959,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        38,
+        37
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1047817923,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10863,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        58,
+        55
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 837560992,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9253,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        56,
+        29
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1873017933,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 17908,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        92,
+        87
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1324153795,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8969,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        50,
+        45
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 83249867,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10421,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        65,
+        44
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 174860148,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 23297,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        95,
+        115
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 58365198,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8907,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        42,
+        37
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1663400731,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8480,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        46,
+        39
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 810115804,
+      "standard": false,
+      "score": 430.0,
+      "bricks_cleared": 106,
+      "bricks_remaining": 2,
+      "steps": 54000,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        229,
+        248
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 1437435210,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 21609,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        107,
+        113
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 108044012,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9700,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        49,
+        46
+      ]
+    },
+    {
+      "group": "atari",
+      "seed": 103681379,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 7986,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        41,
+        37
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1876829600,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9038,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        44
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 677169237,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 15610,
+      "lives": 2,
+      "wall_restored": false,
+      "planned_left_right": [
+        65,
+        78
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 697171492,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10116,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        48,
+        51
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 905388176,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10277,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        50,
+        48
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1028961503,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12416,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        60,
+        52
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 748213684,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11094,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        57,
+        43
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 231654948,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11196,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        56,
+        54
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 541165454,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 19867,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        92,
+        88
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 816921676,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 14804,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        61,
+        61
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1153230643,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9704,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        44
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 54895372,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9508,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        43,
+        40
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1133615608,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8450,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        41,
+        38
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1781825418,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10163,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        53,
+        48
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 295497705,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9071,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        47,
+        43
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1002879056,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12852,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        65,
+        67
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 206640571,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 15159,
+      "lives": 2,
+      "wall_restored": false,
+      "planned_left_right": [
+        60,
+        58
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1189951059,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12861,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        61,
+        53
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 453080423,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 6918,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        27,
+        36
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 137563271,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 19282,
+      "lives": 2,
+      "wall_restored": false,
+      "planned_left_right": [
+        72,
+        79
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1284506421,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12389,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        44,
+        45
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1722146750,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9757,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        39,
+        44
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 43524787,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12499,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        77,
+        55
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 782635301,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9562,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        40,
+        49
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1436357216,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10779,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        59,
+        52
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 686167261,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 8884,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        49,
+        44
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 945580437,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 13831,
+      "lives": 2,
+      "wall_restored": false,
+      "planned_left_right": [
+        80,
+        57
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1793473863,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9801,
+      "lives": 5,
+      "wall_restored": false,
+      "planned_left_right": [
+        45,
+        52
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1582195174,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 11144,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        51,
+        51
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1015231216,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9184,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        48,
+        36
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 1927759596,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 12437,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        69,
+        57
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 807640578,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 9655,
+      "lives": 3,
+      "wall_restored": false,
+      "planned_left_right": [
+        53,
+        47
+      ]
+    },
+    {
+      "group": "sticky",
+      "seed": 338832678,
+      "standard": true,
+      "score": 432.0,
+      "bricks_cleared": 108,
+      "bricks_remaining": 0,
+      "steps": 10004,
+      "lives": 4,
+      "wall_restored": false,
+      "planned_left_right": [
+        63,
+        36
+      ]
+    },
+    {
+      "group": "penspin",
+      "seed": 1938113146,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.37049,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 732436894,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.746634,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 601731830,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.708288,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 631670501,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.617235,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1399566319,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.175033,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 994687203,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.26832,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 180586914,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.730645,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1422708701,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.334239,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 438452848,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.364401,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1774826737,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.532969,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 562871647,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.457585,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1078987933,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.750098,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1519780873,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.770001,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1288054506,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.067445,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 999223145,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.307979,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1526325655,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.109476,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 214748859,
+      "standard": true,
+      "wide": false,
+      "wide_mm": 3.954363,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 371114320,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.60759,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 740803851,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.4479,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 70195713,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.533619,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1954752560,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.393857,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 228179471,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.795989,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1612055705,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.941791,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1631729638,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.667474,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1631976862,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.388846,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 487435535,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.059348,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1973092149,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.718119,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1671980490,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.805998,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1080187542,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.156492,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1250721457,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.453615,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 972756466,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.608478,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 637823181,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.809607,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 597959826,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.598637,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 375451465,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.881983,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 392748148,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.898462,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 673429340,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.179147,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 670451731,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.984866,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 463454228,
+      "standard": true,
+      "wide": false,
+      "wide_mm": 3.924153,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 134133538,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.352928,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1698068977,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.115968,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1121815865,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.720403,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 823397781,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.956523,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 77735648,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.686972,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 606514815,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.300273,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1989757120,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.718266,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 553909493,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.779084,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1876819848,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.189549,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 666620632,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.826893,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 206400942,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.118182,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1121244248,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.120027,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1864665593,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.892943,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 11954291,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.385507,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 385731762,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.601196,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 876686551,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.973941,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 782188927,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.602968,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 328299870,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.202446,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 130010591,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.212338,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 829692511,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.003033,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1447292741,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.219605,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 329796500,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.086443,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 74768711,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.069358,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 58647387,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.388758,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 440613313,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.763852,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1174108235,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.912377,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 923052688,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.495349,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1712545897,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.896158,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 142665769,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.579802,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1003973286,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.203637,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 737632690,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.862855,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1170400988,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.593099,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1131807757,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.528446,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 902928615,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.773528,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 513893870,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.047593,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1020058819,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.723125,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 425888361,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.356019,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1355185516,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.330972,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1041259110,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.056184,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 24711438,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.83607,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 989582770,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.825295,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 495000856,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.019694,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 188906029,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.493684,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 302928505,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.148039,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1122940811,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.531988,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1023170601,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.619361,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1066601106,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -1.378508,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 21666736,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.795543,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1456578391,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.108736,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 114394847,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.090004,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 637700455,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.103241,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1289706426,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.882814,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1978986634,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 1.849275,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1060137559,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.981998,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1989456063,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.998233,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1380767800,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -3.861178,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 952673369,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.451139,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1627790960,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 0.045016,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 691754891,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -2.62622,
+      "old_standard": true,
+      "old_wide": false
+    },
+    {
+      "group": "penspin",
+      "seed": 1946479167,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 2.004452,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1638502354,
+      "standard": true,
+      "wide": true,
+      "wide_mm": -0.3498,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "penspin",
+      "seed": 1681853213,
+      "standard": true,
+      "wide": true,
+      "wide_mm": 3.194374,
+      "old_standard": true,
+      "old_wide": true
+    },
+    {
+      "group": "jepa",
+      "seed": 752283065,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 809524169,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 620631780,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 368642085,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 490588922,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 770377142,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 1359738316,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 126431937,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 412263008,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 1472032734,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 22014714,
+      "standard": true
+    },
+    {
+      "group": "jepa",
+      "seed": 598378368,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 1866033919,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 843407971,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 176216501,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 1700363883,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 1827539143,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 1304255225,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 718379832,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 256319835,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 800593594,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 419647097,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 1857181089,
+      "standard": true
+    },
+    {
+      "group": "tracking",
+      "seed": 1631248691,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 979999717,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 662398957,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 1860860663,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 1063386974,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 1115509322,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 1176636532,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 450766882,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 217473979,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 465225096,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 1098320466,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 406829526,
+      "standard": true
+    },
+    {
+      "group": "cube",
+      "seed": 1301300119,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1019055026,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1153090561,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1372567349,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1467414720,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1613080361,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 58535887,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 600434567,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 782598651,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1234885094,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1958642065,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 299425750,
+      "standard": true
+    },
+    {
+      "group": "marker",
+      "seed": 1163735638,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 1173333298,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 411785240,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 1753077435,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 1373292586,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 1485040739,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 754225307,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 773716955,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 864476096,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 806981950,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 722875635,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 684062159,
+      "standard": true
+    },
+    {
+      "group": "airpods",
+      "seed": 459542641,
+      "standard": true
+    }
+  ]
+}

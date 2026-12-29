@@ -43,11 +43,14 @@ def camera(task, t, detail=False):
             return (0.080, 0.587, 0.33), (0.098, 0.246, 0.068), 33
         return (-0.197, 0.358, 0.163), (-0.006, 0.264, 0.063), 31
     if task == "penspin":
+        if detail:
+            # Keep the thumb on the near side and its lift visible against the desk.
+            return (-0.162, -0.206, 0.201), (-0.006, -0.007, 0.158), 27
         u = np.clip((t - 0.05) / 0.64, 0, 1)
         rise = np.sin(np.pi * u) ** 2
         return (
-            (0.151 - 0.246 * t, -0.322 + 0.102 * rise, 0.299 + 0.171 * rise),
-            (0, 0, 0.138 + 0.043 * rise),
+            (0.135 - 0.216 * t, -0.322 + 0.045 * rise, 0.298 + 0.098 * rise),
+            (0, 0, 0.138 + 0.024 * rise),
             32 - 2 * rise,
         )
     if task == "atari":
@@ -142,6 +145,10 @@ def export(m, task, poses, path, fps=60, width=3840, detail=False, caption=None)
             data.qpos[:] = q
             mj.mj_kinematics(m, data)
             matrices[:3] = mats(task, t, detail, bool(caption))
+            if task == "atari":
+                from control import TILES
+
+                matrices[2, 3, 3] = np.count_nonzero(q[TILES] < -0.0056)
             matrices[3:, :3, 3] = data.xpos
             matrices[3:, :3, :3] = data.xmat.reshape(-1, 3, 3)
             tmp.write(matrices.transpose(0, 2, 1).astype("f").tobytes())

@@ -521,7 +521,7 @@ class Geometry:
                 if name.startswith("spark_"):
                     self.box(b, p, g.size * 2, c, 0.00022, 0.25, 6, rot)
                     continue
-                if g.name in ["bat", "signal"]:
+                if g.name in ["bat", "signal"] or name == "extensions":
                     tag = 4
             if g.type[0] == 6:
                 self.box(b, p, g.size * 2, c, 0.00175, r, tag, rot)

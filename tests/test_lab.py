@@ -14,17 +14,33 @@ import numpy as np
 from lab import GROUPS, ROOT, TASKS, Scene, assemble, components, resample
 from penspin import Spin, evaluate_spin, joints
 from studio.render import export
-from titles import caption, title
+from titles import caption, clear_rate, title
 from tracking import SettledLetter, evaluate_reactive
 
 
 class LocalTrials(unittest.TestCase):
     def test_controller_dependencies(self):
         # A review tripwire, not a proof of algorithmic behavior. Keep the
-        # precise list of non-stdlib imports in the four controllers short.
-        allowed = {"numpy", "mujoco", "scipy.linalg", "gymnasium", "ale_py", "policy"}
+        # list of controller dependencies short and flag changes for review.
+        allowed = {
+            "numpy",
+            "mujoco",
+            "scipy.linalg",
+            "gymnasium",
+            "ale_py",
+            "policy",
+            "brick_policy",
+            "evaluate",
+        }
         standard = {"time", "math", "xml.etree", "collections"}
-        for path in ("sim/policy.py", "penspin.py", "tracking.py", "control.py"):
+        for path in (
+            "sim/policy.py",
+            "penspin.py",
+            "tracking.py",
+            "control.py",
+            "brick_policy.py",
+            "docking.py",
+        ):
             tree = ast.parse((ROOT / path).read_text())
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
@@ -94,7 +110,11 @@ class LocalTrials(unittest.TestCase):
             alive = positions[:, tiles, 2] > 0
             # Verify transitions on the actual rendered bodies and proximity of the ball.
             events = result["end"]["impacts"]
-            self.assertGreater(len(events), 1)
+            self.assertTrue(result["pass_trial"])
+            self.assertEqual(len(events), 108)
+            self.assertEqual(result["end"]["score"], 432)
+            self.assertEqual(len({(h["row"], h["col"]) for h in events}), 108)
+            self.assertGreater(min(result["end"]["planned_left_right"]), 0)
             self.assertEqual(result["end"]["bricks_remaining"], 108 - len(events))
             self.assertEqual(result["end"]["bricks_cleared"], len(events))
             self.assertFalse((~alive[:-1] & alive[1:]).any())
@@ -109,7 +129,22 @@ class LocalTrials(unittest.TestCase):
                 distance = np.linalg.norm(ball - positions[k - 1, tile, :2], axis=1)
                 self.assertGreater(positions[k, e.m.body("ball").id, 2], 0)
                 self.assertLess(distance.min(), 0.016)
-                self.assertGreater(positions[k + 2, e.m.body("spark_0").id, 2], 0)
+                if k + 2 < len(positions):
+                    self.assertGreater(positions[k + 2, e.m.body("spark_0").id, 2], 0)
+                else:
+                    # Collision 108 stops ALE immediately. Only the visual effect continues.
+                    from control import TILES
+                    from lab import finish_impact
+
+                    poses = [e.d.qpos.copy() for _ in range(90)]
+                    finish_impact(poses, result, 2, 90)
+                    self.assertGreater(poses[1][TILES.stop + 2], 0)
+                    self.assertTrue((poses[-1][TILES.stop + 2 : -2 : 3] < 0).all())
+                    for pose in poses:
+                        np.testing.assert_array_equal(
+                            pose[: TILES.stop], e.d.qpos[: TILES.stop]
+                        )
+                        np.testing.assert_array_equal(pose[-2:], e.d.qpos[-2:])
 
     def test_seat_only_acts_inside_socket(self):
         factory, score = components("airpods")
@@ -202,6 +237,8 @@ class LocalTrials(unittest.TestCase):
                 self.assertGreater(trial["end"]["contact_samples"][finger], 0)
                 excursion = np.ptp(np.array(poses)[:, 4 * i : 4 * i + 4], axis=0)
                 self.assertGreater(excursion.max(), 0.2)
+            self.assertGreater(trial["end"]["thumb_lift_mm"], 3.5)
+            self.assertGreater(trial["end"]["thumb_mcp_deg"], 9)
             self.assertGreater(trial["end"]["free_spin_deg"], 180)
             self.assertGreater(trial["end"]["four_finger_hold_fraction"], 0.90)
 
@@ -215,14 +252,101 @@ class LocalTrials(unittest.TestCase):
         self.assertEqual(trial["end"]["four_finger_hold_fraction"], 0)
         self.assertFalse(trial["pass_trial"])
 
-    def test_english_captions_without_results(self):
+    def test_aim_depends_on_remaining_bricks(self):
+        from brick_policy import plan
+
+        tiles = np.zeros((6, 18), bool)
+        tiles[5, 3] = True
+        self.assertLess(plan(79.5, 0.5, tiles, 1, 0), 0)
+        self.assertGreater(plan(79.5, 0.5, tiles[:, ::-1], 1, 0), 0)
+
+    def test_partial_wall_fails(self):
+        with patch("control.MAX_FRAMES", 1800):
+            factory, score = components("atari")
+            with factory("atari", 40100) as scene:
+                result, _ = score(scene, 40100)
+                self.assertGreater(result["end"]["bricks_cleared"], 0)
+                self.assertFalse(result["pass_trial"])
+
+    def test_english_captions_and_code_sizes(self):
+        from evidence import source_manifest
+        from policy_sizes import sizes
+
+        code = sizes()
+        self.assertEqual(
+            code, json.loads((ROOT / "validation/policy-sizes.json").read_text())
+        )
+        self.assertEqual(code["unique"], source_manifest()["bytes"])
+        self.assertLess(code["unique"], sum(code["by_task"].values()))
         for task in TASKS:
             number, name = title(task)
             self.assertTrue(name.isascii())
-            self.assertEqual(caption(task, 4), [number, name, "Playback  4×"])
-        self.assertEqual(
-            caption("penspin", 0.25), ["06", "Five-Finger Pen Spin", "Playback  0.25×"]
-        )
+            fields = caption(task, 4)
+            self.assertEqual(fields[:3], [number, name, "Playback  4×"])
+            if task in GROUPS["all"]:
+                self.assertEqual(
+                    fields[3], f"Policy code   {code['by_task'][task] / 1024:.2f} KiB"
+                )
+                self.assertEqual(len(fields), 6 if task == "atari" else 4)
+        self.assertEqual(caption("atari", 4)[5], f"{code['unique'] / 1024:.2f} KiB")
+
+    def test_aim_comparison_uses_the_same_episodes(self):
+        from compare_aim import compare
+        from evidence import REPORT
+
+        report = json.loads(REPORT.read_text())
+        active = [r for r in report["runs"] if r["group"] == "atari"]
+        record = json.loads((REPORT.parent / "aim-comparison.json").read_text())
+        center = record["center_runs"]
+        self.assertEqual(record, compare(active, center))
+        with self.assertRaises(ValueError):
+            compare(active, center[::-1])
+
+    def test_frozen_trials_and_stale_labels(self):
+        from evidence import REPORT, fingerprints
+        from validate import schedule, summarize
+
+        report = json.loads(REPORT.read_text())
+        runs = report["runs"]
+        self.assertEqual(report["signature"], fingerprints())
+        self.assertEqual(report["summary"], summarize(runs))
+        self.assertEqual([(r["group"], r["seed"]) for r in runs], list(schedule()))
+        self.assertEqual(len(runs), len({r["seed"] for r in runs}))
+        self.assertTrue(all(r["seed"] >= 1_000_000 for r in runs))
+        self.assertEqual(clear_rate(), "99%  (99/100)")
+        with patch("titles.fingerprints", return_value={}):
+            self.assertFalse(clear_rate())
+        with TemporaryDirectory() as folder:
+            dest = Path(folder) / "incomplete.json"
+            del runs[0]
+            dest.write_text(json.dumps(report))
+            self.assertFalse(clear_rate(dest))
+
+    def test_counted_branches_reproduce_the_same_commands(self):
+        import runpy
+
+        import policy
+
+        from evidence import digest
+        from policy_sizes import PIN, SPANS
+
+        raw = (ROOT / "sim/policy.py").read_bytes()
+        self.assertEqual(digest(raw), PIN)
+        lines = raw.decode().splitlines(keepends=True)
+        for task, spans in SPANS.items():
+            source = "".join(line for a, b in spans for line in lines[a - 1 : b])
+            # Only compile the checked, pinned upstream source selected by the counter.
+            with TemporaryDirectory() as directory:
+                script = Path(directory) / "branch.py"
+                script.write_text(source)
+                scope = runpy.run_path(str(script))
+            with self.subTest(task=task), Scene(task, 40100) as scene:
+                image = scene.rgb(["head"])["head"]
+                original = []
+                selected = []
+                policy.run(task, lambda im=image: im, original.append)
+                scope["run"](task, lambda im=image: im, selected.append)
+                np.testing.assert_array_equal(original, selected)
 
     def test_blue_letter_must_move_then_settle(self):
         still = np.zeros((240, 320, 3), dtype=np.uint8)

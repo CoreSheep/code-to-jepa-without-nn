@@ -59,6 +59,7 @@ int main(int argc, char **argv) {
     if (!fields)
       fail(err.localizedDescription);
     auto caption = captionTexture(dev, w, ht, fields);
+    int lastCleared = -1;
     auto buf = [&](long bytes) {
       id<MTLBuffer> b = [dev newBufferWithLength:bytes options:MTLResourceStorageModeShared];
       readbuf(b.contents, bytes);
@@ -143,6 +144,13 @@ int main(int argc, char **argv) {
           fseek(in, offset + (long)index * (nb + 3) * 64, SEEK_SET);
         }
         auto m = buf((nb + 3) * 64);
+        if (fields.count == 6) {
+          int cleared = int(((simd_float4x4 *)m.contents)[2].columns[3].w);
+          if (cleared != lastCleared) {
+            caption = captionTexture(dev, w, ht, fields, cleared);
+            lastCleared = cleared;
+          }
+        }
         CVPixelBufferRef pb = nil;
         CVMetalTextureRef mt = nil;
         id<MTLTexture> output = nil;

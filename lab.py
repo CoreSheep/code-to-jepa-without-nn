@@ -64,6 +64,29 @@ def resample(m, record, speed, fps, hold=0.45):
     return out + [poses[-1]] * max(1, int(fps * hold))
 
 
+def finish_impact(poses, result, speed, hold_frames):
+    """Continue the cosmetic shards while the game stays on its last real frame."""
+    from types import SimpleNamespace
+
+    from control import TILES, display_court
+
+    end = result["end"]
+    if not end["impacts"]:
+        return
+    hit = end["impacts"][-1]
+    if end["steps"] - hit["frame"] >= 20:
+        return
+    final = poses[-1]
+    tiles = final[TILES].reshape(6, 18) == 0
+    visual = SimpleNamespace(qpos=final.copy())
+    particles = slice(TILES.stop, -2)
+    for i in range(hold_frames):
+        display_court(visual, 79.5, None, tiles, end["steps"] + i * speed, hit)
+        pose = final.copy()
+        pose[particles] = visual.qpos[particles]
+        poses[-hold_frames + i] = pose
+
+
 def trial(task, args, folder, log):
     number, name = title(task)
     trials = (
@@ -118,7 +141,7 @@ def trial(task, args, folder, log):
             number,
             name,
             "PASS" if result["pass_trial"] else "FAIL",
-            result["end"],
+            {k: v for k, v in result["end"].items() if k != "impacts"},
             flush=True,
         )
         print(json.dumps(result, ensure_ascii=False), file=log, flush=True)
@@ -137,19 +160,25 @@ def trial(task, args, folder, log):
         if args.video or args.studio:
             from studio.render import export
 
-            default_speed = {"penspin": 0.25, "reacher": 0.5, "atari": 2}.get(task, 4)
+            default_speed = {"penspin": 0.25, "reacher": 0.5}.get(task, 4)
             speed = args.speed or (
                 1 if args.studio and task != "penspin" else default_speed
             )
             result.update(playback_speed=speed)
-            poses = resample(scene.m, record, speed, 60)
+            hold = 1.5 if task == "atari" else 0.45
+            poses = resample(scene.m, record, speed, 60, hold=hold)
+            if task == "atari":
+                finish_impact(poses, result, speed, int(hold * 60))
             dest = folder / (task + ".mp4") if args.video else None
             export(
                 scene.m,
                 task,
                 poses,
                 dest,
-                caption=caption(task, speed),
+                detail=args.thumb_view and task == "penspin",
+                caption=caption(
+                    task, speed, reactive=args.reactive or args.task == "atari"
+                ),
                 width=1920 if args.studio or args.hd else 3840,
             )
         return result
@@ -238,6 +267,11 @@ def main():
     mode.add_argument("--video", action="store_true", help="Export 4K HEVC at 60 fps")
     parser.add_argument("--hd", action="store_true", help="Export at 1080p and 60 fps")
     parser.add_argument(
+        "--thumb-view",
+        action="store_true",
+        help="Use a fixed close-up of the thumb in the pen spin replay",
+    )
+    parser.add_argument(
         "--speed", type=float, choices=[0.25, 0.5, 1, 2, 4], help="Set playback speed"
     )
     parser.add_argument(
@@ -256,6 +290,8 @@ def main():
     )
     args = parser.parse_args()
     tasks = GROUPS.get(args.task, [args.task])
+    if args.thumb_view and ("penspin" not in tasks or not (args.video or args.studio)):
+        parser.error("--thumb-view requires a pen spin replay with --video or --studio")
     if args.spin_trials is not None and (
         args.spin_trials < 1 or "penspin" not in tasks
     ):

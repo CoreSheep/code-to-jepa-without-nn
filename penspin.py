@@ -1,7 +1,7 @@
 """Five-finger pen spin. Dimensions in metres, angles in radians."""
 
 import time
-from math import atan2, cos, hypot, sin
+from math import acos, atan2, cos, hypot, sin
 from xml.etree import ElementTree as X
 
 import mujoco as mj
@@ -221,6 +221,29 @@ LAUNCH = 0.034
 START = 0.35
 
 
+def brace(t):
+    # Lift the pen, then settle it into the two launch fingers.
+    return 0.0039 * (ease((t - 0.015) / 0.16) - ease((t - 0.175) / 0.165))
+
+
+def thumb_joints(t):
+    # Two-link reach with the IP joint counter-rotating to keep the pad level.
+    arc = ease((t - 0.40) / 0.17) - ease((t - 0.57) / 0.20)
+    turn = ease((t - 0.40) / 0.38)
+    x, y, z = thumb_origin()
+    dx = -x - 0.0007 * arc
+    dy = -y + 0.0016 * turn
+    dz = H - 0.0057 - THUMB - z - TL[2] + brace(t) + 0.0039 * arc
+    reach = hypot(dx, dy)
+    a, b, _ = TL
+    mcp = -acos((reach * reach + dz * dz - a * a - b * b) / (2 * a * b))
+    tilt = atan2(reach, dz) - atan2(b * sin(mcp), a + b * cos(mcp))
+    thumb = (atan2(dx, -dy), tilt, 0, mcp, -tilt - mcp)
+    f = ease((t - 0.94) / 0.43)
+    end = (1.03, 1.42, 0.26, -1.34, -0.88)
+    return [a + (b - a) * f for a, b in zip(thumb, end)]
+
+
 def joints(t):
     out = []
     dt = t - START
@@ -230,7 +253,7 @@ def joints(t):
     leave = ease((dt - LAUNCH) / 0.060)
     # A gentle stop with the two outside fingers, then an alternating
     # four-finger hold. Catch locations include the thumb's lateral motion.
-    brake = -0.345 * max(0.0, min(1.35, (0.855 - t) / 0.052)) ** 2
+    brake = -0.315 * max(0.0, min(1.35, (0.855 - t) / 0.052)) ** 2
     held_height = H + 0.00085 * ease((t - 0.86) / 0.056)
     for finger, s in [("index", -1), ("middle", 0), ("ring", 1), ("little", 0)]:
         if s:
@@ -242,7 +265,7 @@ def joints(t):
             catch = ease((t - 0.665) / 0.113) if s < 0 else 0
             a = brake
             x += (s * (cos(a) * LEVER - sin(a) * (PAD + PEN)) - x) * catch
-            y += (0.0029 + s * (sin(a) * LEVER + cos(a) * (PAD + PEN)) - y) * catch
+            y += (0.0025 + s * (sin(a) * LEVER + cos(a) * (PAD + PEN)) - y) * catch
             z += (held_height - z) * catch
         elif finger == "middle":
             x, y, z = -0.007, 0.019, H - 0.007 - 0.026 * ease((t - 0.05) / 0.25)
@@ -252,19 +275,18 @@ def joints(t):
             f = ease((t - 0.68) / 0.122)
             a = brake
             x += f * (0.036 * cos(a) - 0.0121 * sin(a) - x)
-            y += f * (0.0029 + 0.036 * sin(a) + 0.0121 * cos(a) - y)
+            y += f * (0.0025 + 0.036 * sin(a) + 0.0121 * cos(a) - y)
             z += f * (held_height - z)
         elif finger in ("middle", "ring"):
             f = ease((t - 0.755) / 0.135)
             x += f * ((-0.012 if finger == "middle" else 0.017) - x)
-            y += f * (0.0029 + (0.01203 if finger == "middle" else -0.01203) - y)
+            y += f * (0.0025 + (0.01203 if finger == "middle" else -0.01203) - y)
             z += f * (held_height - z)
-        out += ik(finger, x, y, z)
-    thumb = list(TQ)
-    thumb[0] += 0.032 * ease((t - 0.404) / 0.38)
-    f = ease((t - 1.04) / 0.41)
-    end = (1.03, 1.42, 0.26, -1.34, -0.88)
-    return np.array([*out, *[a + (b - a) * f for a, b in zip(thumb, end)]])
+        if finger == "ring":
+            y -= 0.36 * brace(t)
+            z -= 0.85 * brace(t)
+        out += ik(finger, x, y, z + brace(t))
+    return np.array([*out, *thumb_joints(t)])
 
 
 class Spin:
@@ -308,6 +330,7 @@ def evaluate_spin(e, seed, save=None):
     start = time.monotonic()
     e.reset(seed)
     trace = []
+    thumb_motion = []
     pen = e.m.body("pen").id
     names = (*NAMES, "thumb")
     owners = [
@@ -317,6 +340,10 @@ def evaluate_spin(e, seed, save=None):
     contacts = []
     valid = True
     for _, d in simulate(e, save=save):
+        if 0.40 <= d.time <= 0.78:
+            thumb_motion.append(
+                [d.geom("thumb_pad").xpos[2], d.joint("thumb1").qpos[0]]
+            )
         hit = set()
         for i, j in d.contact.geom:
             if e.m.geom_bodyid[i] == pen:
@@ -361,7 +388,10 @@ def evaluate_spin(e, seed, save=None):
         and not d.warning.number.any()
         and np.isfinite(d.qpos).all()
     )
+    lift, flex = np.ptp(thumb_motion, axis=0)
     end = {
+        "thumb_lift_mm": round(float(lift * 1000), 3),
+        "thumb_mcp_deg": round(float(np.degrees(flex)), 3),
         "pen_deg": round(delta, 2),
         "peak_drift_mm": round(peak, 3),
         "contact_samples": counters,

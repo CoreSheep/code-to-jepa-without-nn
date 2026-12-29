@@ -3,7 +3,7 @@
 
 // Rasterize once at the output resolution. Coordinates use a 1920 x 1080 layout.
 static id<MTLTexture> captionTexture(id<MTLDevice> device, unsigned w, unsigned h,
-                                     NSArray *fields) {
+                                     NSArray *fields, int cleared = -1) {
   auto desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
                                                                  width:w
                                                                 height:h
@@ -18,7 +18,7 @@ static id<MTLTexture> captionTexture(id<MTLDevice> device, unsigned w, unsigned 
   CGColorSpaceRelease(space);
   CGContextClearRect(ctx, CGRectMake(0, 0, w, h));
   CGContextScaleCTM(ctx, w / 1920., h / 1080.);
-  if (fields.count == 3) {
+  if (fields.count >= 3) {
     [NSGraphicsContext saveGraphicsState];
     NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithCGContext:ctx
                                                                                flipped:NO];
@@ -48,7 +48,23 @@ static id<MTLTexture> captionTexture(id<MTLDevice> device, unsigned w, unsigned 
     [mint setFill];
     [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(65, 57, 14, 14)] fill];
     label(@"No neural networks   /   No gradient descent", 96, 1015, 27, white);
+    if (fields.count >= 4) {
+      label(fields[3], 1575, 1015, 26, white, true, true);
+      [[white colorWithAlphaComponent:.48] setFill];
+      NSRectFill(NSMakeRect(1606, 50, 2, 30));
+    }
     label(fields[2], 1856, 1015, 29, mint, true);
+    if (fields.count == 6 && cleared >= 0) {
+      if ([fields[4] length]) {
+        label(@"Held-out clear rate", 1856, 78, 26, white, true);
+        label(fields[4], 1856, 126, 36, mint, true, true);
+      }
+      label(@"All 7 policies", 1856, 242, 26, white, true);
+      label(fields[5], 1856, 290, 36, white, true, true);
+      label(@"Bricks cleared", 1856, 435, 26, white, true);
+      label([NSString stringWithFormat:@"%d / 108", cleared], 1856, 498, 49,
+            cleared == 108 ? mint : white, true, true);
+    }
     [NSGraphicsContext restoreGraphicsState];
   }
   [texture replaceRegion:MTLRegionMake2D(0, 0, w, h)
