@@ -4,7 +4,8 @@
 
 Seven simulated tasks run locally on **16.47 KiB of policy code**. The controllers use no neural networks or gradient descent.
 
-The project author reports using **GPT-6.3 Astra (Extra High)** in Codex throughout development. Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng], we reviewed failed runs and refined the policies between trials.
+Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
+Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 
 [![Robot arms spelling JEPA, a five-finger pen spin and an Atari brick clear](docs/preview.webp)][videos]
 
