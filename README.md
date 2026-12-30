@@ -24,17 +24,19 @@ Bring your own API key. Set the environment variable for **one** provider and ch
 | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | `deepseek` | `deepseek-flash` | `DEEPSEEK_API_KEY` |
 | [Z.ai GLM](https://docs.z.ai/api-reference/introduction) | `zai` | `glm-5.4` | `ZAI_API_KEY` |
 | [Zhipu GLM (mainland China)](https://docs.bigmodel.cn/cn/guide/start/quick-start) | `glm` | `glm-5.4` | `GLM_API_KEY` |
-| [Moonshot Kimi](https://platform.kimi.ai/docs/models) | `chat` + [`--base-url`](docs/feedback.md#kimi) | `kimi-k3.1-pro` | `HL_API_KEY` |
+| [Moonshot Kimi](https://platform.kimi.ai/docs/models) | `kimi` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` |
+| [MiniMax](https://platform.minimax.io/docs/api-reference/text-chat-anthropic) | `minimax` | `MiniMax-M4` | `MINIMAX_API_KEY` |
+| [Google Gemini](https://ai.google.dev/gemini-api/docs/models) | `gemini` | `gemini-3.8-flash` | `GEMINI_API_KEY` |
 
-For example, set `ZAI_API_KEY` and let GLM revise the pen spin policy twice.
+For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch providers, change `--agent`, `--model` and the key. Each built-in agent selects its own endpoint.
 
 ```sh
-.venv/bin/python -m hl optimize penspin --agent zai --model glm-5.4 --rounds 2 --max-tokens 8192
+.venv/bin/python -m hl optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
 ```
 
 Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
 
-[OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi setup](docs/feedback.md#kimi) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
+[OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
 
 ## Seven demos
 

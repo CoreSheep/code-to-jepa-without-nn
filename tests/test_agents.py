@@ -58,6 +58,12 @@ class Providers(unittest.TestCase):
                 response.status = 200
                 response.read.return_value = json.dumps(
                     {
+                        "candidates": [
+                            {
+                                "finishReason": "STOP",
+                                "content": {"parts": [{"text": "ok"}]},
+                            }
+                        ],
                         "content": [{"type": "text", "text": "ok"}],
                         "choices": [{"message": {"content": "ok"}}],
                         "output": [
@@ -75,20 +81,23 @@ class Providers(unittest.TestCase):
                 self.assertEqual(method, "POST")
                 self.assertIn(https.call_args.args[0], endpoint.url)
                 spec = json.loads(body)
-                self.assertEqual(spec["model"], "my-model")
                 self.assertNotIn(fake, body)
+                if provider == "gemini":
+                    self.assertEqual(headers["x-goog-api-key"], fake)
+                    self.assertEqual(path, "/v1beta/models/my-model:generateContent")
+                    self.assertEqual(spec["generationConfig"]["maxOutputTokens"], 512)
+                    continue
+                self.assertEqual(spec["model"], "my-model")
                 if provider == "anthropic":
                     self.assertEqual(headers["x-api-key"], fake)
-                    self.assertEqual(path, "/v1/messages")
                 else:
                     self.assertEqual(headers["Authorization"], "Bearer " + fake)
-                    self.assertTrue(
-                        path.endswith(
-                            "/responses"
-                            if provider == "openai"
-                            else "/chat/completions"
-                        )
-                    )
+                ending = {
+                    "anthropic": "/messages",
+                    "minimax": "/messages",
+                    "openai": "/responses",
+                }.get(provider, "/chat/completions")
+                self.assertTrue(path.endswith(ending))
                 self.assertEqual(
                     spec.get("max_tokens", spec.get("max_output_tokens")), 512
                 )

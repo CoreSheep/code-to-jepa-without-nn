@@ -25,8 +25,24 @@ PROVIDERS = {
         "messages", "https://api.anthropic.com/v1", "ANTHROPIC_API_KEY"
     ),
     "deepseek": Endpoint("chat", "https://api.deepseek.com", "DEEPSEEK_API_KEY"),
+    "kimi": Endpoint("chat", "https://api.moonshot.ai/v1", "MOONSHOT_API_KEY"),
+    "minimax": Endpoint(
+        "messages", "https://api.minimax.io/anthropic/v1", "MINIMAX_API_KEY"
+    ),
+    "gemini": Endpoint(
+        "generateContent",
+        "https://generativelanguage.googleapis.com/v1beta",
+        "GEMINI_API_KEY",
+    ),
     "zai": Endpoint("chat", "https://api.z.ai/api/paas/v4", "ZAI_API_KEY"),
     "glm": Endpoint("chat", "https://open.bigmodel.cn/api/paas/v4", "GLM_API_KEY"),
+}
+# Only fixed destinations may read a local key file.
+_KEY_FILES = {
+    "openai": "openai.key",
+    "kimi": "moonshot.key",
+    "minimax": "minimax.key",
+    "gemini": "gemini.key",
 }
 CUSTOM = ("chat", "responses")
 HARNESSES = ("codex", "claude", "hermes", "agy")
@@ -34,8 +50,8 @@ HARNESSES = ("codex", "claude", "hermes", "agy")
 
 def _credential(provider, variable):
     key = os.environ.get(variable, "").strip()
-    if provider == "openai" and not key:
-        path = pathlib.Path.home() / ".config" / "code-to-jepa" / "openai.key"
+    if provider in _KEY_FILES and not key:
+        path = pathlib.Path.home() / ".config" / "code-to-jepa" / _KEY_FILES[provider]
         if path.exists():
             info = path.lstat()
             if (
@@ -65,28 +81,85 @@ class Remote:
     def label(self):
         return f"{self.provider}/{self.model}"
 
-    def __call__(self, prompt):
+    def _request(self, prompt, key):
         protocol = self.endpoint.protocol
-        key = _credential(self.provider, self.endpoint.key)
         headers = {"Content-Type": "application/json"}
-        data = {"model": self.model}
-        if protocol == "messages":
+        if protocol == "generateContent":
+            headers["x-goog-api-key"] = key
+            return (
+                f"models/{self.model}:generateContent",
+                headers,
+                {
+                    "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                    "generationConfig": {"maxOutputTokens": self.max_tokens},
+                },
+            )
+
+        # MiniMax speaks Messages with bearer authentication.
+        if self.provider == "anthropic":
             headers.update({"x-api-key": key, "anthropic-version": "2023-06-01"})
         else:
             headers["Authorization"] = "Bearer " + key
         if protocol == "responses":
-            data.update(input=prompt, max_output_tokens=self.max_tokens, store=False)
-        else:
-            data.update(
-                messages=[{"role": "user", "content": prompt}],
-                max_tokens=self.max_tokens,
+            return (
+                "responses",
+                headers,
+                {
+                    "model": self.model,
+                    "input": prompt,
+                    "max_output_tokens": self.max_tokens,
+                    "store": False,
+                },
             )
+        path = "messages" if protocol == "messages" else "chat/completions"
+        return (
+            path,
+            headers,
+            {
+                "model": self.model,
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": self.max_tokens,
+            },
+        )
+
+    def _text(self, result):
+        protocol = self.endpoint.protocol
+        if protocol == "generateContent":
+            if result.get("promptFeedback", {}).get("blockReason"):
+                raise RuntimeError("Gemini blocked the prompt")
+            candidate = result["candidates"][0]
+            if candidate.get("finishReason") != "STOP":
+                raise RuntimeError("Incomplete or blocked Gemini response")
+            return "".join(
+                part["text"]
+                for part in candidate["content"]["parts"]
+                if "text" in part and not part.get("thought")
+            )
+        if protocol == "responses":
+            if result.get("status", "completed") != "completed":
+                raise RuntimeError(
+                    "Incomplete response. Check model and output token budget."
+                )
+            return "".join(
+                part["text"]
+                for item in result["output"]
+                if item["type"] == "message"
+                for part in item["content"]
+                if part["type"] == "output_text"
+            )
+        if protocol == "messages":
+            if result.get("stop_reason") not in (None, "end_turn", "stop_sequence"):
+                raise RuntimeError("Incomplete response from the model")
+            return "".join(c["text"] for c in result["content"] if c["type"] == "text")
+        choice = result["choices"][0]
+        if choice.get("finish_reason") in ("length", "content_filter"):
+            raise RuntimeError("Incomplete response from the model")
+        return choice["message"]["content"]
+
+    def __call__(self, prompt):
+        key = _credential(self.provider, self.endpoint.key)
+        path, headers, data = self._request(prompt, key)
         url = urlsplit(self.endpoint.url)
-        path = {
-            "messages": "messages",
-            "responses": "responses",
-            "chat": "chat/completions",
-        }[protocol]
         client = (
             http.client.HTTPSConnection
             if url.scheme == "https"
@@ -103,29 +176,7 @@ class Remote:
                     f"{self.provider} returned HTTP {reply.status}. Check key, model and quota."
                 )
             result = json.loads(reply.read(1_000_000))
-            if protocol == "responses":
-                if result.get("status", "completed") != "completed":
-                    raise RuntimeError(
-                        "Incomplete response. Check model and output token budget."
-                    )
-                text = "".join(
-                    part["text"]
-                    for item in result["output"]
-                    if item["type"] == "message"
-                    for part in item["content"]
-                    if part["type"] == "output_text"
-                )
-            elif protocol == "messages":
-                if result.get("stop_reason") in ("max_tokens", "refusal"):
-                    raise RuntimeError("Incomplete response from the model")
-                text = "".join(
-                    c["text"] for c in result["content"] if c["type"] == "text"
-                )
-            else:
-                choice = result["choices"][0]
-                if choice.get("finish_reason") in ("length", "content_filter"):
-                    raise RuntimeError("Incomplete response from the model")
-                text = choice["message"]["content"]
+            text = self._text(result)
             if not isinstance(text, str) or not text.strip() or key in text:
                 raise RuntimeError("No usable policy in model response")
             return text
@@ -156,6 +207,11 @@ def api_agent(provider, model, *, base_url=None, timeout=90, max_tokens=2048):
         raise ValueError(
             "Provide a model, positive timeout and valid output token limit"
         )
+    if provider == "gemini":
+        # Unlike the other APIs, Gemini puts the model identifier in the URL.
+        model = model.removeprefix("models/")
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", model):
+            raise ValueError("Expected a Gemini model ID")
     if provider in CUSTOM:
         url = urlsplit(base_url or "")
         if (

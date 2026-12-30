@@ -117,24 +117,49 @@ Select an API with `--agent` and a model available to your account with `--model
 | `openai` | Responses, with `store=false` | `OPENAI_API_KEY` or private file |
 | `anthropic` | Claude Messages | `ANTHROPIC_API_KEY` |
 | `deepseek` | DeepSeek Chat | `DEEPSEEK_API_KEY` |
+| `kimi` | Moonshot Chat Completions | `MOONSHOT_API_KEY` |
+| `minimax` | MiniMax Messages | `MINIMAX_API_KEY` |
+| `gemini` | Google Gemini GenerateContent | `GEMINI_API_KEY` |
 | `zai` / `glm` | Z.ai / Zhipu mainland | `ZAI_API_KEY` / `GLM_API_KEY` |
 | `chat` / `responses` | Compatible API at `--base-url` (HTTPS or localhost) | `HL_API_KEY` |
 
 For an installed, authenticated CLI, use `--agent codex`, `claude`, `hermes` or `agy` (Antigravity). Omit `--model` to keep its default. Each call starts in a temporary directory. CLI agents run with local user permissions and their own configuration. Use only trusted installations. A custom agent is a callable that takes one prompt and returns policy text.
 
-OpenAI was tested live with MuJoCo. Other API payloads and CLI arguments have offline contract tests. Provider availability, flags and model access can vary.
+OpenAI was tested live with MuJoCo. The other providers have offline tests. A successful local test does not confirm a cloud account's model access or quota.
 
-### Kimi
+### Kimi, MiniMax and Gemini
 
-Use the [Moonshot API](https://platform.kimi.ai/docs/get-your-api-key) through the framework’s Chat Completions adapter. Set `HL_API_KEY` to your Moonshot key for this example.
+Set the environment variable for your chosen provider. Alternatively, save one key per file under `~/.config/code-to-jepa/` with mode `600` and your user as the owner. Use `moonshot.key`, `minimax.key` or `gemini.key`. Environment variables take precedence.
+
+Each example makes one paid request using the small [catch task](../examples/catch.py). Choose one and replace the model ID if needed. The built-in agents select the endpoint and extract the final policy text automatically.
+
+**[Kimi](https://platform.kimi.ai/docs/get-your-api-key)** uses Moonshot's international Chat Completions API with `MOONSHOT_API_KEY`.
 
 ```sh
-python -m hl optimize penspin \
-  --agent chat --base-url https://api.moonshot.ai/v1 \
-  --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
+python -m hl optimize examples.catch:task --agent kimi --model kimi-k3.1-pro --rounds 1 --max-tokens 8192
 ```
 
-If you already use `MOONSHOT_API_KEY`, prefix the command with `HL_API_KEY="$MOONSHOT_API_KEY"` to pass it for this run only. Use the base URL for the account that issued your key. The adapter appends `/chat/completions`. Choose a [model available to your account](https://platform.kimi.ai/docs/models).
+**[MiniMax](https://platform.minimax.io/docs/api-reference/text-chat-anthropic)** uses the international Messages API with `MINIMAX_API_KEY`.
+
+```sh
+python -m hl optimize examples.catch:task --agent minimax --model MiniMax-M4 --rounds 1 --max-tokens 8192
+```
+
+**[Gemini](https://ai.google.dev/api/generate-content)** uses Google's Gemini Developer API with `GEMINI_API_KEY`.
+
+```sh
+python -m hl optimize examples.catch:task --agent gemini --model gemini-3.8-flash --rounds 1 --max-tokens 8192
+```
+
+Check `events.jsonl` in the printed run directory. An `accept` or `reject` means the simulator scored a proposed change. An `invalid` decision means the proposal could not be used. To try the MuJoCo example after setup, replace `examples.catch:task` with `penspin`.
+
+The Python API uses the same credentials and model IDs.
+
+```python
+from hl.agents import api_agent
+
+agent = api_agent("kimi", "kimi-k3.1-pro", max_tokens=8192)
+```
 
 ## Selection and evidence
 
