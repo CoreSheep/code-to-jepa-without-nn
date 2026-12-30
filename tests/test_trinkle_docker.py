@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from examples.catch import task
-from trinkle import InvalidPolicy, evaluate, optimize
+from trinkle import AgentTeam, InvalidPolicy, TeamMember, evaluate, optimize
 from trinkle.tasks import load
 
 
@@ -30,6 +30,26 @@ class Isolation(unittest.TestCase):
     "Set TRINKLE_TEST_DOCKER=1 to run disposable containers",
 )
 class DockerIntegration(unittest.TestCase):
+    def test_team_scores_complete_modules_with_the_same_isolation(self):
+        good = (
+            "def act(obs): return {'target': obs['x'] + obs['speed'] * obs['seconds']}"
+        )
+        team = AgentTeam(
+            [
+                TeamMember("bad", lambda _: "import os\ndef act(obs): return {}"),
+                TeamMember("good", lambda _: good),
+            ]
+        )
+        with TemporaryDirectory() as d:
+            out = Path(d) / "catch"
+            result = optimize(
+                task, team, out=out, python=True, rounds=1, seed=4, trials=2, audit=2
+            )
+            self.assertEqual(result["team"]["bad"]["invalid"], 1)
+            self.assertEqual(result["team"]["good"]["accepted"], 1)
+            self.assertEqual(result["audit"]["passes"], 2)
+            self.assertEqual((out / "best.py").read_text().strip(), good)
+
     def test_state_is_reset_and_invalid_actions_are_rejected(self):
         source = """
 count = 0

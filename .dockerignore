@@ -5,6 +5,7 @@
 !trinkle/games/*.py
 !trinkle/tasks/*.py
 !examples/*.py
+!examples/catch-team.json
 !trinkle/tasks/pen/*.py
 !trinkle/tasks/tabletop/*.py
 !trinkle/tasks/gym/*.py

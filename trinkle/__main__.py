@@ -7,7 +7,7 @@ import uuid
 from importlib import import_module
 from pathlib import Path
 
-from . import InvalidPolicy, optimize, run_test
+from . import AgentTeam, InvalidPolicy, TeamMember, optimize, run_test
 from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
 from .batch import MAX_WORKERS, evaluate_batch
 from .sdk import DEFAULT_RETRIES, SDKS, sdk_agent
@@ -74,8 +74,14 @@ def parser():
             add_workers(cmd)
         if name == "optimize":
             choices = ", ".join((*PROVIDERS, *SDKS, *CUSTOM, *HARNESSES))
-            cmd.add_argument(
-                "--agent", required=True, help=choices + ", or trusted module:callable"
+            source = cmd.add_mutually_exclusive_group(required=True)
+            source.add_argument(
+                "--agent", help=choices + ", or trusted module:callable"
+            )
+            source.add_argument(
+                "--team",
+                type=Path,
+                help="Trusted JSON team with named agents and optional peer challenges",
             )
             cmd.add_argument("--model")
             cmd.add_argument(
@@ -137,41 +143,112 @@ def parser():
     return cli
 
 
-def agent_for(args):
-    name = args.agent
-    if not 0 < args.timeout <= 1800:
+def _agent(name, model, *, timeout, max_tokens, retries=None, base_url=None):
+    if not 0 < timeout <= 1800:
         raise ValueError("Invalid timeout")
-    if args.base_url and name not in CUSTOM:
+    if base_url and name not in CUSTOM:
         raise ValueError("Use chat or responses for custom endpoints")
-    if args.retries is not None and name not in SDKS:
+    if retries is not None and name not in SDKS:
         raise ValueError("--retries requires openai-sdk or claude-sdk")
     if name in HARNESSES:
-        return cli_agent(name, args.model, timeout=args.timeout)
+        return cli_agent(name, model, timeout=timeout)
     if name in SDKS:
         return sdk_agent(
             name,
-            args.model,
-            timeout=args.timeout,
-            max_tokens=args.max_tokens,
-            retries=DEFAULT_RETRIES if args.retries is None else args.retries,
+            model,
+            timeout=timeout,
+            max_tokens=max_tokens,
+            retries=DEFAULT_RETRIES if retries is None else retries,
         )
     if ":" in name:
         module, attr = name.split(":", 1)
         return getattr(import_module(module), attr)
     return api_agent(
         name,
-        args.model,
-        base_url=args.base_url,
-        timeout=args.timeout,
-        max_tokens=args.max_tokens,
+        model,
+        base_url=base_url,
+        timeout=timeout,
+        max_tokens=max_tokens,
     )
+
+
+def agent_for(args):
+    if not getattr(args, "team", None):
+        return _agent(
+            args.agent,
+            args.model,
+            timeout=args.timeout,
+            max_tokens=args.max_tokens,
+            retries=args.retries,
+            base_url=args.base_url,
+        )
+    if any(v is not None for v in (args.model, args.retries, args.base_url)):
+        raise ValueError("Set model, retries and base_url per member in the team file")
+    data = json.loads(args.team.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.keys() - {
+        "members",
+        "challenge",
+        "parallelism",
+    }:
+        raise ValueError(
+            "Expected a team with members, optional challenge and parallelism"
+        )
+    members = data.pop("members", None)
+    if not isinstance(members, list) or not 2 <= len(members) <= 32:
+        raise ValueError("Provide 2 to 32 team members")
+    return AgentTeam([_member(item, args) for item in members], **data)
+
+
+def _member(item, args):
+    fields = {
+        "name",
+        "agent",
+        "model",
+        "focus",
+        "timeout",
+        "max_tokens",
+        "retries",
+        "base_url",
+    }
+    if (
+        not isinstance(item, dict)
+        or item.keys() - fields
+        or not {"name", "agent"} <= item.keys()
+    ):
+        raise ValueError(
+            "Invalid team member fields. Provide name and agent, never credentials"
+        )
+    for field in ("name", "agent", "model", "base_url"):
+        if field in item and (
+            not isinstance(item[field], str) or not item[field].strip()
+        ):
+            raise ValueError(f"Invalid member {field}")
+    timeout = item.get("timeout", args.timeout)
+    limit = item.get("max_tokens", args.max_tokens)
+    if (
+        type(timeout) not in (int, float)
+        or type(limit) is not int
+        or not 1 <= limit <= 16384
+    ):
+        raise ValueError("Invalid member timeout or max_tokens")
+    agent = _agent(
+        item["agent"],
+        item.get("model"),
+        timeout=timeout,
+        max_tokens=limit,
+        retries=item.get("retries"),
+        base_url=item.get("base_url"),
+    )
+    return TeamMember(item["name"], agent, item.get("focus", ""))
 
 
 def main():
     cli = parser()
     args = cli.parse_args()
     # Resolve explicitly requested local modules in the installed CLI, too.
-    needs_import = any(":" in getattr(args, name, "") for name in ("task", "agent"))
+    needs_import = getattr(args, "team", None) or any(
+        ":" in (getattr(args, name, None) or "") for name in ("task", "agent")
+    )
     if needs_import and str(Path.cwd()) not in sys.path:
         sys.path.append(str(Path.cwd()))
     if args.action == "list":
