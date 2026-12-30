@@ -7,7 +7,7 @@ import uuid
 from importlib import import_module
 from pathlib import Path
 
-from . import AgentTeam, InvalidPolicy, TeamMember, optimize, run_test
+from . import AgentTeam, InvalidPolicy, MemoryConfig, TeamMember, optimize, run_test
 from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
 from .batch import MAX_WORKERS, evaluate_batch
 from .sdk import DEFAULT_RETRIES, SDKS, sdk_agent
@@ -140,6 +140,20 @@ def parser():
                 action="store_true",
                 help="Stop after validation. Run 'test' only on the chosen run.",
             )
+            cmd.add_argument(
+                "--export-preset",
+                action="store_true",
+                help="Freeze team strategies for transfer. Requires --defer-test and permanently disables testing this source.",
+            )
+            cmd.add_argument("--preset", type=Path, help="Reviewed source preset.json")
+            cmd.add_argument(
+                "--preset-sha256", help="Expected SHA-256 of the reviewed preset"
+            )
+            cmd.add_argument(
+                "--cold-start",
+                action="store_true",
+                help="Apply the preset's scenario exclusions without importing strategies",
+            )
     return cli
 
 
@@ -189,13 +203,19 @@ def agent_for(args):
         "members",
         "challenge",
         "parallelism",
+        "memory",
     }:
         raise ValueError(
-            "Expected a team with members, optional challenge and parallelism"
+            "Expected a team with members and optional challenge, parallelism and memory"
         )
     members = data.pop("members", None)
     if not isinstance(members, list) or not 2 <= len(members) <= 32:
         raise ValueError("Provide 2 to 32 team members")
+    if "memory" in data:
+        settings = data["memory"]
+        if not isinstance(settings, dict) or settings.keys() - {"mode", "probe_calls"}:
+            raise ValueError("Expected memory with mode and optional probe_calls")
+        data["memory"] = MemoryConfig(**settings)
     return AgentTeam([_member(item, args) for item in members], **data)
 
 
@@ -209,6 +229,8 @@ def _member(item, args):
         "max_tokens",
         "retries",
         "base_url",
+        "revision",
+        "stateless",
     }
     if (
         not isinstance(item, dict)
@@ -239,7 +261,13 @@ def _member(item, args):
         retries=item.get("retries"),
         base_url=item.get("base_url"),
     )
-    return TeamMember(item["name"], agent, item.get("focus", ""))
+    return TeamMember(
+        item["name"],
+        agent,
+        item.get("focus", ""),
+        stateless=item.get("stateless", False),
+        revision=item.get("revision"),
+    )
 
 
 def main():
@@ -284,6 +312,10 @@ def main():
                 seed=args.seed,
                 initial=policy,
                 python=args.python or isinstance(policy, str),
+                preset=args.preset,
+                preset_sha256=args.preset_sha256,
+                export_preset=args.export_preset,
+                cold_start=args.cold_start,
             )
         elif args.action == "test":
             result = run_test(

@@ -25,7 +25,7 @@ STRATEGIES = {
     "a": {"advice": "explore", "retrieve": "losses"},
     "b": {"advice": "repair", "retrieve": "gains"},
 }
-SIZES = dict(rounds=2, train_size=2, validation_size=1, test_size=3, seed=3)
+SIZES = {"rounds": 2, "train_size": 2, "validation_size": 1, "test_size": 3, "seed": 3}
 
 
 def plan_for(task, options):
@@ -74,13 +74,21 @@ class Presets(unittest.TestCase):
         self.assertEqual(
             set(json.loads(source["preset"].read_bytes())),
             {
-                "schema", "task_revision", "contract", "mode", "team_sha256",
-                "strategies", "plan_sha256", "groups_sha256",
+                "schema",
+                "task_revision",
+                "contract",
+                "mode",
+                "team_sha256",
+                "strategies",
+                "plan_sha256",
+                "groups_sha256",
             },
         )
-        with patch("trinkle.splits.random.SystemRandom", side_effect=AssertionError):
-            with self.assertRaisesRegex(ValueError, "source"):
-                draw_test(plan, self.task.case_group)
+        with (
+            patch("trinkle.splits.random.SystemRandom", side_effect=AssertionError),
+            self.assertRaisesRegex(ValueError, "source"),
+        ):
+            draw_test(plan, self.task.case_group)
         self.assertEqual(presets.prepare(mosaic.task, None, "py"), (None, {}))
 
     def test_mosaic_blocks_an_equivalent_opening_in_an_unseen_test_seed(self):
@@ -141,7 +149,7 @@ class Presets(unittest.TestCase):
     def test_refuse_unsafe_groups_and_respect_numeric_equality(self):
         for invalid in ([], object(), float("nan"), (float("inf"),), frozenset()):
             with self.subTest(value=invalid), self.assertRaises(ValueError):
-                SplitPlan.draw(**SIZES, group=lambda _: invalid, exclude=[])
+                SplitPlan.draw(**SIZES, group=lambda _, key=invalid: key, exclude=[])
         self.task = replace(self.task, case_group=lambda s: (s, True, 0))
         _, source = self.freeze()
         same = replace(self.task, case_group=lambda s: (float(s), 1.0, -0.0))
@@ -153,7 +161,7 @@ class Presets(unittest.TestCase):
 
     def test_insufficient_groups_fail_closed_for_both_draws(self):
         for n in (9, 12):
-            self.task = replace(self.task, case_group=lambda s: s % n)
+            self.task = replace(self.task, case_group=lambda s, size=n: s % size)
             _, source = self.freeze(str(n))
             _, options = presets.prepare(self.task, TEAM, "json", **source)
             if n == 9:
@@ -167,8 +175,10 @@ class Presets(unittest.TestCase):
     def test_require_exact_identity_and_reviewed_digest(self):
         _, source = self.freeze()
         for task in (
-            mosaic.task, replace(self.task, revision="new-scorer"),
-            replace(self.task, goal="new-goal"), replace(self.task, case_group=None),
+            mosaic.task,
+            replace(self.task, revision="new-scorer"),
+            replace(self.task, goal="new-goal"),
+            replace(self.task, case_group=None),
         ):
             with self.subTest(task=task), self.assertRaises(ValueError):
                 presets.prepare(task, TEAM, "json", **source)
@@ -186,8 +196,11 @@ class Presets(unittest.TestCase):
         with self.assertRaises(ValueError):
             presets.prepare(self.task, TEAM, "py", **source)
         for update in (
-            {"digest": None}, {"digest": "0" * 64}, {"digest": source["digest"][:8]},
-            {"preset": None}, {"preset": source["preset"].parent / "plan.json"},
+            {"digest": None},
+            {"digest": "0" * 64},
+            {"digest": source["digest"][:8]},
+            {"preset": None},
+            {"preset": source["preset"].parent / "plan.json"},
         ):
             with self.subTest(update=update), self.assertRaises(ValueError):
                 presets.prepare(self.task, TEAM, "json", **(source | update))

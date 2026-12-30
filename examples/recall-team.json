@@ -1,0 +1,7 @@
+{
+  "memory": {"mode": "adaptive", "probe_calls": 4},
+  "members": [
+    {"name": "fast", "agent": "examples.recall:fast", "stateless": true, "revision": "v1"},
+    {"name": "slow", "agent": "examples.recall:slow", "stateless": true, "revision": "v1"}
+  ]
+}

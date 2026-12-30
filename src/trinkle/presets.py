@@ -6,6 +6,7 @@ from pathlib import Path
 
 from . import records
 from .splits import source_groups
+from .strategy import SCHEMA, validate_strategies
 
 
 def _binding(task, team, mode):
@@ -14,7 +15,7 @@ def _binding(task, team, mode):
     if mode != "json" or not team:
         raise ValueError("Strategy presets require a JSON rule team")
     memory = team.get("memory", {})
-    if type(memory.get("schema")) is not int or memory["schema"] != 1:
+    if type(memory.get("schema")) is not int or memory["schema"] != SCHEMA:
         raise ValueError("Unsupported strategy schema")
     members = team.get("members", [])
     if not members or any(
@@ -34,19 +35,6 @@ def _binding(task, team, mode):
     }
 
 
-def _validate_strategies(names, strategies):
-    if not isinstance(strategies, dict) or set(strategies) != set(names):
-        raise ValueError("Preset strategies must match the team")
-    for item in strategies.values():
-        if (
-            not isinstance(item, dict)
-            or set(item) != {"advice", "retrieve"}
-            or item["advice"] not in ("repair", "explore")
-            or item["retrieve"] not in ("gains", "losses")
-        ):
-            raise ValueError("Invalid preset strategy")
-
-
 def _files(task, plan, strategies):
     binding = _binding(task, plan["team"], plan["mode"])
     if (
@@ -55,7 +43,7 @@ def _files(task, plan, strategies):
         or plan.get("contract") != binding["contract"]
     ):
         raise ValueError("Preset source task, revision or contract changed")
-    _validate_strategies([m["name"] for m in plan["team"]["members"]], strategies)
+    validate_strategies([m["name"] for m in plan["team"]["members"]], strategies)
     groups = records.serialize(source_groups(plan, task.case_group))
     preset = {
         **binding,
