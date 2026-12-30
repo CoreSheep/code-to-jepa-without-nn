@@ -269,3 +269,18 @@ docker run --rm --network none trinkle eval atari --seeds 40100
 ```
 
 For remote optimization, inject the provider variable at runtime using your cloud secret manager and persist `/app/output` on a volume writable by UID 65534. The image excludes the checkout's secrets, test logs and scene assets. For tasks 01–05, supply the prepared `sim/` directory at `/app/sim` read-only. For complete Python policies, run the orchestrator directly on a Docker-capable VM. Keep the Docker socket out of containers.
+
+### Pin a custom task revision
+
+Use a revision when a simulator, scorer, grouping rule or dataset could change before a deferred test. For example, publish a manifest of code, dependency and scene hashes with your task and recompute it whenever those inputs change.
+
+```python
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+
+manifest = Path(__file__).with_name("experiment-manifest.json")
+task = replace(task, revision=sha256(manifest.read_bytes()).hexdigest())
+```
+
+Trinkle records the revision in the frozen plan and checks it before reserving test cases. The agent does not receive this field. Authors control what the revision covers. An unchanged label cannot detect changes to files outside the manifest.
