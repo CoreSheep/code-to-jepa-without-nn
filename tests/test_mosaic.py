@@ -72,6 +72,13 @@ class Mosaic(unittest.TestCase):
         self.assertEqual(Counter(colors), {i: 10 for i in range(1, 7)})
         self.assertEqual({len(f["piece"]) for f in run[1][1:]}, {2, 3, 5})
 
+    def test_group_matches_two_bags_in_the_actual_replay(self):
+        for seed in range(100000, 100008):
+            _, frames = replay(seed, CANDIDATES["balanced"])
+            group = task.case_group(seed)
+            self.assertEqual(len(group), 2 * len(MOTIFS))
+            self.assertEqual(group, tuple(f["color"] for f in frames[1:13]))
+
     def test_placement_choices_change_with_the_policy(self):
         seeds = range(100000, 100004)
         baseline = evaluate(task, seeds)
