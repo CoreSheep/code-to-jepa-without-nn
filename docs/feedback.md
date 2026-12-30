@@ -124,6 +124,18 @@ For an installed, authenticated CLI, use `--agent codex`, `claude`, `hermes` or 
 
 OpenAI was tested live with MuJoCo. Other API payloads and CLI arguments have offline contract tests. Provider availability, flags and model access can vary.
 
+### Kimi
+
+Use the [Moonshot API](https://platform.kimi.ai/docs/get-your-api-key) through the framework’s Chat Completions adapter. Set `HL_API_KEY` to your Moonshot key for this example.
+
+```sh
+python -m hl optimize penspin \
+  --agent chat --base-url https://api.moonshot.ai/v1 \
+  --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
+```
+
+If you already use `MOONSHOT_API_KEY`, prefix the command with `HL_API_KEY="$MOONSHOT_API_KEY"` to pass it for this run only. Use the base URL for the account that issued your key. The adapter appends `/chat/completions`. Choose a [model available to your account](https://platform.kimi.ai/docs/models).
+
 ## Selection and evidence
 
 1. **Develop.** Score the starting policy on `--trials` cases. The agent gets the task contract, current policy, aggregate results, up to four development examples with explicitly allowed metrics, and the last two attempts. Only allow metrics safe to share with your provider.

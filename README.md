@@ -2,22 +2,39 @@
 
 **A Python framework for heuristic learning.** Coding agents revise policies between simulation runs. The controllers use no neural networks or gradient descent.
 
-[**Bring your own simulator**](docs/feedback.md#bring-your-own-simulator) · [**Choose a model or agent**](docs/feedback.md#models-and-agents) · [**Run Python in isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux)
+[**Bring your own simulator**](docs/feedback.md#bring-your-own-simulator) · [**Choose a model or agent**](#choose-a-model) · [**Run Python in isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux)
 
 ## Evaluate and improve a policy
 
-[Try the offline example](docs/feedback.md#try-it-offline) with just Python 3.12, or [set up MuJoCo on Apple Silicon](#run-on-apple-silicon) to run the [built-in tasks](docs/feedback.md#built-in-tasks).
+[Try the offline example](docs/feedback.md#try-it-offline) with Python 3.12 or [set up the built-in tasks](#run-on-apple-silicon). **Local evaluation needs no API key.**
 
 ```sh
-# List the built-in tasks, then evaluate two starting positions locally
 .venv/bin/python -m hl list
 .venv/bin/python -m hl eval penspin --seeds 40100,40101
-
-# Ask OpenAI for two revisions and test each one
-.venv/bin/python -m hl optimize penspin --agent openai --model gpt-5.4-mini --rounds 2
 ```
 
-Only `optimize` in this example requires an [OpenAI key](docs/feedback.md#openai-on-macos). Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
+### Choose a model
+
+Bring your own API key. Set the environment variable for **one** provider and choose a model available to your account. The model proposes edits between rounds. Simulations run locally.
+
+| Provider | `--agent` | Example `--model` | API key variable |
+|---|---|---|---|
+| [OpenAI](https://developers.openai.com/api/docs/models/gpt-5.4-mini) | `openai` | `gpt-5.4-mini` | `OPENAI_API_KEY` |
+| [Anthropic Claude](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) | `anthropic` | `claude-sonnet-4-6` | `ANTHROPIC_API_KEY` |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | `deepseek` | `deepseek-flash` | `DEEPSEEK_API_KEY` |
+| [Z.ai GLM](https://docs.z.ai/api-reference/introduction) | `zai` | `glm-5.4` | `ZAI_API_KEY` |
+| [Zhipu GLM (mainland China)](https://docs.bigmodel.cn/cn/guide/start/quick-start) | `glm` | `glm-5.4` | `GLM_API_KEY` |
+| [Moonshot Kimi](https://platform.kimi.ai/docs/models) | `chat` + [`--base-url`](docs/feedback.md#kimi) | `kimi-k3.1-pro` | `HL_API_KEY` |
+
+For example, set `ZAI_API_KEY` and let GLM revise the pen spin policy twice.
+
+```sh
+.venv/bin/python -m hl optimize penspin --agent zai --model glm-5.4 --rounds 2 --max-tokens 8192
+```
+
+Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
+
+[OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi setup](docs/feedback.md#kimi) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
 
 ## Seven demos
 
