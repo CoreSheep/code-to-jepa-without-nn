@@ -25,3 +25,21 @@ if __name__ == "__main__":
 - Use 1 to 32 workers. Trinkle caps the pool at the number of cases. Each worker loads the task once, so reset all state at the start of each trial. Keep case outputs independent.
 - Parallel evaluation supports baseline and JSON rule policies. Keep complete Python policies on one worker for [Docker isolation](feedback.md#complete-python-policies). Optimization and the frozen test retain their normal execution order.
 - Run only trusted simulator modules. Workers remove `*_API_KEY` environment variables before resolving the task. They still have access to local files and other environment variables.
+
+## Worker scaling on Apple M4 Pro
+
+Each cell is the median wall time in seconds across three independent CLI launches, including Python startup, simulator setup, worker creation and shutdown. Each workload used the same ordered development seeds starting at 100000. All 36 calls returned exactly the same JSON as the serial reference for their task.
+
+| Task | Cases | 1 process | 2 processes | 4 processes | 8 processes |
+|---|---:|---:|---:|---:|---:|
+| Catch | 32 | **0.071** | 0.131 | 0.135 | 0.146 |
+| Pen spin | 32 | 4.284 | 2.358 | 1.314 | **0.803** |
+| Atari | 12 | 22.325 | 13.346 | 6.863 | **5.563** |
+
+Eight workers cut elapsed time by a factor of 5.34 for pen spin and 4.01 for Atari. The small catch task ran fastest in a single process. These are local evaluation timings. They exclude proposal generation, policy selection and video rendering. They do not predict distributed throughput or end-to-end learning speed.
+
+[Raw measurements](../validation/worker-scaling.csv) · [Benchmark](../validation/worker_scaling.py)
+
+```sh
+.venv/bin/python -m validation.worker_scaling > output/worker-scaling.csv
+```

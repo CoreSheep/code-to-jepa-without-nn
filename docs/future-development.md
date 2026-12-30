@@ -4,6 +4,12 @@
 
 Trinkle should let someone replace a game, a robot or a scheduling problem without rewriting how policies are compared. Start with one question. **Can an independently checked program do better on unseen cases within a fixed budget?**
 
+## In the integration branch
+
+The first two items below are ready for review. [Process batches](batch.md) support independent rule evaluations. [CartPole](gymnasium.md) exercises the Gymnasium adapter, and [bridge placement](level-design.md) uses the same policy loop to design a playable level. Optimization and final testing remain serial.
+
+On an M4 Pro, eight local processes evaluated 32 pen spins in 0.80 seconds versus 4.28 seconds serially. Starting workers more than doubled the time for 32 inexpensive catch trials. Keep the default serial and let users choose based on [measured workloads](batch.md#worker-scaling-on-apple-m4-pro).
+
 ## What stays small
 
 [Task](../trinkle/eval.py) already owns a case from setup through scoring. Keep this as the extension point. A robot can call the policy at every step. A level generator can call it once per placement. A scheduler can return an entire schedule for an independent feasibility check. Only the task needs to know which kind of case it runs.

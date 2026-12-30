@@ -95,6 +95,8 @@ python3 verify.py                  # Check the recorded results offline
 .venv/bin/python -m trinkle eval penspin --seeds 40100,40101
 ```
 
+To [evaluate a batch in parallel](docs/batch.md), add `--workers 4` to `eval`. Try [CartPole](docs/gymnasium.md) to connect a Gymnasium environment or [design a playable level](docs/level-design.md) with the offline coach.
+
 ### Choose a Model
 
 Choose a model your account can access and set the API key for that row. These flags call the hosted APIs directly. You can also use an [agent SDK](#agent-sdks) or [CLI](docs/feedback.md#models-and-agents).

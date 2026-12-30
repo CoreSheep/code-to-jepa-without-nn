@@ -65,6 +65,29 @@ For another random draw with the frozen policies, use a new pair of filenames. S
 .venv/bin/python -m validation.holdout --plan output/new.json --out output/new.jsonl
 ```
 
+### Check the framework extensions together
+
+Run from a checkout with the simulation setup above. These checks use no provider credentials. Use new output paths for every run.
+
+```sh
+.venv/bin/python -m unittest discover -s tests -p test_framework_integration.py -v
+.venv/bin/python -m trinkle eval examples.cartpole:task --seeds 150020,150021 --workers 2
+.venv/bin/python -m trinkle optimize examples.level_design:task --agent examples.level_design:coach \
+  --rounds 2 --seed 19 --train-size 16 --validation-size 16 --test-size 32 \
+  --defer-test --out output/tutorial
+.venv/bin/python -m trinkle test examples.level_design:task --run output/tutorial
+```
+
+The [integration tests](tests/test_framework_integration.py) compare parallel and serial CartPole episodes, including deliberate failures. They also replay both policies from the frozen level-design test and compare every trial. The [worker benchmark](docs/batch.md#worker-scaling-on-apple-m4-pro) measures local timing separately.
+
+With Docker running, include the disposable Python policy tests in the full suite. Check the [headless image](docs/feedback.md#headless-linux) with networking disabled.
+
+```sh
+TRINKLE_TEST_DOCKER=1 .venv/bin/python -m unittest discover -s tests -v
+docker build -t trinkle:review .
+docker run --rm --network none trinkle:review eval examples.cartpole:task --seeds 150020,150021 --workers 2
+```
+
 ### Demos and earlier comparisons
 
 The [videos](https://github.com/CoreSheep/trinkle/releases/tag/m4-demos-v1) use seed 40100, 4× playback and a 0.25× pen replay. The Atari overlay reports the original 99/100 test. The fresh standard test scored 98/100 on different seeds. [Source sizes](validation/policy_sizes.py) include comments, whitespace and shared helpers, excluding simulation, rendering, scoring and dependencies. The total counts shared code once.
