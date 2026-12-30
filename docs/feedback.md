@@ -1,6 +1,6 @@
 # Policy evaluation and optimization with Trinkle
 
-The simulator owns resets, physics and scoring. An agent edits a small policy **between** episodes. The agent never chooses actions during a rollout. Run these examples from the checkout with Python 3.12. After `./setup.sh`, activate the simulation environment with `source .venv/bin/activate`.
+The simulator owns resets, physics and scoring. An agent or a [team](agent-teams.md) edits a small policy **between** episodes. The agent never chooses actions during a rollout. Run these examples from the checkout with Python 3.12. After `./setup.sh`, activate the simulation environment with `source .venv/bin/activate`.
 
 **Upgrading from Lenat or HL?** Reinstall from the checkout with `uv pip install -e .` and use `from trinkle import …` or `python -m trinkle`. Existing credentials still work. Trinkle checks `~/.config/trinkle/` first, then `~/.config/lenat/` and `~/.config/code-to-jepa/`. For custom endpoints, `TRINKLE_API_KEY` takes precedence over `LENAT_API_KEY` and `HL_API_KEY`.
 
@@ -68,7 +68,7 @@ The OpenAI runner disables tracing and requests `store=false`. The Claude SDK la
 
 - Trinkle retries connection failures, timeouts, HTTP 408, 409, 429 and temporary server errors (500, 502, 503, 504 and 529). It uses exponential backoff with jitter. When the SDK exposes a retry delay, Trinkle honors it up to 60 seconds and stops if the provider requests a longer wait.
 - Authentication errors, insufficient credits and invalid policy output do not trigger retries. A rejected edit counts as a completed round.
-- Retries reuse the same prompt. They never rerun the simulator or consume an extra optimization round. If all attempts fail, the run stops. The last selected policy stays in `best.json` or `best.py`. No final audit is recorded for the interrupted run.
+- Retries reuse the same prompt. They never rerun the simulator or consume an extra optimization round. If all attempts fail, a single-agent run stops. A team continues with the remaining proposals. The last selected policy stays in `best.json` or `best.py`. No final audit is recorded for the interrupted run.
 
 ### Python example
 
@@ -244,7 +244,7 @@ python -m trinkle test examples.catch:task --run output/catch-selection
 | Stage | Cases | What uses the results |
 |---|---|---|
 | Training | `--train-size` (default 4), reused across rounds | The agent sees aggregate scores, up to four examples with allowed metrics and the last two attempts. |
-| Confirmation | A fresh `--validation-size` batch per proposal (default 4) | A training win must also beat the incumbent on this batch. The agent can infer acceptance but receives no confirmation scores or seeds. |
+| Confirmation | A fresh `--validation-size` batch per round (default 4) | A training win must also beat the incumbent on this batch. The agent can infer acceptance but receives no confirmation scores or seeds. |
 | Validation | One more `--validation-size` batch | Compare the initial and frozen policies. Hold the seed, task and validation size fixed across runs for a common comparison. |
 | Test | `--test-size` (default 8), drawn after selection | Compare the chosen run with its own baseline once. No model is called. |
 

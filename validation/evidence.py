@@ -25,6 +25,8 @@ INTEGRATION = (
     "trinkle/eval.py",
     "trinkle/policy.py",
     "trinkle/loop.py",
+    "trinkle/search.py",
+    "trinkle/team.py",
     "trinkle/batch.py",
     "trinkle/records.py",
     "trinkle/splits.py",

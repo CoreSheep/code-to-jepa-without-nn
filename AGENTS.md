@@ -1,12 +1,18 @@
-# Working on this repository
+# Working on Trinkle
 
-- Keep code and docs in English. Use Python 3.12. Run `./setup.sh` on Apple Silicon for the built-in simulations.
-- Start with `trinkle/eval.py`. A trusted `Task` resets and scores the environment. The policy sees only declared observations. Follow `examples/catch.py` for a custom environment.
-- Register built-ins in `trinkle/tasks/__init__.py`. Each adapter in `tabletop/`, `pen/` or `gym/` shares one rollout between evaluation, `studio/` playback and `validation/` replay. Keep simulator imports lazy.
-- Keep controllers heuristic. No neural inference, gradient descent, seed lookups or model calls during a trial. Agents propose changes **between** runs.
-- Keep generated Python in `trinkle/sandbox.py`'s disposable Docker worker. Never import it on the host. Keep keys outside the repo and runs under `output/`.
-- Feed only training metrics to agents. Require fresh confirmation, freeze before validation and reserve the independent test for the chosen run. Keep published results out of prompts.
-- Use `<type>/<kebab-case>` branches and `<type>: <imperative summary>` commits. Use `feat`, `fix`, `refactor`, `test`, `docs`, `ci` or `chore`. Test each feature branch, then run the combined suite on a separate integration branch before review.
-- Keep the published controllers, `sim/` pin and `validation/` evidence intact. A changed controller needs its own evaluation. Preserve `./run.sh`.
-- Run `python3 verify.py` and `.venv/bin/python -m unittest discover -s tests -v`. Set `TRINKLE_TEST_DOCKER=1` for [isolated policy tests](docs/feedback.md#complete-python-policies). Tests need no API key. After a structural change, [rerun the published plan](REPRODUCE.md#run-locally) and compare the entire log with `python3 verify.py --replay output/replay.jsonl`.
-- Describe the change and any bug fixes in each pull request. Attach test commands and results, note skipped checks and link sanitized evidence. Verify every GitHub Actions job on the latest revision before merging.
+Keep code and docs in English. Use Python 3.12 and run `./setup.sh` for the Apple Silicon simulations.
+
+## Design
+
+- Start with a working local example, then extract what a second task actually needs. Keep public APIs small, imports lazy and `./run.sh` compatible.
+- A trusted [Task](trinkle/eval.py) owns resets, observations and scoring. Share one rollout across evaluation, playback and replay. Register built-ins in `trinkle/tasks/__init__.py`. See [catch](examples/catch.py).
+- Keep model providers independent of simulators. Agents propose code between trials. During a trial, use fixed heuristics without neural inference, gradient descent or seed lookups.
+- Send only training feedback. Rank team proposals on the same starts, confirm one finalist on fresh cases and freeze before validation. Test the chosen run once. Report losses alongside gains.
+- Run generated Python only in the [Docker sandbox](trinkle/sandbox.py). Keep keys outside the repo and runs under `output/`.
+
+## Delivery
+
+- Use `<type>/<kebab-case>` branches and `<type>: <imperative summary>` commits. Types are `feat`, `fix`, `refactor`, `test`, `docs`, `ci` and `chore`.
+- Test each feature branch, then the combined changes on an integration branch. Run `python3 verify.py` and `TRINKLE_TEST_DOCKER=1 .venv/bin/python -m unittest discover -s tests -v` without API keys.
+- Preserve published controllers, the `sim/` pin and evidence. After structural changes, [replay the plan](REPRODUCE.md#run-locally) and compare the full log with `python3 verify.py --replay output/replay.jsonl`. Evaluate changed controllers separately.
+- Explain the change and any fixes in the PR. Include commands, results, skips and sanitized evidence. Verify CI on the latest commit before merging.
