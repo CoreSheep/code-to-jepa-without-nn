@@ -20,17 +20,12 @@ Each game excludes development seeds 100000–104999. Orchard also excludes equi
 
 ## Inspect and replay
 
-`summary.json` reports each stage. The game directories contain the candidate rules, stage reports, frozen file hashes and exact test seeds. `checksums.json` covers the result files. Repeat `--seed` (default 20261230) to reproduce training and validation. To replay a saved test, use its archived seeds and the same code revision.
+`summary.json` reports each stage. The game directories contain the candidate rules, stage reports, frozen file hashes and exact test seeds. `checksums.json` covers the result files. Repeat `--seed` (default 20261230) to reproduce training and validation. From the same code revision, verify the saved experiment offline.
 
-```python
-import json
-from pathlib import Path
-from trinkle.batch import evaluate_batch
-
-root = Path("output/games/mosaic")
-seeds = json.loads((root / "test-seeds.json").read_bytes())
-policy = json.loads((root / "best.json").read_bytes())
-expected = json.loads((root / "test.json").read_bytes())["selected"]
-report = evaluate_batch("trinkle.games.mosaic:task", seeds, policy)
-assert json.loads(json.dumps(report.data())) == expected
+```sh
+python -m validation.game_replay output/games
 ```
+
+The checker verifies file and simulator hashes, reconstructs the splits and checks for repeated openings. It recounts the training and validation logs to confirm the shortlist and winner. It then reruns both frozen policies on every archived test seed and compares every recorded metric. It leaves the experiment untouched and draws no new cases.
+
+Checksums detect file changes. Keep a trusted copy of the release digest to verify provenance.
