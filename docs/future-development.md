@@ -14,7 +14,7 @@ On an M4 Pro, eight local processes evaluated 32 pen spins in 0.80 seconds versu
 
 ## What stays small
 
-[Task](../trinkle/eval.py) already owns a case from setup through scoring. Keep this as the extension point. A robot can call the policy at every step. A level generator can call it once per placement. A scheduler can return an entire schedule for an independent feasibility check. Only the task needs to know which kind of case it runs.
+[Task](../src/trinkle/eval.py) already owns a case from setup through scoring. Keep this as the extension point. A robot can call the policy at every step. A level generator can call it once per placement. A scheduler can return an entire schedule for an independent feasibility check. Only the task needs to know which kind of case it runs.
 
 Keep the standard library sufficient for the core. A coding agent proposes code between trials. A frozen policy receives declared observations and returns bounded actions. Keep simulator state, case IDs, reward computation, credentials and held-out examples out of its inputs. Keep generated Python in a disposable sandbox per episode.
 
@@ -34,7 +34,7 @@ flowchart TB
   H --> I["Test report · no path back to the agent"]
 ```
 
-The [current loop](../trinkle/loop.py) already separates training, fresh confirmation, validation and a final test. Local processes share the same evaluation interface. Recovery covers frozen tests. Capturing simulator provenance automatically, restarting optimization and coordinating multiple machines remain open work.
+The [current loop](../src/trinkle/loop.py) already separates training, fresh confirmation, validation and a final test. Local processes share the same evaluation interface. Recovery covers frozen tests. Capturing simulator provenance automatically, restarting optimization and coordinating multiple machines remain open work.
 
 ## Implementation order
 
@@ -51,7 +51,7 @@ P0 is in review. P1 covers additional provenance and replay checks beyond local 
 
 ### Execution and recovery
 
-- **Parallelize independent cases first.** [The holdout runner](../validation/holdout.py) already uses processes. [Evaluation](../trinkle/eval.py) runs cases in order. Resolve a trusted task by name inside each worker so closures and simulator handles stay local. Keep frames in the worker and return compact outcomes. Bound concurrency and queue depth. Group short episodes to amortize startup.
+- **Parallelize independent cases first.** [The holdout runner](../validation/holdout.py) already uses processes. [Evaluation](../src/trinkle/eval.py) runs cases in order. Resolve a trusted task by name inside each worker so closures and simulator handles stay local. Keep frames in the worker and return compact outcomes. Bound concurrency and queue depth. Group short episodes to amortize startup.
 - **Keep promotion decisions ordered.** Compare candidate and incumbent on identical cases. Complete the entire paired batch before accepting an edit. A slow failure counts. Retry infrastructure failures against the same case ID with a limit. Record an invalid action as a policy failure. An incomplete batch cannot promote a policy.
 - **Make results resumable.** Record the policy digest, task and scorer revisions, simulator and asset versions, scenario generator, grouping rule, dependency lock, hardware class and budget. Give each trial a stable key using run, stage, policy and case ID. Start with a single local writer and a unique key per result. Reject conflicting duplicates. A distributed queue can use the same keys later.
 - **Protect the test.** Reserve a single draw before evaluation and preserve it across retries. A test worker only needs the selected pair and assigned cases. Model credentials stay with the proposer. Keep raw prompts and traces private. Record reviewed metrics, hashes and failure codes in public results.
@@ -84,7 +84,7 @@ Existing tasks include MuJoCo, Gymnasium control tasks and Atari via the [Arcade
 | As needed | [OpenSpiel](https://openspiel.readthedocs.io/en/latest/concepts.html) and [dm_control](https://github.com/google-deepmind/dm_control) | Add chance nodes and information states for games, or more control tasks on the existing MuJoCo engine. |
 | After profiling | [ManiSkill](https://maniskill.readthedocs.io/en/latest/user_guide/getting_started/installation.html), [Isaac Lab](https://isaac-sim.github.io/IsaacLab/main/source/isaaclab/installation.html) and [MuJoCo Warp](https://mujoco.readthedocs.io/en/stable/mjwarp/index.html) | Evaluate parallel robotics workloads on separate, appropriately provisioned machines. Keep GPU packages optional. Verify physics and task outcomes against the CPU reference. |
 
-Add one adapter with a real workload at a time. Preserve the existing [robot replay path](../trinkle/tasks/_base.py) until a replacement matches the frozen evidence. Introduce structured observations, action masks or bounded arrays when a second task needs them. Keep parsing, scoring and environment cleanup in the adapter.
+Add one adapter with a real workload at a time. Preserve the existing [robot replay path](../src/trinkle/tasks/_base.py) until a replacement matches the frozen evidence. Introduce structured observations, action masks or bounded arrays when a second task needs them. Keep parsing, scoring and environment cleanup in the adapter.
 
 ## Beyond simulation
 

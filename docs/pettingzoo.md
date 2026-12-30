@@ -4,7 +4,7 @@ Run a heuristic player against a fixed opponent in [Tic Tac Toe](https://petting
 
 ```sh
 uv venv --python 3.12 output/pz
-uv pip install --python output/pz/bin/python 'pettingzoo[classic]==1.28.0'
+uv pip install --python output/pz/bin/python -e . 'pettingzoo[classic]==1.28.0'
 output/pz/bin/python -m trinkle eval examples.tictactoe:task --seeds 40100,100007
 output/pz/bin/python -m unittest discover -s tests -p test_pettingzoo_adapter.py
 ```
@@ -13,7 +13,7 @@ output/pz/bin/python -m unittest discover -s tests -p test_pettingzoo_adapter.py
 
 ## Connect a game
 
-Use [`aec_task`](../trinkle/adapters/pettingzoo.py) with the [PettingZoo AEC API](https://pettingzoo.farama.org/api/aec/), a fixed roster and zero-based discrete moves. The adapter returns a Trinkle `Task` for `eval` and `optimize`.
+Use [`aec_task`](../src/trinkle/adapters/pettingzoo.py) with the [PettingZoo AEC API](https://pettingzoo.farama.org/api/aec/), a fixed roster and zero-based discrete moves. The adapter returns a Trinkle `Task` for `eval` and `optimize`.
 
 * Select one `seat`. Its `observe(state, legal)` extracts only declared scalar fields. Neither opponent observations nor raw `info` go to the policy. Keep callbacks trusted and stateless.
 * Map policy outputs to an integer with `action`. Other seats use `opponent(player, state, legal, rng)`. The adapter enforces legal moves using masks in `info` or the observation. An illegal policy move raises `InvalidPolicy`. A broken opponent aborts evaluation.

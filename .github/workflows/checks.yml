@@ -37,7 +37,7 @@ jobs:
             esac
             tests+=("$file")
           done
-          python -S -m unittest -v "${tests[@]}"
+          PYTHONPATH=src python -S -m unittest -v "${tests[@]}"
 
   adapters:
     name: Simulator adapters
@@ -55,6 +55,12 @@ jobs:
           python -m pip install --only-binary=:all: \
             gymnasium==1.4.0 pettingzoo==1.28.0 pygame-ce==2.5.9 \
             mujoco==3.4.0 scipy==1.18.1 numpy==2.6.0
+          python -m pip install --no-deps .
+      - name: Check the installed CLI and games outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          trinkle list
+          python -I -m trinkle.games --help
       - name: Exercise MuJoCo, Gymnasium and PettingZoo
         run: |
           python -m unittest -v tests/test_batch.py tests/test_catalog.py \

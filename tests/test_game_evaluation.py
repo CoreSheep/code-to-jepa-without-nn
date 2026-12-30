@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from tests import source_env
 from trinkle.games import GAMES, mosaic
 from trinkle.games.experiment import PILOT, run
 from trinkle.splits import AUDIT, DEVELOPMENT, VALIDATION, draw_test
@@ -96,6 +97,7 @@ class GameEvaluation(unittest.TestCase):
                 "--test-size",
                 "2",
             ],
+            env=source_env(),
             check=True,
             capture_output=True,
         )

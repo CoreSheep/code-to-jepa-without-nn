@@ -3,6 +3,7 @@
 Run Mosaic, Orchard and Slingshot locally with Python 3.12. The games use the standard library and need no API key. Use a new directory for each experiment.
 
 ```sh
+export PYTHONPATH="$PWD/src"  # Skip if Trinkle is installed
 python -m trinkle.games --out output/games --workers 4
 ```
 

@@ -24,7 +24,11 @@ class HeldOutTrials(unittest.TestCase):
     def test_replay_rejects_source_or_manifest_changes(self):
         from validation.evidence import published
 
-        for name in ("trinkle/tasks/pen/hand.py", "trinkle/tasks/pen/__init__.py"):
+        for name in (
+            "src/trinkle/tasks/pen/hand.py",
+            "src/trinkle/tasks/pen/__init__.py",
+        ):
+            self.assertIn(name, published())
             with (
                 self.subTest(source=name),
                 patch(

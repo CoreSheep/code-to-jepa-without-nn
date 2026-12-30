@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from examples.catch import coach, task
+from tests import source_env
 from trinkle import Trial, optimize, run_test
 from trinkle.__main__ import parser
 from trinkle.splits import AUDIT, CONFIRMATION, DEVELOPMENT, VALIDATION
@@ -219,11 +220,12 @@ class SplitTests(unittest.TestCase):
                 "--defer-test",
                 "--out",
                 str(out),
-            ]
+            ],
+            env=source_env(),
         )
         self.assertIsNone(json.loads(run)["test"])
         score = subprocess.check_output(
-            [*base, "test", "examples.catch:task", "--run", str(out)]
+            [*base, "test", "examples.catch:task", "--run", str(out)], env=source_env()
         )
         result = json.loads(score)
         self.assertEqual(result["test"]["selected"]["passes"], 9)

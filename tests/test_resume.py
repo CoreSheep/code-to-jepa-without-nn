@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from examples.catch import coach, task
+from tests import source_env
 from trinkle import InvalidPolicy, optimize, records, run_test
 
 
@@ -152,6 +153,7 @@ run_test(replace(task, run=wait), out=sys.argv[1])
 """
         with subprocess.Popen(
             [sys.executable, "-S", "-c", script, str(self.out)],
+            env=source_env(),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -175,7 +177,8 @@ run_test(replace(task, run=wait), out=sys.argv[1])
                 "--run",
                 str(self.out),
                 "--resume",
-            ]
+            ],
+            env=source_env(),
         )
         self.assertEqual(json.loads(raw)["audit"]["passes"], 3)
         self.assertEqual(self.read("freeze.json"), freeze)
