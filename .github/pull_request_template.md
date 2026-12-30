@@ -12,4 +12,4 @@
 
 - [ ] Added or updated tests for the changed behavior.
 - [ ] Checked the combined changes on the integration branch.
-- [ ] Confirmed both required jobs passed on the latest revision.
+- [ ] Confirmed all CI jobs passed on the latest revision.
