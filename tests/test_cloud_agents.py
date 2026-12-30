@@ -132,7 +132,7 @@ class CloudProviders(unittest.TestCase):
                 self.assertEqual(url, path)
                 self.assertNotIn("offline-placeholder", json.dumps(body))
                 self.assertFalse(
-                    any("offline-placeholder" in f.read_text() for f in out.iterdir())
+                    any(b"offline-placeholder" in f.read_bytes() for f in out.iterdir())
                 )
                 if provider == "gemini":
                     self.assertEqual(headers["x-goog-api-key"], "offline-placeholder")
@@ -153,7 +153,9 @@ class CloudProviders(unittest.TestCase):
             with (
                 self.subTest(provider=provider),
                 TemporaryDirectory() as d,
-                patch.dict(os.environ, {"HOME": d, "TRINKLE_API_KEY": "other"}, clear=True),
+                patch.dict(
+                    os.environ, {"HOME": d, "TRINKLE_API_KEY": "other"}, clear=True
+                ),
             ):
                 with self.assertRaisesRegex(ValueError, key):
                     api_agent(provider, model)
