@@ -21,7 +21,17 @@ def parser():
     )
     commands = cli.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="List built-in tasks without loading simulators.")
+
+    def add_workers(command):
+        command.add_argument(
+            "--workers",
+            type=int,
+            default=1,
+            help=f"Local processes for independent rule evaluations (1–{MAX_WORKERS}, default 1)",
+        )
+
     test = commands.add_parser("test", help="Test a frozen run once without an agent.")
+    add_workers(test)
     test.add_argument(
         "task", help="Same built-in name or trusted module:task used for optimization"
     )
@@ -55,12 +65,8 @@ def parser():
             cmd.add_argument(
                 "--seeds", default="40100", help="Comma-separated integer case IDs"
             )
-            cmd.add_argument(
-                "--workers",
-                type=int,
-                default=1,
-                help=f"Local processes for independent rule evaluations (1–{MAX_WORKERS}, default 1)",
-            )
+        if name in ("eval", "optimize"):
+            add_workers(cmd)
         if name == "optimize":
             choices = ", ".join((*PROVIDERS, *SDKS, *CUSTOM, *HARNESSES))
             cmd.add_argument(
@@ -179,13 +185,13 @@ def main():
             if args.policy.suffix != ".py" and not isinstance(policy, dict):
                 raise ValueError("Use an object of expressions in JSON")
         if args.action == "optimize":
-            task = load(args.task)
             agent = agent_for(args)
             out = args.out or Path("output/trinkle") / uuid.uuid4().hex[:12]
             print(f"Experiment: {out}", file=sys.stderr)
             result = optimize(
-                task,
+                args.task,
                 agent,
+                workers=args.workers,
                 out=out,
                 rounds=args.rounds,
                 trials=args.trials,
@@ -198,7 +204,7 @@ def main():
                 python=args.python or isinstance(policy, str),
             )
         elif args.action == "test":
-            result = run_test(load(args.task), out=args.run)
+            result = run_test(args.task, out=args.run, workers=args.workers)
         elif args.action == "eval":
             result = evaluate_batch(
                 args.task, map(int, args.seeds.split(",")), policy, workers=args.workers
