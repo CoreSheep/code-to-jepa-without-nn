@@ -162,6 +162,8 @@ Try the [two-agent example](examples/catch-team.json) without an API key.
 PYTHONPATH=src python -m trinkle optimize examples.catch:task --team examples/catch-team.json --rounds 1 --seed 15
 ```
 
+[Experimental team memory](docs/agent-teams.md#team-memory) lets agents revisit earlier drafts and test how they search. It defaults to off. Our [controlled comparison](validation/memory-results.md) found fewer repeated drafts on two tasks and no reliable improvement in pass rate or time to target.
+
 [Configure a team](docs/agent-teams.md) · [Mix models](docs/agent-teams.md#mix-models) · [Python API](docs/agent-teams.md#python-api)
 
 ### Agent SDKs

@@ -1,14 +1,14 @@
 # Memory and recursive self-improvement
 
-**Design proposal · Open for review** · Based on Trinkle v0.2.0 and [the current team loop](agent-teams.md). The new interfaces below are proposals.
+**Experimental, off by default.** [Run the offline example](agent-teams.md#team-memory) · [Compare the four search modes](../validation/memory-results.md)
 
 Can a team learn **how to propose better edits** while it learns to solve a task? Start with one choice an agent makes repeatedly. When a past edit fixed some cases but broke others, should it repair that edit or try a different approach?
 
-**Recommendation.** Give each team member a private record of its training experiments. Let it test one change to its search strategy at a time. Trinkle keeps control of scoring, budgets and promotion. The policy stays fixed during each simulation.
+Each team member keeps a private record of its training experiments. The team tests one change to its search strategy at a time. Trinkle keeps control of scoring, budgets and promotion. The policy stays fixed during each simulation.
 
-| Decision for review | Proposed default |
+| Decision | Behavior |
 |---|---|
-| What persists? | Eight distinct drafts per member for one run. Cross-run reuse requires a separate protocol. |
+| What persists? | Eight distinct drafts per member for one run. Only reviewed strategy presets can cross runs. |
 | What can improve itself? | The rule that selects a past edit and the advice for using it. Each successful revision becomes the parent of the next. |
 | What can it cost? | Fixed recall adds no calls. Adaptive recall requires an explicit budget and adds at most one probe per team round. |
 
@@ -53,7 +53,7 @@ Use a new output path. Count the attempts with status `scored` in `events.jsonl`
 
 ## 1. Memory for each author
 
-Today, [Search.history](../src/trinkle/search.py) keeps two recent entries per author. Keep that context. Add one optional, bounded example that can survive beyond those two entries.
+[Search.history](../src/trinkle/search.py) keeps two recent entries per author. Memory adds one older example when available.
 
 1. **Read once.** Snapshot memory and strategies before the proposal wave. Use the same snapshot for challenges and probes. A challenge still receives only the explicitly assigned peer and its permitted training feedback.
 2. **Write once.** After both ordinary waves and before confirmation, capture each valid, distinct, scored draft directly from the training comparison, including losing edits. Commit in phase and declaration order. Ignore invalid replies, duplicates, provider errors and probes. Never parse the mixed-stage event log into memory.
@@ -75,13 +75,13 @@ Each member starts with the same two choices. The host owns the allowed values a
 | `retrieve` | `gains` picks the most newly solved cases, then the fewest losses | `losses` picks the most lost passes, then the most gains |
 | `advice` | `repair` asks how to retain gains while recovering losses | `explore` asks for a different rule that avoids the observed failure |
 
-Break retrieval ties by recency, then policy digest. Fixed mode always uses the initial strategy. With no eligible example, use the normal prompt.
+Break retrieval ties by recency, then policy digest. Fixed mode keeps its starting strategy, including any imported preset. With no eligible example, use the normal prompt.
 
 ### One paired experiment
 
 1. Rotate through authors with a scored first-wave draft and an eligible example. For one author, flip one field of its current strategy. Try advice first, then retrieval. Keep a single pending experiment for the team. Require room for two probes and a later round to use the result.
 2. After ordinary scoring, make a stateless call with the same member, model settings, incumbent, history, focus and training feedback. Only the selected example or advice differs. Skip identical prompts. Reuse the ordinary first-wave report and score the probe on the exact same training batch. Keep probe state and deduplication separate.
-3. Count a win only when the probe satisfies [`beats`](../src/trinkle/search.py) against **both** the ordinary draft and the incumbent. Repeat with the same author and strategy pair in the next round. Require a different training context, identified by the incumbent and rendered training examples, excluding decisions and round numbers.
+3. Count a win only when the probe satisfies [`beats`](../src/trinkle/eval.py) against **both** the ordinary draft and the incumbent. Repeat with the same author and strategy pair in the next round. Require a different training context, identified by the incumbent and rendered training examples, excluding decisions and round numbers.
 4. Two wins promote the child for the next round. Record the parent digest and increment the strategy version. A tie, loss, invalid response, outage or incomplete pair keeps the parent. Expire a pending win if the next round lacks a distinct eligible context. Rotate authors after resolution and alternate fields on each author's next attempt. Never nest probes or probe the final round.
 
 **Example, illustrative only.** An author starts with `gains + repair`. Two paired wins move it to `gains + explore`. Its next experiment tries `losses + explore`. If that drops a previously solved case, the author keeps `gains + explore`. The two wins are a conservative local rule. They do not establish generalization.
@@ -90,7 +90,7 @@ Break retrieval ties by recency, then policy digest. Fixed mode always uses the 
 
 ## 3. Integration and cost
 
-Add one optional setting to [AgentTeam](../src/trinkle/team.py) and the [team JSON reader](../src/trinkle/__main__.py). The following fragment illustrates the proposed team configuration.
+Use the optional memory setting in [AgentTeam](../src/trinkle/team.py) and the [team JSON reader](../src/trinkle/__main__.py). The following fragment shows an adaptive team setting.
 
 ```json
 {
@@ -108,9 +108,11 @@ Start with teams and deterministic JSON rule tasks. Use `AgentTeam(..., memory=M
 
 **Cold start matters.** With one scored proposal per author per round and no challenges, the first edit falls out of ordinary history in round 4. Two wins could first change round 6. The default three rounds cannot benefit from adaptation. Skip unaffordable pairs and report why. Start experiments with 12 rounds and record opportunities, skips and promotions, including zero.
 
-| Owner | Proposed responsibility |
+| Owner | Responsibility |
 |---|---|
-| `memory.py` | Pure operations on immutable training evidence. Select one example and compare strategy versions. No filesystem, provider or simulator access. |
+| [memory.py](../src/trinkle/memory.py) | Store bounded training evidence and retrieve one example per author. |
+| [strategy.py](../src/trinkle/strategy.py) | Decide promotions and replay them from paired counts. |
+| [presets.py](../src/trinkle/presets.py) and [splits.py](../src/trinkle/splits.py) | Validate source identity and exclude all ancestor groups. |
 | `search.py` | Own per-run state. Build prompts, isolate probes, order writes and log attribution. |
 | `loop.py` and `records.py` | Pin settings and strategy schema in the plan. Preserve ordinary selection, freeze, deferred test and recovery. |
 | [Task](../src/trinkle/eval.py) and [Evaluator](../src/trinkle/batch.py) | Keep the current reset, scoring and worker boundaries. No memory reaches the policy or workers. |
@@ -123,7 +125,7 @@ When enabled, write `strategy.json` under the run directory with ordered strateg
 
 ## 4. How to decide whether it helps
 
-**Start offline.** Use scripted, memory-aware Catch coaches and a second task with different rules such as [Mosaic](../src/trinkle/games/mosaic.py). Add a case where a rejected edit helps after it falls out of the last two entries. Use the unchanged Catch coaches as the negative control.
+The [offline Catch example](../examples/recall.py) exercises promotions by construction. The [registered experiment](../validation/memory-protocol.md) keeps the original Catch coaches as a negative control and uses memory-aware search on Drift and Orchard. Read the [results and limitations](../validation/memory-results.md) before enabling memory.
 
 | Check | Required evidence |
 |---|---|
@@ -138,12 +140,12 @@ Compare paired validation pass rates within each task. Report gains and losses, 
 
 Keep adaptive mode experimental unless it beats fixed recall and the extra-proposal control on paired validation at the agreed cost without increasing losses. If fixed recall performs just as well, ship the simpler option.
 
-## 5. Persistent memory comes next
+## 5. Cross-run strategy presets
 
 The current [split planner](../src/trinkle/splits.py) excludes repeated scenario groups within one run. Cross-run memory can quietly turn a held-out board into a familiar one.
 
-First export only a strategy preset at freeze, before validation. Import a reviewed preset by explicit digest. Require a matching task revision covering simulator, scorer and grouping logic, the task contract, policy mode, model configuration and strategy schema. Keep a private manifest of source scenario groups across the full ancestry. Exclude them from downstream evaluation, including the deferred test draw, and preserve those exclusions on resume. Fail closed if provenance is missing or there are too few fresh groups. Seed identity alone cannot rule out equivalent scenes.
+Export only a strategy preset at freeze, before validation. Export requires deferred testing and permanently closes the source run to testing. Import a reviewed preset by explicit digest. Require a matching task revision covering simulator, scorer and grouping logic, the task contract, policy mode, model configuration and strategy schema. Keep a private manifest of source scenario groups across the full ancestry. Exclude them from downstream evaluation, including the deferred test draw, and preserve those exclusions on resume. Fail closed if provenance is missing or there are too few fresh groups. Seed identity alone cannot rule out equivalent scenes.
 
 Compare a cold start with a preset on identical fresh plans. For Mosaic, exclude every previously seen [opening](../src/trinkle/games/mosaic.py), even under a new seed. For a robot, hold out whole object or disturbance families. If the preset only helps familiar starts, keep it local.
 
-Only then evaluate reusable examples and transfer to new task families. Keep automatic source rewrites, shared provider transcripts and changes to scoring, split rules or sandbox permissions out of scope.
+Reusable examples and transfer to new task families remain future work. Keep automatic source rewrites, shared provider transcripts and changes to scoring, split rules or sandbox permissions out of scope.
