@@ -7,8 +7,9 @@ import uuid
 from importlib import import_module
 from pathlib import Path
 
-from . import InvalidPolicy, evaluate, optimize, run_test
+from . import InvalidPolicy, optimize, run_test
 from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
+from .batch import MAX_WORKERS, evaluate_batch
 from .sdk import DEFAULT_RETRIES, SDKS, sdk_agent
 from .tasks import BUILTINS, load, title
 
@@ -53,6 +54,12 @@ def parser():
         if name == "eval":
             cmd.add_argument(
                 "--seeds", default="40100", help="Comma-separated integer case IDs"
+            )
+            cmd.add_argument(
+                "--workers",
+                type=int,
+                default=1,
+                help=f"Local processes for independent rule evaluations (1–{MAX_WORKERS}, default 1)",
             )
         if name == "optimize":
             choices = ", ".join((*PROVIDERS, *SDKS, *CUSTOM, *HARNESSES))
@@ -157,7 +164,6 @@ def main():
             print(f"{number}  {name:10}  {label:36}  {group}")
         return
     try:
-        task = load(args.task)
         policy = None
         if getattr(args, "policy", None):
             if args.policy.suffix not in (".py", ".json"):
@@ -167,6 +173,7 @@ def main():
             if args.policy.suffix != ".py" and not isinstance(policy, dict):
                 raise ValueError("Use an object of expressions in JSON")
         if args.action == "optimize":
+            task = load(args.task)
             agent = agent_for(args)
             out = args.out or Path("output/trinkle") / uuid.uuid4().hex[:12]
             print(f"Experiment: {out}", file=sys.stderr)
@@ -185,11 +192,13 @@ def main():
                 python=args.python or isinstance(policy, str),
             )
         elif args.action == "test":
-            result = run_test(task, out=args.run)
+            result = run_test(load(args.task), out=args.run)
         elif args.action == "eval":
-            result = evaluate(task, map(int, args.seeds.split(",")), policy).data()
+            result = evaluate_batch(
+                args.task, map(int, args.seeds.split(",")), policy, workers=args.workers
+            ).data()
         else:
-            result = task.baseline(args.python)
+            result = load(args.task).baseline(args.python)
         text = (
             result
             if isinstance(result, str)
