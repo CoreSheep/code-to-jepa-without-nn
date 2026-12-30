@@ -3,6 +3,7 @@
 Run independent cases in local processes. The parent coordinates a single agent or a [team](agent-teams.md) and decides whether to accept an edit after scoring the paired batches. The same worker pool serves all rounds and the automatic final test. A deferred test starts a new pool and may use a different worker count.
 
 ```sh
+export PYTHONPATH="$PWD/src"  # Skip if Trinkle is installed
 python -m trinkle optimize examples.catch:task --agent examples.catch:coach \
   --workers 2 --rounds 1 --seed 15 --defer-test --out output/catch-parallel
 python -m trinkle test examples.catch:task --workers 2 --run output/catch-parallel

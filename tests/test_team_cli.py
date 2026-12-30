@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from tests import source_env
+
 
 class TeamCLI(unittest.TestCase):
     def setUp(self):
@@ -36,6 +38,7 @@ class TeamCLI(unittest.TestCase):
                 self.out,
                 *flags,
             ],
+            env=source_env(),
             check=False,
             capture_output=True,
             text=True,
@@ -67,7 +70,8 @@ class TeamCLI(unittest.TestCase):
                     self.out,
                     "--workers",
                     "2",
-                ]
+                ],
+                env=source_env(),
             )
         )
         self.assertEqual(final["audit"]["passes"], 8)

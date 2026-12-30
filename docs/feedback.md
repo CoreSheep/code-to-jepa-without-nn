@@ -1,6 +1,6 @@
 # Policy evaluation and optimization with Trinkle
 
-The simulator owns resets, physics and scoring. An agent or a [team](agent-teams.md) edits a small policy **between** episodes. The agent never chooses actions during a rollout. Run these examples from the checkout with Python 3.12. After `./setup.sh`, activate the simulation environment with `source .venv/bin/activate`.
+The simulator owns resets, physics and scoring. An agent or a [team](agent-teams.md) edits a small policy **between** episodes. The agent never chooses actions during a rollout. Run these examples from the [checkout](../README.md#quick-start) with Python 3.12. After `./setup.sh`, activate the simulation environment with `source .venv/bin/activate`.
 
 **Upgrading from Lenat or HL?** Reinstall from the checkout with `uv pip install -e .` and use `from trinkle import …` or `python -m trinkle`. Existing credentials still work. Trinkle checks `~/.config/trinkle/` first, then `~/.config/lenat/` and `~/.config/code-to-jepa/`. For custom endpoints, `TRINKLE_API_KEY` takes precedence over `LENAT_API_KEY` and `HL_API_KEY`.
 
@@ -9,8 +9,8 @@ The simulator owns resets, physics and scoring. An agent or a [team](agent-teams
 The [catch example](../examples/catch.py) starts by aiming at a moving object's current position. Its local coach uses the first miss to propose an intercept. No credentials or simulator packages are needed.
 
 ```sh
-python -m trinkle optimize examples.catch:task --agent examples.catch:coach --rounds 1 --out output/catch
-python -m trinkle eval examples.catch:task --policy output/catch/best.json --seeds 3,7,19
+PYTHONPATH=src python -m trinkle optimize examples.catch:task --agent examples.catch:coach --rounds 1 --out output/catch
+PYTHONPATH=src python -m trinkle eval examples.catch:task --policy output/catch/best.json --seeds 3,7,19
 ```
 
 Use a new output directory for each experiment. Omit `--out` for an automatic directory under `output/trinkle/`. The standalone `eval` command never contacts a model.
@@ -102,7 +102,7 @@ Omit `-k` and the test name to run all three tasks. Each live test runs two roun
 
 ## Complete Python policies
 
-Install Docker and pull the [pinned image](../trinkle/sandbox.py) once. Run the orchestrator on a host with Docker access. This example lets the agent rewrite a complete Python module.
+Install Docker and pull the [pinned image](../src/trinkle/sandbox.py) once. Run the orchestrator on a host with Docker access. This example lets the agent rewrite a complete Python module.
 
 ```sh
 docker pull "$(python -c 'from trinkle.sandbox import IMAGE; print(IMAGE)')"
@@ -119,7 +119,7 @@ Keep policies heuristic. No neural networks, gradients, seed lookups or training
 
 ## Built-in tasks
 
-Run `python -m trinkle list` to see the seven demos and two extra controls. Listing the [catalog](../trinkle/tasks/__init__.py) needs only Python. Each entry loads its simulator on demand and uses the same `Task` interface as a custom environment.
+Run `python -m trinkle list` to see the seven demos and two extra controls. Listing the [catalog](../src/trinkle/tasks/__init__.py) needs only Python. Each entry loads its simulator on demand and uses the same `Task` interface as a custom environment.
 
 ```python
 from trinkle import evaluate

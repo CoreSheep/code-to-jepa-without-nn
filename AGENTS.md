@@ -1,14 +1,14 @@
 # Working on Trinkle
 
-Keep code and docs in English. Use Python 3.12 and run `./setup.sh` for the Apple Silicon simulations.
+Keep code and docs in English. Use Python 3.12. Install the package with `python -m pip install -e .` or run `./setup.sh` for Apple Silicon simulations.
 
 ## Design
 
 - Start with a working local example, then extract what a second task actually needs. Keep public APIs small, imports lazy and `./run.sh` compatible.
-- A trusted [Task](trinkle/eval.py) owns resets, observations and scoring. Share one rollout across evaluation, playback and replay. Register built-ins in `trinkle/tasks/__init__.py`. See [catch](examples/catch.py).
+- A trusted [Task](src/trinkle/eval.py) owns resets, observations and scoring. Share one rollout across evaluation, playback and replay. Register built-ins in `src/trinkle/tasks/__init__.py`. See [catch](examples/catch.py).
 - Keep model providers independent of simulators. Agents propose code between trials. During a trial, use fixed heuristics without neural inference, gradient descent or seed lookups.
 - Send only training feedback. Rank team proposals on the same starts, confirm one finalist on fresh cases and freeze before validation. Test the chosen run once. Report losses alongside gains.
-- Run generated Python only in the [Docker sandbox](trinkle/sandbox.py). Keep keys outside the repo and runs under `output/`.
+- Run generated Python only in the [Docker sandbox](src/trinkle/sandbox.py). Keep keys outside the repo and runs under `output/`.
 
 ## Delivery
 

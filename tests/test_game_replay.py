@@ -11,6 +11,7 @@ from random import Random
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from tests import source_env
 from trinkle.games import mosaic
 from trinkle.games.experiment import PILOT, run
 from trinkle.splits import AUDIT
@@ -43,6 +44,7 @@ class GameReplay(unittest.TestCase):
         before = (self.root / "checksums.json").read_bytes()
         result = subprocess.run(
             [sys.executable, "-S", "-m", "validation.game_replay", self.root],
+            env=source_env(),
             capture_output=True,
             check=True,
         )

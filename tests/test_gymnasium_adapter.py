@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 
+from tests import source_env
 from trinkle import InvalidPolicy, Output, Trial, evaluate, optimize, run_test
 from trinkle.adapters.gymnasium import gymnasium_task
 
@@ -120,6 +121,7 @@ class GymnasiumAdapterTests(unittest.TestCase):
     def test_example_does_not_import_gymnasium_until_run(self):
         subprocess.run(
             [sys.executable, "-S", "-m", "trinkle", "init", "examples.cartpole:task"],
+            env=source_env(),
             check=True,
             capture_output=True,
         )

@@ -7,6 +7,7 @@ A team searches for one policy to run in the simulator. Each member can use a di
 From a Python 3.12 checkout, run the [two local coaches](../examples/catch.py) with [this team](../examples/catch-team.json).
 
 ```sh
+export PYTHONPATH="$PWD/src"  # Skip if Trinkle is installed
 python -m trinkle optimize examples.catch:task --team examples/catch-team.json \
   --rounds 1 --seed 15 --train-size 12 --validation-size 8 --test-size 32 \
   --workers 2 --defer-test --out output/catch-team

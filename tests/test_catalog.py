@@ -4,6 +4,9 @@ import json
 import subprocess
 import sys
 import unittest
+from tempfile import TemporaryDirectory
+
+from tests import source_env
 
 
 class Catalog(unittest.TestCase):
@@ -18,9 +21,19 @@ class Catalog(unittest.TestCase):
         for index, key in enumerate(expected, 1):
             self.assertEqual(title(key)[0], f"{index:02}")
 
+    def test_source_package_runs_outside_the_checkout_without_installation(self):
+        with TemporaryDirectory() as cwd:
+            output = subprocess.check_output(
+                [sys.executable, "-S", "-m", "trinkle.games", "--help"],
+                cwd=cwd,
+                env=source_env(),
+                text=True,
+            )
+        self.assertIn("--train-size", output)
+
     def test_list_does_not_require_mujoco_or_sim(self):
         listing = subprocess.check_output(
-            [sys.executable, "-S", "-m", "trinkle", "list"], text=True
+            [sys.executable, "-S", "-m", "trinkle", "list"], env=source_env(), text=True
         )
         self.assertIn("Spell JEPA", listing)
         self.assertIn("atari", listing)
@@ -38,6 +51,7 @@ class Catalog(unittest.TestCase):
                 "--seeds",
                 "3,5",
             ],
+            env=source_env(),
             text=True,
         )
         report = json.loads(output)

@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from tests import source_env
 from trinkle import InvalidPolicy, evaluate
 from trinkle.batch import Evaluator, evaluate_batch
 from trinkle.tasks import load
@@ -106,8 +107,8 @@ task = make()
     def test_cli_default_parallel_and_failed_output(self):
         cli = [sys.executable, "-S", "-m", "trinkle"]
         args = [*cli, "eval", TASK, "--seeds", "9,3,7"]
-        serial = subprocess.check_output(args)
-        parallel = subprocess.check_output([*args, "--workers", "2"])
+        serial = subprocess.check_output(args, env=source_env())
+        parallel = subprocess.check_output([*args, "--workers", "2"], env=source_env())
         self.assertEqual(json.loads(parallel)["seeds"], [9, 3, 7])
         self.assertEqual(parallel, serial)
         with TemporaryDirectory() as directory:
@@ -116,6 +117,7 @@ task = make()
             policy.write_text('{"target":"seed"}')
             failed = subprocess.run(
                 [*args, "--workers", "2", "--out", output, "--policy", policy],
+                env=source_env(),
                 capture_output=True,
                 check=False,
             )
@@ -123,6 +125,9 @@ task = make()
             self.assertIn(b"Unknown input", failed.stderr)
             self.assertFalse(output.exists())
         wrong = subprocess.run(
-            [*cli, "init", TASK, "--workers", "2"], capture_output=True, check=False
+            [*cli, "init", TASK, "--workers", "2"],
+            env=source_env(),
+            capture_output=True,
+            check=False,
         )
         self.assertNotEqual(wrong.returncode, 0)

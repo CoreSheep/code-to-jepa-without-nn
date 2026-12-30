@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from examples.catch import task
+from tests import source_env
 from trinkle import optimize, run_test
 from trinkle.splits import AUDIT
 
@@ -111,6 +112,7 @@ class ParallelSelection(unittest.TestCase):
                     "2",
                     *args,
                 ],
+                env=source_env(),
                 capture_output=True,
                 check=True,
             )

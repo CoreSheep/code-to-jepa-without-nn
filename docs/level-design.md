@@ -9,6 +9,7 @@ The scorer runs breadth-first search on the finished tiles. A player can walk on
 From the repository root with Python 3.12, use a new output directory for each experiment.
 
 ```sh
+export PYTHONPATH="$PWD/src"  # Skip if Trinkle is installed
 python3 -m trinkle optimize examples.level_design:task \
   --agent examples.level_design:coach --rounds 2 --seed 19 \
   --train-size 16 --validation-size 16 --test-size 32 \
