@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software in your research, please cite it as shown below."
 type: software
-title: "Trinkle: A General Framework for Heuristic Learning"
+title: "Trinkle: A General Multi-Agent Framework for Heuristic Learning"
 authors:
   - family-names: Li
     given-names: Jiufeng

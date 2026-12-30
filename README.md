@@ -1,8 +1,8 @@
 # 🍏 Trinkle
 
-**A General Framework for Heuristic Learning**
+**A General Multi-Agent Framework for Heuristic Learning**
 
-One agent or a [team of models](docs/agent-teams.md) uses feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
+Use one agent or a [team of agents](docs/agent-teams.md) to improve policy code between trials. Agents can propose edits in parallel and challenge each other’s ideas. [Your simulator](docs/feedback.md#bring-your-own-simulator) scores the results.
 
 [**84-second reel**][reel] · [4K downloads][videos] · [Three new games](#three-game-policy-experiments) · [Trial log](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
 
@@ -14,11 +14,11 @@ Six MuJoCo tasks and Atari Breakout share **16.47 KiB of policy code**. The poli
 
 ## Architecture Design
 
-Run Trinkle and your simulator locally or on a [cloud VM](docs/feedback.md#headless-linux). Between trials, a CLI, [agent SDK](docs/feedback.md#agent-sdks) or [model API](#choose-a-model) uses simulation feedback to propose a policy edit. The policy stays fixed during each trial.
+Run Trinkle and your simulator locally or on a [cloud VM](docs/feedback.md#headless-linux). Each agent can use a different CLI, [agent SDK](docs/feedback.md#agent-sdks) or [model API](#choose-a-model). Trinkle scores proposals on the same training cases and sends only the top eligible edit to confirmation. The policy stays fixed during each trial.
 
-![Trinkle runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
+![Trinkle sends training feedback to one or more agents, ranks their proposals, confirms the finalist and freezes the selected policy before validation and testing.](docs/architecture.svg)
 
-The [automated loop](docs/feedback.md#selection-and-evidence) requires an edit to improve both training and fresh confirmation results while preserving every pass in those comparisons. Compare frozen policies on validation cases, then test the chosen run once. Only training metrics go back to the agent.
+The [automated loop](docs/feedback.md#selection-and-evidence) requires an edit to improve both training and fresh confirmation results while preserving every pass in those comparisons. Compare frozen policies on validation cases, then test the chosen run once. Agents receive only training feedback.
 
 For the seven demos, I guided the edits in chat.
 
@@ -83,7 +83,7 @@ git clone https://github.com/CoreSheep/trinkle.git
 cd trinkle
 ```
 
-[**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MIT License](LICENSE)
+[**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Multi-agent teams**](#multi-agent-optimization) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MIT License](LICENSE)
 
 [Try the offline example](docs/feedback.md#try-it-offline) with Python 3.12 or follow the setup below to run the built-in simulations.
 
@@ -197,14 +197,14 @@ Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice p
 
 ## Citing Trinkle
 
-Li, J. (2026). *Trinkle: A general framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/trinkle](https://github.com/CoreSheep/trinkle)
+Li, J. (2026). *Trinkle: A general multi-agent framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/trinkle](https://github.com/CoreSheep/trinkle)
 
 [BibTeX](docs/citation.bib) · [CSL-JSON](docs/citation.json) · [CITATION.cff](CITATION.cff)
 
 ```bibtex
 @software{li2026trinkle,
   author    = {Li, Jiufeng},
-  title     = {{Trinkle: A General Framework for Heuristic Learning}},
+  title     = {{Trinkle: A General Multi-Agent Framework for Heuristic Learning}},
   year      = {2026},
   version   = {0.1.0},
   publisher = {GitHub},
