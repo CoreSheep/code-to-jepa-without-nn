@@ -256,7 +256,7 @@ By default, the test follows validation immediately. In Python, use `optimize(..
 
 **Inspect the evidence.** `plan.json` records training (`development`), confirmation and validation IDs. `events.jsonl` records decisions. `selection.json` pins the plan and policy files before validation. `summary.json` reports paired passes, gains and losses with `test` set to null until testing. `freeze.json` reserves the random test IDs once per run directory, independently of `--seed`. `audit.json` stores the detailed test. The summary retains `baseline_audit` and `audit` for older readers.
 
-The guard checks file hashes and the task declaration. It cannot detect changed simulator or scorer implementations or prevent testing a copy of the directory. Keep code and dependencies fixed. If a test stops after reservation, keep the interrupted record. Automatic resume is outside this version.
+[Run independent cases in parallel](parallel-selection.md) with `--workers`. After an interruption, [resume the reserved test](resume.md) with `test --resume`. Trinkle checks file hashes and the task declaration. Keep the run directory, code and dependencies intact. The checks cannot detect undeclared simulator or scorer changes or prevent testing a copy of the directory.
 
 ## Headless Linux
 

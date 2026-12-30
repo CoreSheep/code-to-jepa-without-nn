@@ -6,7 +6,7 @@ Trinkle should let someone replace a game, a robot or a scheduling problem witho
 
 ## In the integration branch
 
-The first two items below are ready for review. [Process batches](batch.md) support independent rule evaluations. [CartPole](gymnasium.md) exercises the Gymnasium adapter, and [bridge placement](level-design.md) uses the same policy loop to design a playable level. Optimization and final testing remain serial.
+[Process batches](batch.md) support [selection and final tests](parallel-selection.md). A [local ledger](resume.md) keeps the original draw across interruptions. [CartPole](gymnasium.md), [Tic Tac Toe](pettingzoo.md) and [bridge placement](level-design.md) exercise control, turn-based play and procedural design through the same task interface.
 
 On an M4 Pro, eight local processes evaluated 32 pen spins in 0.80 seconds versus 4.28 seconds serially. Starting workers more than doubled the time for 32 inexpensive catch trials. Keep the default serial and let users choose based on [measured workloads](batch.md#worker-scaling-on-apple-m4-pro).
 
@@ -32,9 +32,11 @@ flowchart TB
   H --> I["Test report · no path back to the agent"]
 ```
 
-The [current loop](../trinkle/loop.py) already separates training, fresh confirmation, validation and a final test. The next steps are to share execution across those stages, make experiments recoverable and prove portability. The diagram describes a target. Distributed execution and recovery remain proposals.
+The [current loop](../trinkle/loop.py) already separates training, fresh confirmation, validation and a final test. Local processes share the same evaluation interface. Recovery covers frozen tests. Capturing simulator provenance automatically, restarting optimization and coordinating multiple machines remain open work.
 
 ## Implementation order
+
+P0 is in review. P1 covers additional provenance and replay checks beyond local test recovery.
 
 | Priority | Deliverable | Acceptance test |
 |---|---|---|
@@ -75,7 +77,7 @@ Existing tasks include MuJoCo, Gymnasium control tasks and Atari via the [Arcade
 |---|---|---|
 | First | [Gymnasium](https://gymnasium.farama.org/api/env/) with CartPole, then [Box2D LunarLander](https://gymnasium.farama.org/environments/box2d/lunar_lander/) | Reuse reset and step handling. Distinguish termination from truncation. Benchmark [vector environments](https://gymnasium.farama.org/api/vector/) before adding another scheduler. |
 | Next | [MiniGrid DoorKey](https://minigrid.farama.org/environments/minigrid/DoorKeyEnv/) | Partial observations and per-episode memory. Prove state resets between trials. |
-| Next | [PettingZoo AEC](https://pettingzoo.farama.org/main/api/aec/) and [Parallel](https://pettingzoo.farama.org/api/parallel/) | Turn order and simultaneous actions need different adapters. Keep each player's legal actions and private observations separate. |
+| In review | [PettingZoo AEC](https://pettingzoo.farama.org/main/api/aec/) and [Parallel](https://pettingzoo.farama.org/api/parallel/) | The current adapter covers turn order with fixed opponents. Simultaneous actions need a separate adapter. Keep each player's legal actions and private observations separate. |
 | Next | [Webots](https://github.com/cyberbotics/webots) | Test a second robotics engine on a sensor-driven navigation problem. Check headless startup, reset determinism and real performance on Apple Silicon before claiming support. |
 | As needed | [OpenSpiel](https://openspiel.readthedocs.io/en/latest/concepts.html) and [dm_control](https://github.com/google-deepmind/dm_control) | Add chance nodes and information states for games, or more control tasks on the existing MuJoCo engine. |
 | After profiling | [ManiSkill](https://maniskill.readthedocs.io/en/latest/user_guide/getting_started/installation.html), [Isaac Lab](https://isaac-sim.github.io/IsaacLab/main/source/isaaclab/installation.html) and [MuJoCo Warp](https://mujoco.readthedocs.io/en/stable/mjwarp/index.html) | Evaluate parallel robotics workloads on separate, appropriately provisioned machines. Keep GPU packages optional. Verify physics and task outcomes against the CPU reference. |

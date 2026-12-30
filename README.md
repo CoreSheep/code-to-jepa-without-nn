@@ -95,7 +95,9 @@ python3 verify.py                  # Check the recorded results offline
 .venv/bin/python -m trinkle eval penspin --seeds 40100,40101
 ```
 
-To [evaluate a batch in parallel](docs/batch.md), add `--workers 4` to `eval`. Try [CartPole](docs/gymnasium.md) to connect a Gymnasium environment or [design a playable level](docs/level-design.md) with the offline coach.
+To [evaluate a batch in parallel](docs/batch.md), add `--workers 4` to `eval`. The same option works for [selection and testing](docs/parallel-selection.md). If a frozen test stops, [resume the original draw](docs/resume.md) with `test --resume`.
+
+Try [CartPole with Gymnasium](docs/gymnasium.md), [turn-based play with PettingZoo](docs/pettingzoo.md) or [level design with an offline coach](docs/level-design.md).
 
 ### Choose a Model
 
