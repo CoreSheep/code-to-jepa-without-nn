@@ -33,8 +33,13 @@ class Task:
     run: Callable[[Callable[..., dict[str, float]], int], Trial]
     feedback: tuple[str, ...] = ()  # Only these metric fields may leave the simulator.
     case_group: CaseGroup | None = None  # Equal keys identify equivalent starts.
+    revision: str | None = None  # Optional environment, data and scorer version.
 
     def __post_init__(self):
+        if self.revision is not None and (
+            not isinstance(self.revision, str) or not self.revision.strip()
+        ):
+            raise ValueError("Provide a nonempty task revision")
         if self.case_group is not None and not callable(self.case_group):
             raise TypeError("case_group must map an integer seed to a scenario ID")
         if not self.outputs or len(set(self.inputs)) != len(self.inputs):

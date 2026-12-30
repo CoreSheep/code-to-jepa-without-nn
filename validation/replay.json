@@ -1,8 +1,8 @@
 {
   "studio/runner.py": "ba21bef3b3a18a6c08e91375968347d2ce3467566aa7e70eebcce5ddfa988d97",
   "trinkle/__init__.py": "68af132c044c0d7629e768bb15ecac7794cbb865490316670fec3b95b2e9a1b8",
-  "trinkle/eval.py": "57bd6a9b7852615e73f24074f513987e558df63855eeaac2ee46329633e7bd9c",
-  "trinkle/loop.py": "8a62d9fff63f8692310a7c95c432aeadd689bb03b03d7cc1ea7dfceaa1b2d09b",
+  "trinkle/eval.py": "7a853b4ccdf2102162a98a8e73d394115dfd623f99c010fc3b2da6beb8fd61c1",
+  "trinkle/loop.py": "d8c7abe3e747454aba0ca72acf9617170268a80152ca1b8c28d739f6239d2183",
   "trinkle/policy.py": "f5ddc9bff7b04523cd1a000e1d876c7fac089f35cd7fc1f450ee22036e9d1ffe",
   "trinkle/splits.py": "5beb6155e49656c77d83da1ce0732c7834e8499393f9730744ab9f9b97974efb",
   "trinkle/tasks/__init__.py": "01c42cd0e335c041d9151053e696ccbbe5062f2d2c8a7cbe3fa5a6b4ea879028",

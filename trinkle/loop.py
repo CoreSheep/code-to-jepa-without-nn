@@ -220,6 +220,8 @@ def _run_test(runner, *, out):
 
     plan = json.loads(checked_file("plan.json"))
     result = json.loads((out / "summary.json").read_bytes())
+    if plan.get("task_revision") != task.revision:
+        raise ValueError("Task revision changed after selection")
     if plan["contract"] != _contract(task) or task.name != result["task"]:
         raise ValueError("Use the same task as the frozen experiment")
     ext = plan["mode"]
@@ -311,6 +313,8 @@ def _select(runner, agent, split, out, seed, initial, python, defer_test):
         "contract": _contract(task),
         "seed": seed,
     }
+    if task.revision is not None:
+        plan["task_revision"] = task.revision
     _write(out / "plan.json", plan)
     current = initial
     reference = runner.evaluate(split.train, current)
