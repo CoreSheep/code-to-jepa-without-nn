@@ -1,0 +1,13 @@
+**
+!requirements-mac.txt
+!hl/*.py
+!examples/*.py
+!lab.py
+!control.py
+!brick_policy.py
+!penspin.py
+!tracking.py
+!docking.py
+!evidence.py
+!policy_sizes.py
+!titles.py

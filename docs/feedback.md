@@ -1,0 +1,133 @@
+# Heuristic policy feedback
+
+The simulator owns resets, physics and scoring. An agent edits a small policy **between** episodes. The agent never chooses actions during a rollout. Run these examples from the checkout with Python 3.12. After `./setup.sh`, activate the simulation environment with `source .venv/bin/activate`.
+
+## Try it offline
+
+The [catch example](../examples/catch.py) starts by aiming at a moving object's current position. Its local coach uses the first miss to propose an intercept. No credentials or simulator packages are needed.
+
+```sh
+python -m hl optimize examples.catch:task --agent examples.catch:coach --rounds 1 --out output/catch
+python -m hl eval examples.catch:task --policy output/catch/best.json --seeds 3,7,19
+```
+
+Use a new output directory for each experiment. Omit `--out` for an automatic directory under `output/hl/`. The standalone `eval` command never contacts a model.
+
+## OpenAI on macOS
+
+Use `OPENAI_API_KEY` or store one key in a private file outside the checkout. The environment variable takes precedence. This zsh prompt hides the key and keeps it out of shell history.
+
+```zsh
+mkdir -p ~/.config/code-to-jepa
+(umask 077; read -rs 'k?OpenAI API key: ' && [[ -n "$k" ]] && printf '%s\n' "$k" > ~/.config/code-to-jepa/openai.key)
+chmod 600 ~/.config/code-to-jepa/openai.key
+```
+
+For a paid two-round run on simulated hardware, try the following command. Each round makes one API request with a separate output token limit.
+
+```sh
+python -m hl optimize penspin --agent openai --model gpt-5.4-mini \
+  --rounds 2 --max-tokens 1400 --trials 3 --audit 5 --seed 15
+```
+
+The default policy is a JSON object of numeric expressions. A proposal can change one or more output fields. The interpreter supports arithmetic, comparisons, conditional expressions, `abs`, `min` and `max`. It rejects unknown names and invalid or out-of-range actions. Use `python -m hl init penspin` to see the defaults.
+
+## Complete Python policies
+
+Install Docker and pull the [pinned image](../hl/sandbox.py) once. Run the orchestrator on a host with Docker access. This example lets the agent rewrite a complete Python module.
+
+```sh
+docker pull "$(python -c 'from hl.sandbox import IMAGE; print(IMAGE)')"
+python -m hl init penspin --python --out output/launch.py
+python -m hl optimize penspin --python --policy output/launch.py \
+  --agent openai --model gpt-5.4-mini --rounds 2 --max-tokens 1400 \
+  --trials 3 --audit 5 --seed 15 --out output/spin
+python -m hl eval penspin --policy output/spin/best.py --seeds 40100,40101
+```
+
+Implement `act(obs)` and return a dictionary of all declared numeric actions. Helpers and `import math` are allowed. Each episode starts a new non-root container with a read-only filesystem, no network, no host mounts, and CPU, memory and time limits. It receives source and observations over standard input. Missing Docker stops Python execution. Never import generated policies on the host.
+
+Keep policies heuristic. No neural networks, gradients, seed lookups or training data. The filters limit available operations and imports. Review arbitrary Python before adopting it since syntax checks cannot establish what an algorithm computes.
+
+## Built-in tasks
+
+| Task name | What a proposal controls |
+|---|---|
+| `jepa`, `tracking`, `cube`, `marker`, `airpods` | Corrections to the RGB planner's motor commands. The scorer retains control of final holds. |
+| `penspin` | Launch speed and the two continuously advancing clocks for fingers and thumb. |
+| `atari` | Paddle impact offset from RGB estimates and the original shot planner. ALE resolves collisions. |
+| `pendulum`, `reacher` | Gymnasium actions given the observation and the original controller's suggestion. |
+
+The full file implements the decision step exposed by the adapter. Physics, perception, the nominal planner and the success criteria stay in trusted code. The built-ins use standard starts. The [published shifted-start protocol](../REPRODUCE.md#fresh-test) stays separate.
+
+## Bring your own simulator
+
+The core has no third-party dependencies. To use it in another project, install the checkout with `python -m pip install /path/to/code-to-jepa-without-nn`. The built-in experiments require the source checkout and their simulation dependencies.
+
+Save the following as `servo.py`. Each integer can identify a fixed test case or seed a simulation. Replace the single action with a reset and step loop for a multi-step environment.
+
+```python
+from hl import Output, Task, Trial, evaluate
+
+def run(act, case):
+    target = (-2.0, 0.0, 3.0)[case]
+    error = abs(target - act(x=target)["position"])
+    return Trial(error < 0.01, -error, {"error": error})
+
+task = Task("servo", "Track x", ("x",), {"position": Output("0", -4, 4)},
+            run, feedback=("error",))
+
+if __name__ == "__main__":
+    report = evaluate(task, [0, 1, 2], {"position": "x"})
+    print(report.summary())
+```
+
+Run `python -m hl eval servo:task --seeds 0,1,2` for the default policy, or `python servo.py` for the changed rule. `Output` declares a default expression and inclusive bounds. `Trial` records a pass, a higher-is-better score and optional JSON metrics.
+
+For automatic optimization, implement randomized resets for arbitrary seeds as in [catch.py](../examples/catch.py). Keep the seed, scoring state and ground truth outside the policy. Only load trusted local modules with `module:task` or `module:agent`.
+
+```python
+from hl import optimize
+from hl.agents import api_agent
+from examples.catch import task
+
+agent = api_agent("openai", "gpt-5.4-mini", max_tokens=1024)
+result = optimize(task, agent, out="output/online-catch", rounds=2, trials=4, audit=16)
+print(result["audit"])
+```
+
+## Models and agents
+
+Select an API with `--agent` and a model available to your account with `--model`.
+
+| Agent | API | Credential |
+|---|---|---|
+| `openai` | Responses, with `store=false` | `OPENAI_API_KEY` or private file |
+| `anthropic` | Claude Messages | `ANTHROPIC_API_KEY` |
+| `deepseek` | DeepSeek Chat | `DEEPSEEK_API_KEY` |
+| `zai` / `glm` | Z.ai / Zhipu mainland | `ZAI_API_KEY` / `GLM_API_KEY` |
+| `chat` / `responses` | Compatible API at `--base-url` (HTTPS or localhost) | `HL_API_KEY` |
+
+For an installed, authenticated CLI, use `--agent codex`, `claude`, `hermes` or `agy` (Antigravity). Omit `--model` to keep its default. Each call starts in a temporary directory. CLI agents run with local user permissions and their own configuration. Use only trusted installations. A custom agent is a callable that takes one prompt and returns policy text.
+
+OpenAI was tested live with MuJoCo. Other API payloads and CLI arguments have offline contract tests. Provider availability, flags and model access can vary.
+
+## Selection and evidence
+
+1. **Develop.** Score the starting policy on `--trials` cases. The agent gets the task contract, current policy, aggregate results, up to four development examples with explicitly allowed metrics, and the last two attempts. Only allow metrics safe to share with your provider.
+2. **Confirm.** Keep every previous pass and improve pass count or, at equal count, mean score. A candidate must meet this rule twice, first on the same development cases and then on a new paired batch. Invalid edits and regressions leave `best.json` or `best.py` unchanged.
+3. **Audit.** Freeze the selected file and record its SHA-256 before scoring both policies on `--audit` independent cases. No further edits use these results. `--seed` reproduces development and confirmation draws only.
+
+Inspect `plan.json`, `baseline.json`, the candidate files and `events.jsonl` for selection. `freeze.json`, `audit.json` and `summary.json` record the final comparison. Invalid actions in the audit count as failed trials and make the mean score unavailable. Use the saved seeds with `eval` to replay it. Small audits check the workflow. Use a larger independent evaluation for claims about generalization.
+
+## Headless Linux
+
+The [Dockerfile](../Dockerfile) runs CPU simulations and rule policies on a Linux host. The remote model proposes edits while the host scores them. These commands run offline after the build.
+
+```sh
+docker build -t jepa-hl .
+docker run --rm --network none jepa-hl eval penspin --seeds 40100
+docker run --rm --network none jepa-hl eval atari --seeds 40100
+```
+
+For remote optimization, inject the provider variable at runtime using your cloud secret manager and persist `/app/output` on a volume writable by UID 65534. The image excludes the checkout's secrets, test logs and scene assets. For tasks 01–05, supply the prepared `sim/` directory at `/app/sim` read-only. For complete Python policies, run the orchestrator directly on a Docker-capable VM. Keep the Docker socket out of containers.

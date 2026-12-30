@@ -23,7 +23,7 @@ The policies passed **996 of 1,000 held-out trials**. [Shifted starts](REPRODUCE
 
 ## How this works (HL + online learning)
 
-In heuristic learning (HL), the policy is code and the coding agent acts as the optimizer. Today I share failures in chat and guide the agent's edits between runs. The policy stays fixed during each run.
+In heuristic learning (HL), the policy is code and the coding agent acts as the optimizer. I guided the edits in chat for the seven demos. The [feedback loop](docs/feedback.md) can now propose and test edits automatically between runs. Each policy stays fixed during a trial.
 
 ![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with Codex + GPT-6.3 Astra. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
 
@@ -64,13 +64,26 @@ python3 verify.py                  # Check the recorded results offline
 ./run.sh all --reactive --video    # Export 4K at 60 fps
 ```
 
+## Evaluate and improve a policy
+
+After setup, score a controller locally or let a coding agent propose changes. Only the second command needs an [OpenAI key](docs/feedback.md#openai-on-macos).
+
+```sh
+.venv/bin/python -m hl eval penspin --seeds 40100,40101
+.venv/bin/python -m hl optimize penspin --agent openai --model gpt-5.4-mini --rounds 2
+```
+
+Each edit must win on development and fresh confirmation cases. The loop freezes the selected policy before a separate audit. Experiments stay in `output/hl/` and leave the published results intact.
+
+[Bring your own simulator](docs/feedback.md#bring-your-own-simulator) · [Models and agents](docs/feedback.md#models-and-agents) · [Isolated Python policies](docs/feedback.md#complete-python-policies) · [Headless Linux](docs/feedback.md#headless-linux)
+
 ## Future improvements & conclusion
 
 1. **Generalization concerns**<br>
    We've tested a narrow range of disturbances. Both failed spins began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
 
 2. **Online learning**<br>
-   The next step is online learning. I want the agent to use feedback from each development run to update the policy and test the change automatically. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
+   Now that the agent can test its own edits, I want to measure how many trials and how much time it takes to improve a policy. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
 
 3. **Outlook**<br>
    **The era of coding agents as policy optimizers is here.**

@@ -1,0 +1,154 @@
+"""Run from the repository root with python -m hl."""
+
+import argparse
+import json
+import sys
+import uuid
+from importlib import import_module
+from pathlib import Path
+
+from . import InvalidPolicy, evaluate, optimize
+from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
+from .tasks import load
+
+
+def parser():
+    cli = argparse.ArgumentParser(
+        prog="python -m hl", description="Evaluate or improve a heuristic policy."
+    )
+    commands = cli.add_subparsers(dest="action", required=True)
+    for name, description in (
+        ("init", "Print a task's baseline policy."),
+        ("eval", "Score a policy on explicit cases without an agent."),
+        ("optimize", "Propose, compare, freeze and audit a policy."),
+    ):
+        cmd = commands.add_parser(name, help=description)
+        cmd.add_argument("task", help="Built-in name or trusted module:task")
+        cmd.add_argument(
+            "--out", type=Path, help="New file, or new directory for optimize"
+        )
+        if name != "eval":
+            cmd.add_argument(
+                "--python",
+                action="store_true",
+                help="Full Python policy (requires Docker to run)",
+            )
+        if name != "init":
+            cmd.add_argument(
+                "--policy", type=Path, help="Rule JSON or complete .py policy"
+            )
+        if name == "eval":
+            cmd.add_argument(
+                "--seeds", default="40100", help="Comma-separated integer case IDs"
+            )
+        if name == "optimize":
+            choices = ", ".join((*PROVIDERS, *CUSTOM, *HARNESSES))
+            cmd.add_argument(
+                "--agent", required=True, help=choices + ", or trusted module:callable"
+            )
+            cmd.add_argument("--model")
+            cmd.add_argument(
+                "--base-url", help="For chat or responses, using HL_API_KEY"
+            )
+            cmd.add_argument(
+                "--max-tokens",
+                type=int,
+                default=2048,
+                help="API output limit per request",
+            )
+            cmd.add_argument("--timeout", type=float, default=120)
+            cmd.add_argument(
+                "--seed",
+                type=int,
+                help="Reproduce development and confirmation draws only",
+            )
+            cmd.add_argument(
+                "--trials",
+                type=int,
+                default=4,
+                help="Cases per development or confirmation batch",
+            )
+            cmd.add_argument("--rounds", type=int, default=3)
+            cmd.add_argument(
+                "--audit", type=int, default=8, help="Fresh cases after freezing"
+            )
+    return cli
+
+
+def agent_for(args):
+    name = args.agent
+    if not 0 < args.timeout <= 1800:
+        raise ValueError("Invalid timeout")
+    if args.base_url and name not in CUSTOM:
+        raise ValueError("Use chat or responses for custom endpoints")
+    if name in HARNESSES:
+        return cli_agent(name, args.model, timeout=args.timeout)
+    if ":" in name:
+        module, attr = name.split(":", 1)
+        return getattr(import_module(module), attr)
+    return api_agent(
+        name,
+        args.model,
+        base_url=args.base_url,
+        timeout=args.timeout,
+        max_tokens=args.max_tokens,
+    )
+
+
+def main():
+    cli = parser()
+    args = cli.parse_args()
+    try:
+        task = load(args.task)
+        policy = None
+        if getattr(args, "policy", None):
+            if args.policy.suffix not in (".py", ".json"):
+                raise ValueError("Expected a .py or .json policy file")
+            source = args.policy.read_text(encoding="utf-8")
+            policy = source if args.policy.suffix == ".py" else json.loads(source)
+            if args.policy.suffix != ".py" and not isinstance(policy, dict):
+                raise ValueError("Use an object of expressions in JSON")
+        if args.action == "optimize":
+            agent = agent_for(args)
+            out = args.out or Path("output/hl") / uuid.uuid4().hex[:12]
+            print(f"Experiment: {out}", file=sys.stderr)
+            result = optimize(
+                task,
+                agent,
+                out=out,
+                rounds=args.rounds,
+                trials=args.trials,
+                audit=args.audit,
+                seed=args.seed,
+                initial=policy,
+                python=args.python or isinstance(policy, str),
+            )
+        elif args.action == "eval":
+            result = evaluate(task, map(int, args.seeds.split(",")), policy).data()
+        else:
+            result = task.baseline(args.python)
+        text = (
+            result
+            if isinstance(result, str)
+            else json.dumps(result, indent=2, allow_nan=False) + "\n"
+        )
+        if args.out and args.action != "optimize":
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            with args.out.open("x", encoding="utf-8") as f:
+                f.write(text)
+        else:
+            sys.stdout.write(text)
+    except (
+        InvalidPolicy,
+        ValueError,
+        TypeError,
+        RuntimeError,
+        ImportError,
+        OSError,
+        AttributeError,
+    ) as exc:
+        cli.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

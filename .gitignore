@@ -16,3 +16,9 @@ MUJOCO_LOG.TXT
 *.bin
 .pytest_cache/
 .ruff_cache/
+*.egg-info/
+build/
+dist/
+.env
+.env.*
+*.key
