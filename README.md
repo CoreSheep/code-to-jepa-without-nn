@@ -83,18 +83,25 @@ python3 verify.py                  # Check the recorded results offline
 
 ### Choose a Model
 
-Bring your own API key. Set the environment variable for **one** provider and choose a model available to your account. The model proposes edits between rounds. Simulations run locally.
+Choose a model your account can access and set the API key for that row. Both groups use hosted APIs to propose policy edits between rounds. Simulations run locally.
 
-| Provider | `--agent` | Example `--model` | API key variable |
+#### Closed-Weight Models
+
+| Flagship model | `--agent` | `--model` | API key variable |
 |---|---|---|---|
-| [OpenAI](https://developers.openai.com/api/docs/models/gpt-5.4-mini) | `openai` | `gpt-5.4-mini` | `OPENAI_API_KEY` |
-| [Anthropic Claude](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) | `anthropic` | `claude-sonnet-4-6` | `ANTHROPIC_API_KEY` |
-| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | `deepseek` | `deepseek-flash` | `DEEPSEEK_API_KEY` |
-| [Z.ai GLM](https://docs.z.ai/api-reference/introduction) | `zai` | `glm-5.4` | `ZAI_API_KEY` |
-| [Zhipu GLM (mainland China)](https://docs.bigmodel.cn/cn/guide/start/quick-start) | `glm` | `glm-5.4` | `GLM_API_KEY` |
-| [Moonshot Kimi](https://platform.kimi.ai/docs/models) | `kimi` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` |
-| [MiniMax](https://platform.minimax.io/docs/api-reference/text-chat-anthropic) | `minimax` | `MiniMax-M4` | `MINIMAX_API_KEY` |
-| [Google Gemini](https://ai.google.dev/gemini-api/docs/models) | `gemini` | `gemini-3.8-flash` | `GEMINI_API_KEY` |
+| [OpenAI GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) | `openai` | `gpt-6.3-astra` | `OPENAI_API_KEY` |
+| [Anthropic Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) | `anthropic` | `claude-fable-5-2` | `ANTHROPIC_API_KEY` |
+| [Google Gemini Carbon](https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon) | `gemini` | `gemini-4-carbon` | `GEMINI_API_KEY` |
+
+#### Open-Weight Models
+
+| Flagship model | `--agent` | `--model` | API key variable |
+|---|---|---|---|
+| [DeepSeek V4 Pro](https://api-docs.deepseek.com/quick_start/pricing/) | `deepseek` | `deepseek-v4-pro` | `DEEPSEEK_API_KEY` |
+| [Z.ai GLM-5.4](https://docs.z.ai/guides/overview/overview) | `zai` | `glm-5.4` | `ZAI_API_KEY` |
+| [Zhipu GLM-5.4 (mainland China)](https://docs.bigmodel.cn/cn/guide/start/quick-start) | `glm` | `glm-5.4` | `GLM_API_KEY` |
+| [Moonshot Kimi K3.1 Pro](https://platform.kimi.ai/docs/models) | `kimi` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` |
+| [MiniMax M4](https://platform.minimax.io/docs/guides/text-generation) | `minimax` | `MiniMax-M4` | `MINIMAX_API_KEY` |
 
 ### Run the Optimization Loop
 

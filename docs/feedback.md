@@ -26,7 +26,7 @@ chmod 600 ~/.config/code-to-jepa/openai.key
 For a paid two-round run on simulated hardware, try the following command. Each round makes one API request with a separate output token limit.
 
 ```sh
-python -m hl optimize penspin --agent openai --model gpt-5.4-mini \
+python -m hl optimize penspin --agent openai --model gpt-6.3-astra \
   --rounds 2 --max-tokens 1400 --trials 3 --audit 5 --seed 15
 ```
 
@@ -40,7 +40,7 @@ Install Docker and pull the [pinned image](../hl/sandbox.py) once. Run the orche
 docker pull "$(python -c 'from hl.sandbox import IMAGE; print(IMAGE)')"
 python -m hl init penspin --python --out output/launch.py
 python -m hl optimize penspin --python --policy output/launch.py \
-  --agent openai --model gpt-5.4-mini --rounds 2 --max-tokens 1400 \
+  --agent openai --model gpt-6.3-astra --rounds 2 --max-tokens 1400 \
   --trials 3 --audit 5 --seed 15 --out output/spin
 python -m hl eval penspin --policy output/spin/best.py --seeds 40100,40101
 ```
@@ -103,24 +103,24 @@ from hl import optimize
 from hl.agents import api_agent
 from examples.catch import task
 
-agent = api_agent("openai", "gpt-5.4-mini", max_tokens=1024)
+agent = api_agent("openai", "gpt-6.3-astra", max_tokens=1024)
 result = optimize(task, agent, out="output/online-catch", rounds=2, trials=4, audit=16)
 print(result["audit"])
 ```
 
 ## Models and agents
 
-Select an API with `--agent` and a model available to your account with `--model`.
+Choose a [flagship model](../README.md#choose-a-model) or another model your account can access. Pass the provider as `--agent` and the model ID as `--model`.
 
 | Agent | API | Credential |
 |---|---|---|
 | `openai` | Responses, with `store=false` | `OPENAI_API_KEY` or private file |
 | `anthropic` | Claude Messages | `ANTHROPIC_API_KEY` |
+| `gemini` | Google Gemini GenerateContent | `GEMINI_API_KEY` |
 | `deepseek` | DeepSeek Chat | `DEEPSEEK_API_KEY` |
+| `zai` / `glm` | Z.ai / Zhipu mainland | `ZAI_API_KEY` / `GLM_API_KEY` |
 | `kimi` | Moonshot Chat Completions | `MOONSHOT_API_KEY` |
 | `minimax` | MiniMax Messages | `MINIMAX_API_KEY` |
-| `gemini` | Google Gemini GenerateContent | `GEMINI_API_KEY` |
-| `zai` / `glm` | Z.ai / Zhipu mainland | `ZAI_API_KEY` / `GLM_API_KEY` |
 | `chat` / `responses` | Compatible API at `--base-url` (HTTPS or localhost) | `HL_API_KEY` |
 
 For an installed, authenticated CLI, use `--agent codex`, `claude`, `hermes` or `agy` (Antigravity). Omit `--model` to keep its default. Each call starts in a temporary directory. CLI agents run with local user permissions and their own configuration. Use only trusted installations. A custom agent is a callable that takes one prompt and returns policy text.
@@ -148,7 +148,7 @@ python -m hl optimize examples.catch:task --agent minimax --model MiniMax-M4 --r
 **[Gemini](https://ai.google.dev/api/generate-content)** uses Google's Gemini Developer API with `GEMINI_API_KEY`.
 
 ```sh
-python -m hl optimize examples.catch:task --agent gemini --model gemini-3.8-flash --rounds 1 --max-tokens 8192
+python -m hl optimize examples.catch:task --agent gemini --model gemini-4-carbon --rounds 1 --max-tokens 8192
 ```
 
 Check `events.jsonl` in the printed run directory. An `accept` or `reject` means the simulator scored a proposed change. An `invalid` decision means the proposal could not be used. To try the MuJoCo example after setup, replace `examples.catch:task` with `penspin`.
