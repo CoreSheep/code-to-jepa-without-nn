@@ -11,6 +11,7 @@ from trinkle.games.mosaic import (
     MOTIFS,
     TARGET,
     WIDTH,
+    _wells,
     play,
     task,
 )
@@ -96,7 +97,43 @@ class Mosaic(unittest.TestCase):
 
         result = play(always_first, 100005)
         self.assertEqual(
-            observed, {"points", "clears", "peak", "holes", "roughness", "landing"}
+            observed,
+            {"points", "clears", "peak", "holes", "roughness", "landing", "wells"},
         )
         self.assertLess(result.metrics["moves"], DROPS)
         self.assertFalse(result.passed)
+
+    def test_wells_measure_depth_to_the_lower_rim_and_include_edges(self):
+        self.assertEqual(_wells((4, 4, 1, 5, 5, 5, 5, 5)), 3**2)
+        self.assertEqual(_wells((1, 4, 4, 4, 4, 4, 4, 2)), 3**2 + 2**2)
+        self.assertEqual(_wells((3, 3, 1, 1, 3, 3, 3, 3)), 0)
+        self.assertEqual(_wells((0,) * WIDTH), 0)
+
+    def test_wells_do_not_affect_seal_and_penalize_deep_gaps(self):
+        flat = {
+            "points": 0,
+            "clears": 0,
+            "peak": 4,
+            "holes": 0,
+            "roughness": 6,
+            "landing": 4,
+            "wells": 0,
+        }
+        gap = flat | {"wells": 9}
+        for name in ("seal", "well_seal", "depth", "foundation"):
+            with self.subTest(name=name):
+                act = checked(task, rules(task, CANDIDATES[name]))
+                if name == "seal":
+                    self.assertEqual(act(**flat), act(**gap))
+                else:
+                    self.assertGreater(act(**flat)["rank"], act(**gap)["rank"])
+
+    def test_well_aware_policy_clears_more_rows_on_training_bags(self):
+        seeds = range(106000, 106032)
+        original = evaluate(task, seeds, CANDIDATES["seal"])
+        candidate = evaluate(task, seeds, CANDIDATES["depth"])
+        self.assertGreater(
+            sum(t.metrics["lines"] for t in candidate.trials),
+            sum(t.metrics["lines"] for t in original.trials),
+        )
+        self.assertGreaterEqual(candidate.passes, original.passes)
