@@ -1,9 +1,11 @@
 """Train, validation and test boundaries for policy search, without provider calls."""
 
+import io
 import json
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stderr
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,6 +13,7 @@ from unittest.mock import patch
 
 from examples.catch import coach, task
 from trinkle import Trial, optimize, run_test
+from trinkle.__main__ import parser
 from trinkle.splits import AUDIT, CONFIRMATION, DEVELOPMENT, VALIDATION
 
 
@@ -178,6 +181,20 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(result["validation"]["lost"], 2)
         self.assertEqual(result["test"]["lost"], 3)
         self.assertEqual(read(out, "best")["target"], "1")
+
+    def test_cli_rejects_conflicting_test_sizes_in_both_orders(self):
+        cli = parser()
+        base = ["optimize", "examples.catch:task", "--agent", "examples.catch:coach"]
+        for first, last in (("--audit", "--test-size"), ("--test-size", "--audit")):
+            with self.subTest(first=first):
+                args = cli.parse_args([*base, first, "1000"])
+                self.assertEqual(args.test_size, 1000)
+                with (
+                    redirect_stderr(io.StringIO()),
+                    self.assertRaises(SystemExit) as exc,
+                ):
+                    cli.parse_args([*base, first, "1000", last, "1"])
+                self.assertEqual(exc.exception.code, 2)
 
     def test_deferred_cli_with_no_dependencies(self):
         out = self.root / "cli"
