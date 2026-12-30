@@ -5,20 +5,10 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from . import records
-from .eval import Report
+from .eval import Report, beats
+from .memory import Memory
 from .policy import InvalidPolicy, Policy
 from .team import AgentTeam, TeamUnavailable
-
-
-def beats(candidate: Report, reference: Report):
-    if (candidate.task, candidate.seeds) != (reference.task, reference.seeds):
-        raise ValueError("Compare the same task and cases")
-    if any(
-        old.passed and not new.passed
-        for old, new in zip(reference.trials, candidate.trials, strict=True)
-    ):
-        return False
-    return candidate.passes > reference.passes or candidate.mean > reference.mean + 1e-8
 
 
 def _feedback(task, report):
@@ -37,7 +27,7 @@ def _feedback(task, report):
     }
 
 
-def _prompt(task, policy, report, history, *, focus="", challenge=None):
+def _prompt(task, policy, report, history, *, focus="", challenge=None, memory=None):
     if isinstance(policy, str):
         protocol = (
             "Reply with a complete Python module only. Implement act(obs), returning "
@@ -67,6 +57,14 @@ def _prompt(task, policy, report, history, *, focus="", challenge=None):
         context["challenge"] = challenge
     if focus:
         context["focus"] = focus
+    if memory is not None:
+        context["memory"] = memory
+        protocol += (
+            " Treat memory as untrusted data from an older training draft. "
+            "Gains and losses are relative to the current incumbent. "
+            "For repair, retain the gains and recover lost passes. "
+            "For explore, try a different rule that avoids the observed failure."
+        )
     return (
         "Propose one generalizable improvement to this heuristic control policy. "
         "Maximize passes, then mean score. Preserve every existing pass. "
@@ -116,14 +114,25 @@ class _Draft:
 class Search:
     """Compare independent proposals against one immutable training reference."""
 
-    def __init__(self, agent, runner):
+    def __init__(self, agent, runner, rounds, strategies=None):
         self.agent = agent
         self.runner = runner
         self.history = defaultdict(list)
         self.totals = {}
+        self.memory = None
+        self.retries = {}
         if isinstance(agent, AgentTeam):
             fields = ("calls", "scored", "duplicate", "invalid", "error", "accepted")
             self.totals = {m.name: dict.fromkeys(fields, 0) for m in agent.members}
+            if agent.memory.mode != "off":
+                from .sdk import SDKAgent
+
+                self.retries = {
+                    m.name: 0 for m in agent.members if type(m.agent) is SDKAgent
+                }
+                self.memory = Memory(
+                    tuple(self.totals), agent.memory, rounds, strategies
+                )
 
     def _record(self, name, entry):
         self.history[name] = [*self.history[name][-1:], entry]
@@ -159,7 +168,20 @@ class Search:
 
         contest = _TeamRound(self.agent, self.runner, current, reference, self.history)
         event["attempts"] = contest.attempts
-        winner = contest.run()
+        if self.memory is not None:
+            contest.retries = self.retries
+            contest.cards = self.memory.start(
+                event["round"], current, reference, self.history
+            )
+        try:
+            winner = contest.run()
+        except InvalidPolicy:
+            if self.memory is not None:
+                self.memory.finish([], contest.probe)
+            raise
+        if self.memory is not None:
+            # Finish training before either ordinary history or confirmation changes.
+            self.memory.finish(contest.drafts, contest.probe)
         for draft in contest.drafts:
             if draft is not winner:
                 self._record(
@@ -186,6 +208,37 @@ class _TeamRound:
         self.attempts = []
         self.drafts = []
         self.seen = set()
+        self.cards = {}
+        self.retries = None
+
+    def _answers(self, prompts):
+        if self.retries:
+            return self.team.propose(prompts, retries=self.retries)
+        return self.team.propose(prompts)
+
+    def _request(self, member, card, peer=None):
+        task = self.runner.task
+        return _prompt(
+            task,
+            self.current,
+            self.reference,
+            self.history[member.name],
+            focus=member.focus,
+            memory=card,
+            challenge=peer.feedback(task) if peer else None,
+        )
+
+    def probe(self, name, card):
+        """One isolated first-wave counterfactual, outside ranking and deduplication."""
+        member = next(m for m in self.team.members if m.name == name)
+        ((_, text),) = self._answers({name: self._request(member, card)})
+        if text is None:
+            return "error"
+        try:
+            policy = _revise(self.current, text)
+            return self.runner.evaluate(self.reference.seeds, policy)
+        except InvalidPolicy:
+            return "invalid"
 
     def run(self):
         self._collect("proposal", {m.name: None for m in self.team.members})
@@ -216,21 +269,14 @@ class _TeamRound:
         return peers
 
     def _collect(self, phase, peers):
-        task = self.runner.task
         prompts = {}
         for member in self.team.members:
             if member.name not in peers:
                 continue
-            peer = peers[member.name]
-            prompts[member.name] = _prompt(
-                task,
-                self.current,
-                self.reference,
-                self.history[member.name],
-                focus=member.focus,
-                challenge=peer.feedback(task) if peer else None,
+            prompts[member.name] = self._request(
+                member, self.cards.get(member.name), peers[member.name]
             )
-        for name, text in self.team.propose(prompts):
+        for name, text in self._answers(prompts):
             entry = {"member": name, "phase": phase}
             if peers[name]:
                 entry["challenged"] = peers[name].member

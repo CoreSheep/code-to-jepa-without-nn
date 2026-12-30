@@ -2,12 +2,14 @@
 
 from .eval import Report, Task, Trial, evaluate
 from .loop import optimize, run_test
+from .memory import MemoryConfig
 from .policy import InvalidPolicy, Output, Policy
 from .team import AgentTeam, TeamMember
 
 __all__ = [
     "AgentTeam",
     "InvalidPolicy",
+    "MemoryConfig",
     "Output",
     "Policy",
     "Report",

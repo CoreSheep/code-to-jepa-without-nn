@@ -22,7 +22,12 @@ RELOCATED = {
 # Pin the new integration code separately. The original plan and logs never change.
 INTEGRATION = (
     "src/trinkle/__init__.py",
+    "src/trinkle/__main__.py",
     "src/trinkle/eval.py",
+    "src/trinkle/memory.py",
+    "src/trinkle/strategy.py",
+    "src/trinkle/presets.py",
+    "src/trinkle/sdk.py",
     "src/trinkle/policy.py",
     "src/trinkle/loop.py",
     "src/trinkle/search.py",

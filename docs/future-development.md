@@ -4,6 +4,8 @@
 
 Trinkle should let someone replace a game, a robot or a scheduling problem without rewriting how policies are compared. Start with one question. **Can an independently checked program do better on unseen cases within a fixed budget?**
 
+**Experimental.** [Team memory and recursive self-improvement](memory-and-self-improvement.md) support private recall, paired strategy trials and reviewed presets. The [first comparison](../validation/memory-results.md) found no reliable speed or accuracy gain. Next, measure how often a strategy can change on longer tasks before expanding the search space.
+
 ## In the integration branch
 
 [Process batches](batch.md) support [selection and final tests](parallel-selection.md). A [local ledger](resume.md) keeps the original draw across interruptions. [CartPole](gymnasium.md), [Tic Tac Toe](pettingzoo.md) and [bridge placement](level-design.md) exercise control, turn-based play and procedural design through the same task interface.

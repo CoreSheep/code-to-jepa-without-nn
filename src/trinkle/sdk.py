@@ -101,7 +101,7 @@ class SDKAgent:
     def label(self):
         return f"{self.name}/{self.model}"
 
-    def __call__(self, prompt):
+    def __call__(self, prompt, *, on_retry=None):
         provider, _ = SDKS[self.name]
         key = _credential(provider, PROVIDERS[provider].key)
         try:
@@ -113,7 +113,7 @@ class SDKAgent:
                 "Run synchronous optimize() in a worker via asyncio.to_thread"
             )
         try:
-            text = asyncio.run(self._request(prompt, key))
+            text = asyncio.run(self._request(prompt, key, on_retry))
         except TimeoutError:
             raise RuntimeError(f"{self.name} timed out") from None
         except Exception as exc:  # noqa: BLE001
@@ -135,7 +135,7 @@ class SDKAgent:
             raise RuntimeError(f"{self.name} returned no usable policy")
         return text.strip()
 
-    async def _request(self, prompt, key):
+    async def _request(self, prompt, key, on_retry=None):
         # Keep retries inside the proposal boundary, before policy evaluation.
         for attempt in range(self.retries + 1):
             try:
@@ -155,6 +155,8 @@ class SDKAgent:
                     _status(exc) or type(exc).__name__,
                 )
             await sleep(delay)
+            if on_retry is not None:
+                on_retry()
 
     async def _propose(self, prompt, key):
         async with asyncio.timeout(self.timeout):
