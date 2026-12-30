@@ -8,6 +8,10 @@ from .experiment import run
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="New experiment directory")
+    parser.add_argument(
+        "--previous",
+        help="Compare against a previous game run and exclude all of its cases",
+    )
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument(
         "--seed", type=int, default=20261230, help="Training and validation only"

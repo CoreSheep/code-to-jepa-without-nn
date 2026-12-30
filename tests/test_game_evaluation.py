@@ -147,3 +147,43 @@ class GameEvaluation(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             run(self.out, **SMALL)
         self.assertEqual(list(self.out.iterdir()), [])
+
+    def test_upgrades_compare_the_previous_winner_on_unseen_groups(self):
+        from validation.game_replay import verify
+
+        run(self.out, **SMALL)
+        previous = self.out
+        seen = {name: set() for name in GAMES}
+        for step in (1, 2):
+            new = self.out.parent / f"followup-{step}"
+            # Only the previous policy and split IDs may influence a follow-up.
+            for name in GAMES:
+                (previous / name / "test.json").unlink()
+            run(new, previous=previous, **SMALL)
+            verify(new)
+            for name in GAMES:
+                old = previous / name
+                path = new / name
+                self.assertEqual(read(path / "baseline.json"), read(old / "best.json"))
+                group = import_module(f"trinkle.games.{name}").task.case_group or int
+
+                def cases(folder, group=group):
+                    plan = read(folder / "plan.json")
+                    return set(
+                        map(
+                            group,
+                            plan["development"]
+                            + plan["validation"]
+                            + read(folder / "test-seeds.json"),
+                        )
+                    )
+
+                seen[name].update(cases(old))
+                self.assertTrue(cases(path).isdisjoint(seen[name]))
+            previous = new
+
+    def test_reject_modified_previous_policy(self):
+        run(self.out, **SMALL)
+        (self.out / GAMES[0] / "best.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "previous best.json"):
+            run(self.out.parent / "upgrade", previous=self.out, **SMALL)

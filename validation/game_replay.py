@@ -7,7 +7,7 @@ from pathlib import Path
 
 from trinkle import Report, Trial, evaluate
 from trinkle.games import GAMES
-from trinkle.games.experiment import _digest, _plan, _rank, _read, _summaries
+from trinkle.games.experiment import _digest, _plan, _policies, _rank, _read, _summaries
 from trinkle.splits import AUDIT, _size
 
 FROZEN = ("baseline", "best", "candidates", "plan", "train", "validation")
@@ -46,18 +46,23 @@ def _game(path, name, hashes):
     saved = _read(path / "plan.json")
     if type(saved["seed"]) is not int:
         raise ValueError(f"{name} invalid experiment seed")
+    previous = saved["previous"]
+    policies = _policies(game, previous)
+    candidates = list(policies)[1:]
     plan, pilot = _plan(
         task,
         saved["seed"],
         _size("training", len(saved["development"]), 1000),
         _size("validation", len(saved["validation"]), 1000),
         _size("test", saved["audit_size"], 10000),
+        previous,
     )
     _match(
         saved,
         {
             "seed": saved["seed"],
-            "candidate_order": list(game.CANDIDATES),
+            "candidate_order": candidates,
+            "previous": previous,
             **plan.data(),
         },
         f"{name} plan",
@@ -71,10 +76,9 @@ def _game(path, name, hashes):
     if len(set(map(task.case_group or int, cases))) != len(cases):
         raise ValueError(f"{name} repeated case or group")
 
-    policies = {"baseline": task.baseline(), **game.CANDIDATES}
     _match(_read(path / "candidates.json"), policies, f"{name} candidates")
     train = _stage(path, name, "train", policies, plan.train)
-    leaders = sorted(game.CANDIDATES, key=lambda k: _rank(train[k]), reverse=True)[:3]
+    leaders = sorted(candidates, key=lambda k: _rank(train[k]), reverse=True)[:3]
     valid = _stage(path, name, "validation", ("baseline", *leaders), plan.validation)
     winner = max(valid, key=lambda k: _rank(valid[k]))
     _match(frozen["winner"], winner, f"{name} winner")
