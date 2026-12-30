@@ -97,9 +97,9 @@ python3 verify.py                  # Check the recorded results offline
 
 ## References
 
-- Junhan · [Five JEPA tasks on X][junhan]
 - Jiayi Weng · [*Beating Neural Nets with Code*][weng]
 - [MuJoCo][mujoco]
+- Junhan Sun · [Five JEPA tasks on X][junhan]
 
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
