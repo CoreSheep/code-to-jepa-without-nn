@@ -48,6 +48,15 @@ def _heights(board):
     )
 
 
+def _wells(profile):
+    """Sum squared depths of exposed one-column gaps, including wall edges."""
+    sides = (HEIGHT,) + profile + (HEIGHT,)
+    return sum(
+        max(0, min(sides[i], sides[i + 2]) - height) ** 2
+        for i, height in enumerate(profile)
+    )
+
+
 def _place(board, piece, color):
     """Paint the final cells, tally palette bonuses and remove full rows together."""
     rows = list(board)
@@ -79,6 +88,7 @@ def _choose(act, board, color):
             holes=sum(profile) - filled,
             roughness=sum(abs(a - b) for a, b in pairwise(profile)),
             landing=HEIGHT - drop,
+            wells=_wells(profile),
         )["rank"]
         if best is None or rank > best[0]:
             best = (rank, after, piece, cleared, points)
@@ -137,8 +147,9 @@ task = Task(
     f"Complete {DROPS} drops and clear at least {TARGET} rows. Maximize points. "
     "Rank each legal placement. Higher wins. Colorful rows and simultaneous "
     "clears earn bonus points. Minimize the resulting peak, buried holes and "
-    "skyline roughness. The landing height uses the piece top before clearing.",
-    ("points", "clears", "peak", "holes", "roughness", "landing"),
+    "skyline roughness. Wells sum the squared depths of one-column gaps. "
+    "The landing height uses the piece top before clearing.",
+    ("points", "clears", "peak", "holes", "roughness", "landing", "wells"),
     {"rank": Output("points - peak - landing", -100000, 100000)},
     play,
     feedback=("lines", "moves"),
@@ -153,5 +164,15 @@ CANDIDATES = {
     "seal": {"rank": "points - 110 * holes - 10 * roughness - 5 * landing"},
     "balanced": {
         "rank": "points - 48 * holes - 7 * roughness - 5 * peak - 2 * landing"
+    },
+    # A deep open shaft can trap future pieces before it becomes a buried hole.
+    "well_seal": {
+        "rank": "points - 110 * holes - 10 * roughness - 5 * landing - 6 * wells"
+    },
+    "depth": {
+        "rank": "points - 200 * holes - 15 * roughness - 15 * landing - 18 * wells"
+    },
+    "foundation": {
+        "rank": "points - 300 * holes - 10 * roughness - 20 * landing - 20 * wells"
     },
 }
