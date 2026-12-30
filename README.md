@@ -1,8 +1,10 @@
-# Heuristic Learning for Robotics and Atari
+# A General Framework for Heuristic Learning
+
+Coding agents use feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
 
 [**Watch the 84-second demo**][reel] · [4K downloads][videos] · [Trial log](validation/holdout.jsonl) · [Reproduce the results](REPRODUCE.md) · [Quick start](#quick-start)
 
-The policies passed **996 of 1,000 held-out trials** across six MuJoCo tasks and Atari Breakout. They use **16.47 KiB of code** and run without neural networks or gradient descent.
+Our policies passed **996 of 1,000 held-out trials** across six MuJoCo tasks and Atari Breakout. They use **16.47 KiB of code** and run without neural networks or gradient descent.
 
 [![Robot arms spelling JEPA, a five-finger pen spin and an Atari brick clear](docs/preview.webp)][videos]
 
@@ -134,14 +136,14 @@ Each edit must improve both development and fresh confirmation results while pre
 
 ## Citation
 
-Li, J. (2026). *Heuristic learning for robotics and Atari* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/code-to-jepa-without-nn](https://github.com/CoreSheep/code-to-jepa-without-nn)
+Li, J. (2026). *A general framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/code-to-jepa-without-nn](https://github.com/CoreSheep/code-to-jepa-without-nn)
 
 [BibTeX](docs/citation.bib) · [CSL-JSON](docs/citation.json) · [CITATION.cff](CITATION.cff)
 
 ```bibtex
 @software{li2026heuristic,
   author    = {Li, Jiufeng},
-  title     = {{Heuristic Learning for Robotics and Atari}},
+  title     = {{A General Framework for Heuristic Learning}},
   year      = {2026},
   version   = {0.1.0},
   publisher = {GitHub},

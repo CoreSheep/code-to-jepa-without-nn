@@ -3,7 +3,7 @@
     "id": "li2026heuristic",
     "type": "software",
     "author": [{ "family": "Li", "given": "Jiufeng" }],
-    "title": "Heuristic Learning for Robotics and Atari",
+    "title": "A General Framework for Heuristic Learning",
     "issued": { "date-parts": [[2026]] },
     "version": "0.1.0",
     "publisher": "GitHub",
