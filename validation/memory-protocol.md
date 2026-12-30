@@ -86,6 +86,8 @@ against initial, highest validation mean and earliest split seed. The extra arm
 is a spending control only.
 
 Run every comparison with deferred testing. Save one frozen choice per task.
-Separately test only this choice once using the normal reserved draw. Check
-its groups against all comparison groups. Disclose any overlap and exclude
-a contaminated audit from generalization claims without redrawing.
+Before any comparison, pin the union of all twelve blocks' train, confirmation
+and validation seeds per task as test exclusions on every arm. Separately test
+only the chosen run once with all these groups excluded from the reserved draw.
+Check its groups against all comparison groups. Treat overlap as an error
+without redrawing.
