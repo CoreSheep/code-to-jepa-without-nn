@@ -11,6 +11,7 @@ from trinkle.games.orchard import (
     LIMIT,
     STONE,
     TARGET,
+    _features,
     _plant,
     opening,
     play,
@@ -35,6 +36,39 @@ def replay(seed, policy):
 
 
 class OrchardTests(unittest.TestCase):
+    def test_ready_weights_each_equal_neighbor_edge_once(self):
+        # The stone separates the two 96s. The three 6s have two shared edges.
+        board = board_with({0: 6, 1: 6, 2: 6, 4: 24, 9: 24, 11: 96, 13: 96})
+        fields = _features(board, gain=0, merges=0)
+        self.assertEqual(fields["pairs"], 3)
+        self.assertEqual(fields["ready"], 6 + 6 + 24)
+
+    def test_ripe_pairs_prefers_larger_matches_before_planting(self):
+        play_rule = rules(task, CANDIDATES["ripe_pairs"])
+        first = board_with({0: 6, 1: 6, 10: 48, 24: 48})
+        second = board_with({0: 48, 1: 48, 10: 6, 24: 6})
+        small = _features(first, gain=0, merges=0)
+        large = _features(second, gain=0, merges=0)
+        old = rules(task, CANDIDATES["space"])
+        self.assertEqual(old(small), old(large))
+        self.assertGreater(play_rule(large)["priority"], play_rule(small)["priority"])
+
+    def test_ripe_pairs_replays_using_only_declared_features(self):
+        policy = CANDIDATES["ripe_pairs"]
+        trial, frames = replay(105000, policy)
+        self.assertEqual(trial, evaluate(task, [105000], policy).trials[0])
+        rank = checked(task, rules(task, policy))
+        for before, after in pairwise(frames):
+            board = sum(before["board"], ())
+            priorities = {}
+            for swipe in LANES:
+                moved, gain, merges = slide(board, swipe)
+                if moved != board:
+                    priorities[swipe] = rank(**_features(moved, gain, merges))[
+                        "priority"
+                    ]
+            self.assertEqual(after["direction"], max(priorities, key=priorities.get))
+
     def test_merge_once_from_the_leading_edge(self):
         board = board_with({0: 3, 1: 3, 2: 6, 4: 6})
         self.assertEqual(slide(board, "left"), (board_with({0: 6, 1: 12}), 18, 2))
