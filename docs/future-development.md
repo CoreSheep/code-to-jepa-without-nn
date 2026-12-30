@@ -8,6 +8,8 @@ Trinkle should let someone replace a game, a robot or a scheduling problem witho
 
 [Process batches](batch.md) support [selection and final tests](parallel-selection.md). A [local ledger](resume.md) keeps the original draw across interruptions. [CartPole](gymnasium.md), [Tic Tac Toe](pettingzoo.md) and [bridge placement](level-design.md) exercise control, turn-based play and procedural design through the same task interface.
 
+[Three offline games](game-evaluation.md) exercise rule selection on disjoint cases across revisions. Next, vary board geometry, piece distributions and launch speeds, then measure how often a fixed policy transfers. Hold out entire rule variants as well as seeds.
+
 On an M4 Pro, eight local processes evaluated 32 pen spins in 0.80 seconds versus 4.28 seconds serially. Starting workers more than doubled the time for 32 inexpensive catch trials. Keep the default serial and let users choose based on [measured workloads](batch.md#worker-scaling-on-apple-m4-pro).
 
 ## What stays small

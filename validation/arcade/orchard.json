@@ -1,0 +1,3 @@
+{
+  "priority": "space * 30 + gain + pairs * 5 - rough / 100"
+}

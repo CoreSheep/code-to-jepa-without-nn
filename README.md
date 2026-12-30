@@ -4,12 +4,13 @@
 
 Coding agents use feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
 
-[**Watch the 84-second demo**][reel] · [4K downloads][videos] · [Trial log](validation/holdout.jsonl) · [Reproduce the results](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
+[**84-second reel**][reel] · [4K downloads][videos] · [Three new games](#three-game-policy-experiments) · [Trial log](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
 
 Six MuJoCo tasks and Atari Breakout share **16.47 KiB of policy code**. The policies passed **996/1,000** original trials and **[993/1,000 on a new draw][validation-v2]** without neural networks or gradient descent.
 
 [<img src="docs/demos/01-spell-jepa.webp" width="25%" alt="01 · Spell JEPA">][01][<img src="docs/demos/02-restore-j.webp" width="25%" alt="02 · Restore J after a disturbance">][02][<img src="docs/demos/03-turn-cube.webp" width="25%" alt="03 · Turn a cube layer">][03][<img src="docs/demos/04-pens-in-cup.webp" width="25%" alt="04 · Place two pens in a cup">][04]
 [<img src="docs/demos/05-dock-earbud.webp" width="33.33%" alt="05 · Dock an earbud and close the case">][05][<img src="docs/demos/06-pen-spin.webp" width="33.33%" alt="06 · Spin and catch a pen">][06][<img src="docs/demos/07-atari.webp" width="33.33%" alt="07 · Clear 108 Atari bricks">][07]
+[<img src="docs/demos/08-orchard.webp" width="33.33%" alt="08 · Merge fruit tiles in Orchard">][08][<img src="docs/demos/09-mosaic.webp" width="33.33%" alt="09 · Clear rows in Mosaic">][09][<img src="docs/demos/10-slingshot.webp" width="33.33%" alt="10 · Aim and catch in Slingshot">][10]
 
 ## Architecture Design
 
@@ -39,6 +40,18 @@ Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 [Shifted starts](REPRODUCE.md#fresh-test) move objects farther from their usual positions or vary the paddle position. The demos use a separate seed.
 
 The table shows the [original experiment](validation/plan.json). Replaying it reproduced [every trial](validation/holdout.jsonl), including four failures. On [1,000 new seeds][validation-v2], the same policies passed 698/700 standard and 295/300 shifted trials. Four shifted pen spins failed and three Atari runs timed out.
+
+## Three Game Policy Experiments
+
+We compared the previous winners with revised rules on **900 new games**. The selected policies passed **895/900** cases, up from **881/900** on the same starts. These games are separate from the seven tasks above.
+
+| Game | Goal | Previous | Selected | Demo |
+|---|---|---:|---:|---|
+| [08 Orchard](validation/arcade/orchard.json) | Merge tiles to reach 384 in 160 moves | 289/300 | **296/300** | [MP4][08] |
+| [09 Mosaic](validation/arcade/mosaic.json) | Clear 22 rows and finish 60 drops | 292/300 | **299/300** | [MP4][09] |
+| [10 Slingshot](validation/arcade/slingshot.json) | Hit six targets and catch seven returns | 300/300 | **300/300** | [MP4][10] |
+
+Each game used 128 training and 128 validation cases. We froze all three policies before drawing the tests. The revised rules won 18 previously lost games and lost four previously won games. [Run the experiment](docs/game-evaluation.md) · [Videos, policies and trial logs][arcade]
 
 ## Policy Improvements and Runtime Benchmarks
 
@@ -200,6 +213,10 @@ Li, J. (2026). *Trinkle: A general framework for heuristic learning* (Version 0.
 [05]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/05-dock-earbud.mp4
 [06]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/06-pen-spin.mp4
 [07]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/07-atari.mp4
+[arcade]: https://github.com/CoreSheep/trinkle/releases/tag/arcade-v1
+[08]: https://github.com/CoreSheep/trinkle/releases/download/arcade-v1/08-orchard.mp4
+[09]: https://github.com/CoreSheep/trinkle/releases/download/arcade-v1/09-mosaic.mp4
+[10]: https://github.com/CoreSheep/trinkle/releases/download/arcade-v1/10-slingshot.mp4
 
 ---
 

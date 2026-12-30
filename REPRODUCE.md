@@ -80,9 +80,11 @@ Run from a checkout with the simulation setup above. These checks use no provide
 
 The [integration tests](tests/test_framework_integration.py) compare parallel and serial CartPole episodes, including deliberate failures. They also replay both policies from the frozen level-design test and compare every trial. The [worker benchmark](docs/batch.md#worker-scaling-on-apple-m4-pro) measures local timing separately.
 
-With Docker running, include the disposable Python policy tests in the full suite. Check the [headless image](docs/feedback.md#headless-linux) with networking disabled.
+For full local coverage, run Docker and install the optional dependencies below after `./setup.sh`. The SDK tests use local endpoints. No paid calls are required. Check the [headless image](docs/feedback.md#headless-linux) with networking disabled. The [three game experiments](docs/game-evaluation.md) have a separate archive and replay command.
 
 ```sh
+uv pip install --python .venv/bin/python 'pettingzoo[classic]==1.28.0' -e '.[openai-sdk,claude-sdk]'
+docker pull python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 TRINKLE_TEST_DOCKER=1 .venv/bin/python -m unittest discover -s tests -v
 docker build -t trinkle:review .
 docker run --rm --network none trinkle:review eval examples.cartpole:task --seeds 150020,150021 --workers 2
