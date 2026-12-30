@@ -41,6 +41,85 @@ class AgentSDKs(unittest.TestCase):
             )
         )
 
+    @unittest.skipUnless(
+        find_spec("agents") and find_spec("claude_agent_sdk"), "Install both SDK extras"
+    )
+    def test_both_sdks_compete_in_one_team_on_loopback(self):
+        from dataclasses import replace
+
+        import claude_agent_sdk as sdk
+
+        from trinkle.agents import PROVIDERS
+
+        os.environ.update(OPENAI_API_KEY=KEY, ANTHROPIC_API_KEY=KEY)
+        options = sdk.ClaudeAgentOptions
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                route = self.path.split("?")[0]
+                if route == "/v1/messages" and task.goal in json.dumps(body):
+                    mime, data = "text/event-stream", claude_stream(body["model"])
+                elif route == "/v1/responses":
+                    mime, data = (
+                        "application/json",
+                        json.dumps(openai_response()).encode(),
+                    )
+                else:
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", mime)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+        config = self.home / "team.json"
+        config.write_text(
+            json.dumps(
+                {
+                    "members": [
+                        {"name": name, "agent": name, "model": model, "retries": 0}
+                        for name, model in MODELS.items()
+                    ]
+                }
+            )
+        )
+        team = agent_for(
+            parser().parse_args(
+                ["optimize", "examples.catch:task", "--team", str(config)]
+            )
+        )
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            url = f"http://127.0.0.1:{server.server_port}"
+
+            def local(**kwargs):
+                kwargs["env"]["ANTHROPIC_BASE_URL"] = url
+                return options(**kwargs)
+
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                with (
+                    patch.object(sdk, "ClaudeAgentOptions", local),
+                    patch.dict(
+                        PROVIDERS, openai=replace(PROVIDERS["openai"], url=url + "/v1")
+                    ),
+                ):
+                    result = optimize(
+                        task, team, out=self.home / "pair", seed=15, rounds=1
+                    )
+            finally:
+                server.shutdown()
+                thread.join()
+        # The two real SDKs return the same rule. It should be simulated once.
+        self.assertEqual(result["team"]["openai-sdk"]["accepted"], 1)
+        self.assertEqual(result["team"]["claude-sdk"]["duplicate"], 1)
+        self.assertEqual(result["audit"]["passes"], 8)
+
     def test_configuration_fails_before_a_trial(self):
         for name in ("openai-sdk", "claude-sdk"):
             with self.subTest(name=name):
@@ -110,25 +189,7 @@ class AgentSDKs(unittest.TestCase):
                 )
             return httpx.Response(
                 200,
-                json={
-                    "id": "resp_test",
-                    "object": "response",
-                    "created_at": 1,
-                    "model": MODELS["openai-sdk"],
-                    "status": "completed",
-                    "tools": [],
-                    "output": [
-                        {
-                            "id": "msg_test",
-                            "type": "message",
-                            "role": "assistant",
-                            "status": "completed",
-                            "content": [
-                                {"type": "output_text", "text": EDIT, "annotations": []}
-                            ],
-                        }
-                    ],
-                },
+                json=openai_response(),
             )
 
         def offline(**kwargs):
@@ -273,6 +334,26 @@ class AgentSDKs(unittest.TestCase):
             agent("prompt")
         query.assert_called_once()
         self.assertNotIn(KEY, str(caught.exception))
+
+
+def openai_response():
+    return {
+        "id": "resp_test",
+        "object": "response",
+        "created_at": 1,
+        "model": MODELS["openai-sdk"],
+        "status": "completed",
+        "tools": [],
+        "output": [
+            {
+                "id": "msg_test",
+                "type": "message",
+                "role": "assistant",
+                "status": "completed",
+                "content": [{"type": "output_text", "text": EDIT, "annotations": []}],
+            }
+        ],
+    }
 
 
 def claude_stream(model):

@@ -1,0 +1,8 @@
+{
+  "parallelism": 2,
+  "challenge": true,
+  "members": [
+    {"name": "early", "agent": "examples.catch:early"},
+    {"name": "late", "agent": "examples.catch:late"}
+  ]
+}

@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libosmesa6 libg
 COPY requirements-mac.txt .
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements-mac.txt
 COPY trinkle/ trinkle/
-COPY examples/*.py examples/
+COPY examples/*.py examples/catch-team.json examples/
 RUN mkdir -p /app/output && chown 65534:65534 /app/output
 ENV MESA_SHADER_CACHE_DISABLE=true
 USER 65534:65534

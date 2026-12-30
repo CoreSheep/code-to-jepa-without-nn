@@ -30,3 +30,21 @@ def coach(prompt):
     if data["feedback"]["mean"] < 0:
         return json.dumps({"target": "x + speed * seconds"})
     return "{}"
+
+
+def _estimate(prompt, factor):
+    """Two deliberately biased estimates. Challenge a peer by splitting the difference."""
+    data = json.loads(prompt.split("\n", 1)[1])
+    target = f"x + {factor} * speed * seconds"
+    if "challenge" in data:
+        peer = data["challenge"]["policy"]["target"]
+        target = f"(({target}) + ({peer})) / 2"
+    return json.dumps({"target": target})
+
+
+def early(prompt):
+    return _estimate(prompt, 0.75)
+
+
+def late(prompt):
+    return _estimate(prompt, 1.25)

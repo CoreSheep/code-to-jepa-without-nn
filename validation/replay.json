@@ -1,11 +1,12 @@
 {
   "studio/runner.py": "ba21bef3b3a18a6c08e91375968347d2ce3467566aa7e70eebcce5ddfa988d97",
-  "trinkle/__init__.py": "68af132c044c0d7629e768bb15ecac7794cbb865490316670fec3b95b2e9a1b8",
+  "trinkle/__init__.py": "457ef02d4079564e21bc4b68ed8f2cec61c8220408fc35987c228be982516257",
   "trinkle/batch.py": "3c6e9fbdf2db18eef32771bb26544fb3e31a02c2631503541bee0bf9bf07f7f5",
   "trinkle/eval.py": "7a853b4ccdf2102162a98a8e73d394115dfd623f99c010fc3b2da6beb8fd61c1",
-  "trinkle/loop.py": "99bb47820daa48af5444a692fede52b7ed1a14806bbab2920cf45368e855b891",
+  "trinkle/loop.py": "cfce2da805291d2ca4ed8ad6aa90a0e1a8a9fd5dc8597389ded2caacbc64f3f0",
   "trinkle/policy.py": "f5ddc9bff7b04523cd1a000e1d876c7fac089f35cd7fc1f450ee22036e9d1ffe",
   "trinkle/records.py": "fe003caf0536cba5e75f659bb85a017480e4d42e594e015ccc843280456258f3",
+  "trinkle/search.py": "6a6999b43eac17ec4ed704f1368c5897ca09d2279cdaa0b6160774aec762ad58",
   "trinkle/splits.py": "5beb6155e49656c77d83da1ce0732c7834e8499393f9730744ab9f9b97974efb",
   "trinkle/tasks/__init__.py": "01c42cd0e335c041d9151053e696ccbbe5062f2d2c8a7cbe3fa5a6b4ea879028",
   "trinkle/tasks/_base.py": "27bb01700eb691b97fa8954b7eb3ff0fab6f93d39490889a3fb9fe3fdcd2d963",
@@ -15,7 +16,8 @@
   "trinkle/tasks/pen/__init__.py": "bf0dc0a55f2ca4820b58c975ff769f3f725f441d9ab925a90ddb605b4907c5a5",
   "trinkle/tasks/tabletop/__init__.py": "ae81d4e0625f5a00cb41eaca8adb9f00fd54b898066caf49a43ad38206d5db55",
   "trinkle/tasks/tabletop/upstream.py": "526c0b7d982c3eab955cbc5c267d92dfedccfa95adae10045d476ad4541bf820",
-  "validation/evidence.py": "b14285909027ce5595859f354c201f391d6292ac3913116e126fc3cab9735086",
+  "trinkle/team.py": "b63779e473a469f237419fd95d602c3abfbd7588691d951a6c80bc9c57bb97f4",
+  "validation/evidence.py": "26bcc76c101b920c8f894e6342132ecd8ef3f107c8567bc408da548dbc7cda22",
   "validation/holdout.py": "181e6a83ace062f6a9c9620f1a5a5ba7fb0f1892f4ba1458c392a29e8a8429d4",
   "validation/validate.py": "93a3d8fccd1109328881505559aa544c2bca4ef10c691979176a96ac6bd46bf2"
 }
