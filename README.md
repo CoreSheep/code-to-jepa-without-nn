@@ -2,7 +2,7 @@
 
 **A General Framework for Heuristic Learning**
 
-Coding agents use feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
+One agent or a [team of models](docs/agent-teams.md) uses feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
 
 [**84-second reel**][reel] · [4K downloads][videos] · [Three new games](#three-game-policy-experiments) · [Trial log](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
 
@@ -145,6 +145,18 @@ For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch prov
 Trinkle saves the policy, decisions and paired scores in `output/trinkle/`. When comparing agents, [defer the test](docs/feedback.md#selection-and-evidence) with `--defer-test` until you have chosen a run on validation results.
 
 [OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
+
+### Multi-Agent Optimization
+
+Run different models or local functions in parallel. Turn on peer challenges to let each agent propose a better version of another agent’s policy. Trinkle compares candidates on the same training cases and sends one finalist to fresh confirmation.
+
+Try the [two-agent example](examples/catch-team.json) without an API key.
+
+```sh
+python -m trinkle optimize examples.catch:task --team examples/catch-team.json --rounds 1 --seed 15
+```
+
+[Configure a team](docs/agent-teams.md) · [Mix models](docs/agent-teams.md#mix-models) · [Python API](docs/agent-teams.md#python-api)
 
 ### Agent SDKs
 

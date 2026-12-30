@@ -1,6 +1,6 @@
 # Parallel simulation during policy selection
 
-Run independent cases in local processes. The parent calls the agent once per round and decides whether to accept an edit after scoring the paired batches. The same worker pool serves all rounds and the automatic final test. A deferred test starts a new pool and may use a different worker count.
+Run independent cases in local processes. The parent coordinates a single agent or a [team](agent-teams.md) and decides whether to accept an edit after scoring the paired batches. The same worker pool serves all rounds and the automatic final test. A deferred test starts a new pool and may use a different worker count.
 
 ```sh
 python -m trinkle optimize examples.catch:task --agent examples.catch:coach \
