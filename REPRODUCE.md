@@ -1,6 +1,22 @@
 # Reproduce the results
 
-`python3 verify.py` recounts the published trials, checks the seed list and local source hashes, and recomputes median times and MuJoCo returns. It uses only the Python standard library. The commands below run the simulations.
+From the repository root, `python3 verify.py` checks the seven-task logs, seed list and source hashes offline. It also recomputes the reported median times and MuJoCo returns from saved records. To rerun the simulations, choose a row below. No API keys are needed.
+
+| Experiment | Published passes | Requirements |
+|---|---:|---|
+| [Three games](#replay-the-three-games) | 895/900 | Python 3.12 and the public game archive |
+| [Seven tasks](#run-locally) | 996/1,000 | Apple Silicon and the pinned simulator |
+| [Second independent draw](#second-independent-draw) | 993/1,000 | Matching `validation-v2` checkout and simulator |
+
+## Replay the three games
+
+```sh
+PYTHONPATH=src python3.12 -m validation.game_replay --published
+```
+
+This downloads the [arcade-v1 archive](https://github.com/CoreSheep/trinkle/releases/tag/arcade-v1), checks its SHA-256 digest before extraction, and replays both policies on every saved test start. Expect 296 selected passes for Orchard, 299 for Mosaic and 300 for Slingshot. Each game has 300 cases. The verifier checks individual outcomes and metrics, including failures.
+
+For offline replay, replace `--published` with the path to the `upgrade/` directory extracted from `trinkle-games.zip`. [New experiments](docs/game-evaluation.md) draw fresh cases and can produce different scores.
 
 ## Fresh test
 
@@ -26,27 +42,32 @@ The tests cover these simulation settings. Camera changes, arbitrary layouts and
 
 ## Second independent draw
 
-[Download the validation-v2 results](https://github.com/CoreSheep/trinkle/releases/tag/validation-v2) and extract the ZIP at the repository root. Check out the matching tag for this verifier. The original replay matches all 1,000 entries byte for byte. The second sample used the same controllers and schedule on disjoint seeds. Its plan was saved and hashed locally before scoring.
+The [second sample](https://github.com/CoreSheep/trinkle/releases/tag/validation-v2) used the same controllers and schedule on disjoint seeds. Its plan pins the earlier source layout. From the parent of your checkout, use a separate directory for the matching tag.
 
 ```sh
+git clone --branch validation-v2 --depth 1 https://github.com/CoreSheep/trinkle.git trinkle-v2
+cd trinkle-v2
+curl -fL --retry 2 -o results.zip https://github.com/CoreSheep/trinkle/releases/download/validation-v2/trinkle-validation-v2.zip
+echo '68e8b8679fc1f7c0265bc29328cf2434c9f26aa067d2c8f5e4e4b2f223242330  results.zip' | shasum -a 256 -c - &&
+  python3.12 -m zipfile -e results.zip .
 d=trinkle-validation-v2
 (cd "$d" && shasum -a 256 -c SHA256SUMS)
 python3 verify.py --replay "$d/replay.jsonl" --fresh "$d/fresh-plan.json" "$d/fresh.jsonl"
 ```
 
-The new sample passed 698/700 standard and 295/300 shifted cases. All four failed pen starts were between +3.92 and +3.99 mm. Three Atari runs timed out at 106 or 107 bricks. This measures sensitivity to the sampled starts with frozen policies. It does not measure the effect of automated optimization.
-
-To exercise the [selection and test workflow](docs/feedback.md#selection-and-evidence) separately after setup, use the following offline check.
+To simulate the same cases on Apple Silicon, continue in that checkout. A successful `cmp` prints nothing.
 
 ```sh
-.venv/bin/python -m validation.split_check --workers 4 --out output/split-check
+./setup.sh
+.venv/bin/python -m validation.holdout --plan trinkle-validation-v2/fresh-plan.json --out output/draw-v2.jsonl
+cmp trinkle-validation-v2/fresh.jsonl output/draw-v2.jsonl
 ```
 
-Each task receives a fixed rule edit, five training cases, four reserved confirmation cases, four validation cases and ten test cases. The check freezes all seven selections before testing any. Its test seeds change on every run. Only the pen edit was accepted in the released check. Its mean score fell on the four validation cases and rose on the ten test cases. Pass counts stayed the same. These small batches check the workflow and cannot establish a performance gain.
+The new sample passed 698/700 standard and 295/300 shifted cases. All four failed pen starts were between +3.92 and +3.99 mm. Three Atari runs timed out at 106 or 107 bricks. This measures sensitivity to the sampled starts with frozen policies. It does not measure the effect of automated optimization.
 
 ## Run locally
 
-Use an Apple Silicon Mac with Xcode Command Line Tools, Git, uv and FFmpeg. Setup installs Python 3.12 dependencies and fetches the robot models. If Luna is unavailable, `./setup.sh --no-luna` supports individual tasks except 05.
+Use an Apple Silicon Mac with Xcode Command Line Tools, Git, uv and FFmpeg. Setup installs the package and pinned dependencies for Python 3.12, then fetches the robot models. Task 05 requires Luna V3. If its download is unavailable, `./setup.sh --no-luna` supports individual runs of the other tasks. Use a new replay filename each time. The runner refuses to overwrite an existing log.
 
 ```sh
 ./setup.sh
@@ -64,6 +85,16 @@ For another random draw with the frozen policies, use a new pair of filenames. S
 .venv/bin/python -m validation.holdout --plan output/new.json --draw
 .venv/bin/python -m validation.holdout --plan output/new.json --out output/new.jsonl
 ```
+
+### Check policy selection separately
+
+Exercise the [selection and test workflow](docs/feedback.md#selection-and-evidence) with local rules only.
+
+```sh
+.venv/bin/python -m validation.split_check --workers 4 --out output/split-check
+```
+
+Each task receives a fixed rule edit, five training cases, four reserved confirmation cases, four validation cases and ten test cases. The check freezes all seven selections before testing any. Its test seeds change on every run. Only the pen edit was accepted in the released check. Its mean score fell on the four validation cases and rose on the ten test cases. Pass counts stayed the same. These small batches check the workflow and cannot establish a performance gain.
 
 ### Check the framework extensions together
 

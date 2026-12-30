@@ -26,6 +26,8 @@ jobs:
           python-version: '3.12'
       - name: Verify published evidence and source hashes
         run: python -S verify.py
+      - name: Replay all 900 published arcade cases
+        run: PYTHONPATH=src python -S -m validation.game_replay --published
       - name: Discover standard library tests
         shell: bash
         run: |

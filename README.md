@@ -51,7 +51,7 @@ We compared the previous winners with revised rules on **900 new games**. The se
 | [09 Mosaic](validation/arcade/mosaic.json) | Clear 22 rows and finish 60 drops | 292/300 | **299/300** | [MP4][09] |
 | [10 Slingshot](validation/arcade/slingshot.json) | Hit six targets and catch seven returns | 300/300 | **300/300** | [MP4][10] |
 
-Each game used 128 training and 128 validation cases. We froze all three policies before drawing the tests. The revised rules won 18 previously lost games and lost four previously won games. [Run the experiment](docs/game-evaluation.md) · [Videos, policies and trial logs][arcade]
+Each game used 128 training and 128 validation cases. We froze all three policies before drawing the tests. The revised rules won 18 previously lost games and lost four previously won games. [Replay these scores](REPRODUCE.md#replay-the-three-games) · [Run a new experiment](docs/game-evaluation.md) · [Videos and trial logs][arcade]
 
 ## Policy Improvements and Runtime Benchmarks
 
