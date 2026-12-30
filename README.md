@@ -10,6 +10,19 @@ Our policies passed **996 of 1,000 held-out trials** across six MuJoCo tasks and
 
 [![Robot arms spelling JEPA, a five-finger pen spin and an Atari brick clear](docs/preview.webp)][videos]
 
+## Architecture Design
+
+Run Trinkle and your simulator locally or on a [cloud VM](docs/feedback.md#headless-linux). Between trials, a CLI, [agent SDK](docs/feedback.md#agent-sdks) or [model API](#choose-a-model) uses simulation feedback to propose a policy edit. The policy stays fixed during each trial.
+
+![Trinkle runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
+
+The [automated loop](docs/feedback.md#selection-and-evidence) accepts an edit only if it improves results on both development and fresh confirmation cases while preserving every previous pass. The model never sees the final audit.
+
+For the seven demos, I guided the edits in chat.
+
+Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
+Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
+
 ## Experimental Results and Demos for Seven Tasks
 
 | # | Task | [Policy Size](validation/policy-sizes.json) | Standard Starts | Shifted Starts | Demo |
@@ -48,19 +61,6 @@ The six robotics tasks run in [MuJoCo 3.4.0][mujoco]. Gymnasium runs Atari throu
 Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](trinkle/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](trinkle/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
 
 Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
-
-## Architecture Design
-
-Run Trinkle and your simulator locally or on a [cloud VM](docs/feedback.md#headless-linux). Between trials, a CLI, [agent SDK](docs/feedback.md#agent-sdks) or [model API](#choose-a-model) uses simulation feedback to propose a policy edit. The policy stays fixed during each trial.
-
-![Trinkle runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
-
-The [automated loop](docs/feedback.md#selection-and-evidence) accepts an edit only if it improves results on both development and fresh confirmation cases while preserving every previous pass. The model never sees the final audit.
-
-For the seven demos, I guided the edits in chat.
-
-Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
-Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 
 ## Quick Start
 
