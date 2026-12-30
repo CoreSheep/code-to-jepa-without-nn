@@ -118,6 +118,14 @@ class PettingZooTests(unittest.TestCase):
         self.assertEqual(bad.actions, [])
         self.assertTrue(bad.closed)
 
+    def test_multibinary_is_not_a_scalar_discrete_action_space(self):
+        env = Duel()
+        env.action_space = Mock(return_value=SimpleNamespace(n=2, shape=(2,)))
+        with self.assertRaisesRegex(ValueError, "discrete action space"):
+            evaluate(duel(env), [1])
+        self.assertEqual(env.actions, [])
+        self.assertTrue(env.closed)
+
     def test_invalid_budget_seat_or_observation(self):
         with self.assertRaises(ValueError):
             duel(Duel(), max_steps=0)
