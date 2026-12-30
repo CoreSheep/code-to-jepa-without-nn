@@ -25,7 +25,7 @@ The policies passed **996 of 1,000 held-out trials**. [Shifted starts](REPRODUCE
 
 In heuristic learning (HL), the policy is code and the coding agent acts as the optimizer. Today I share failures in chat and guide the agent's edits between runs. The policy stays fixed during each run.
 
-![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with a coding agent. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
+![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with Codex + GPT-6.3 Astra. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
 
 We froze the policies and [committed 1,000 fresh seeds](validation/plan.json) before scoring. The [trial log](validation/holdout.jsonl) records two failed pen spins and two Atari timeouts with one brick left.
 
