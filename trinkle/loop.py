@@ -2,10 +2,13 @@
 
 import hashlib
 import json
+import sqlite3
 from collections.abc import Callable
+from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
+from tempfile import TemporaryDirectory
 
 from .eval import Report, Task, evaluate
 from .policy import InvalidPolicy, Policy
@@ -110,15 +113,23 @@ def _write(path, value):
     tmp.replace(path)
 
 
-def _score(task, seeds, policy):
+def _rows(task, seeds, policy):
     """Retain every case, even if a policy fails only on an unseen observation."""
-    rows = []
     for case in seeds:
         try:
             (trial,) = evaluate(task, [case], policy).trials
-            rows.append(asdict(trial))
+            yield asdict(trial)
         except InvalidPolicy as exc:
-            rows.append({"passed": False, "score": None, "error": str(exc)})
+            yield {"passed": False, "score": None, "error": str(exc)}
+
+
+def _score(task, seeds, policy, side, ledger):
+    rows = [] if ledger is None else ledger.rows[side]
+    missing = seeds[len(rows) :]
+    for seed, row in zip(missing, _rows(task, missing, policy), strict=True):
+        if ledger is not None:
+            ledger.save(side, seed, row)
+        rows.append(row)
     scores = [row["score"] for row in rows]
     return {
         "task": task.name,
@@ -141,9 +152,13 @@ def _compare(baseline, selected):
     }
 
 
-def _paired(task, cases, initial, current, path):
-    baseline = _score(task, cases, initial)
-    selected = _score(task, cases, current) if initial != current else baseline
+def _paired(task, cases, initial, current, path, ledger=None):
+    baseline = _score(task, cases, initial, "baseline", ledger)
+    selected = (
+        _score(task, cases, current, "selected", ledger)
+        if initial != current
+        else baseline
+    )
     _write(path, {"baseline": baseline, "selected": selected})
     return _compare(baseline, selected)
 
@@ -201,13 +216,96 @@ def _freeze(task, out, best, initial, current, plan, decisions, train):
     return result
 
 
-def run_test(task: Task, *, out: Path):
-    """Score one frozen run on a new paired test set, without an agent."""
+class _TestLedger:
+    """One local transaction per result. Verify the entire prefix before continuing."""
+
+    @staticmethod
+    def reserve(path, anchor, summary, draw):
+        frozen = _serialize({"sha256": summary["sha256"], "seeds": draw})
+        # Publish only a fully committed reservation, before the first simulation.
+        with TemporaryDirectory(dir=path.parent) as tmp:
+            staging = Path(tmp) / path.name
+            with closing(sqlite3.connect(staging)) as db, db:
+                db.execute("CREATE TABLE state (frozen BLOB, tip TEXT)")
+                db.execute(
+                    "CREATE TABLE trials (position INTEGER PRIMARY KEY, entry BLOB)"
+                )
+                db.execute(
+                    "INSERT INTO state VALUES (?, ?)",
+                    (frozen, _digest(anchor + frozen)),
+                )
+            staging.replace(path)
+
+    def __init__(self, db, out, anchor, size):
+        self.db = db
+        self.rows = {"baseline": [], "selected": []}
+        ((frozen, expected),) = db.execute("SELECT frozen, tip FROM state")
+        self.tip = _digest(anchor + frozen)
+        self.seeds = json.loads(frozen).get("seeds", [])
+        if (
+            len(self.seeds) != size
+            or any(type(s) is not int or s not in AUDIT for s in self.seeds)
+            or len(set(self.seeds)) != size
+        ):
+            raise ValueError("Invalid frozen test cases")
+        self.count = 0
+        for position, entry in db.execute(
+            "SELECT position, entry FROM trials ORDER BY position"
+        ):
+            side, seed, row = json.loads(entry)
+            index = self.count % size
+            expected_side = "baseline" if self.count < size else "selected"
+            if (
+                position != self.count
+                or side != expected_side
+                or seed != self.seeds[index]
+                or self.count >= 2 * size
+            ):
+                raise ValueError("Unexpected test case in ledger")
+            self.rows[side].append(row)
+            self.tip = _digest(self.tip.encode() + entry)
+            self.count += 1
+        if self.tip != expected:
+            raise ValueError("Test reservation or ledger changed")
+
+        # The database commits first. A crash before publishing the JSON view is safe.
+        path = out / "freeze.json"
+        if not path.exists() and self.count == 0:
+            _write(path, json.loads(frozen))
+        if not path.exists() or path.read_bytes() != frozen:
+            raise ValueError("freeze.json changed after the test draw")
+
+    def save(self, side, seed, row):
+        entry = _serialize([side, seed, row])
+        self.tip = _digest(self.tip.encode() + entry)
+        with self.db:
+            self.db.execute("INSERT INTO trials VALUES (?, ?)", (self.count, entry))
+            self.db.execute("UPDATE state SET tip = ?", (self.tip,))
+        self.count += 1
+
+
+def run_test(task: Task, *, out: Path, resume=False):
+    """Test one frozen pair. Only explicit recovery may reuse an interrupted draw."""
+    import fcntl
+
     out = Path(out)
-    reservation = out / "freeze.json"
-    if reservation.exists():
+    with (out / "selection.json").open("rb") as selection:
+        try:
+            fcntl.flock(selection, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError("Another process is testing this run") from None
+        try:
+            return _run_test(task, out, json.load(selection), resume)
+        except sqlite3.Error as exc:
+            raise ValueError(f"Cannot use test ledger: {exc}") from exc
+
+
+def _run_test(task, out, hashes, resume):
+    ledger_path = out / "test.sqlite"
+    if resume and not ledger_path.exists():
+        raise ValueError("No interrupted test to resume")
+    if not resume and (ledger_path.exists() or (out / "freeze.json").exists()):
         raise ValueError("This run has already reserved its test cases")
-    hashes = json.loads((out / "selection.json").read_bytes())
 
     def checked_file(name):
         source = (out / name).read_bytes()
@@ -224,15 +322,22 @@ def run_test(task: Task, *, out: Path):
         raise ValueError("Invalid policy mode")
     initial = checked_file(f"initial.{ext}")
     current = checked_file(f"best.{ext}")
-    if result["sha256"] != hashes[f"best.{ext}"] or result["test"] is not None:
+    if result["test"] is not None:
+        raise ValueError("This run has already completed its test")
+    if result["sha256"] != hashes[f"best.{ext}"]:
         raise ValueError("Summary does not match the frozen policy")
     if ext == "json":
         initial, current = json.loads(initial), json.loads(current)
-    final = draw_test(plan, task.case_group)
-    # Exclusive creation prevents concurrent testers from scoring different draws.
-    with reservation.open("xb") as file:
-        file.write(_serialize({"sha256": result["sha256"], "seeds": final}))
-    comparison = _paired(task, final, initial, current, out / "audit.json")
+    anchor = _serialize([hashes, result])
+    if not resume:
+        _TestLedger.reserve(
+            ledger_path, anchor, result, draw_test(plan, task.case_group)
+        )
+    with closing(sqlite3.connect(ledger_path)) as db:
+        ledger = _TestLedger(db, out, anchor, plan["audit_size"])
+        comparison = _paired(
+            task, ledger.seeds, initial, current, out / "audit.json", ledger
+        )
     result.update(
         test=comparison,
         baseline_audit=comparison["baseline"],
