@@ -6,9 +6,10 @@ Coding agents use feedback from [your simulator](docs/feedback.md#bring-your-own
 
 [**Watch the 84-second demo**][reel] · [4K downloads][videos] · [Trial log](validation/holdout.jsonl) · [Reproduce the results](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
 
-Our policies passed **996 of 1,000 held-out trials** across six MuJoCo tasks and Atari Breakout. They use **16.47 KiB of code** and run without neural networks or gradient descent.
+Six MuJoCo tasks and Atari Breakout share **16.47 KiB of policy code**. The policies passed **996/1,000** original trials and **[993/1,000 on a new draw][validation-v2]** without neural networks or gradient descent.
 
-[![Robot arms spelling JEPA, a five-finger pen spin and an Atari brick clear](docs/preview.webp)][videos]
+[<img src="docs/demos/01-spell-jepa.webp" width="25%" alt="01 · Spell JEPA">][01][<img src="docs/demos/02-restore-j.webp" width="25%" alt="02 · Restore J after a disturbance">][02][<img src="docs/demos/03-turn-cube.webp" width="25%" alt="03 · Turn a cube layer">][03][<img src="docs/demos/04-pens-in-cup.webp" width="25%" alt="04 · Place two pens in a cup">][04]
+[<img src="docs/demos/05-dock-earbud.webp" width="33.33%" alt="05 · Dock an earbud and close the case">][05][<img src="docs/demos/06-pen-spin.webp" width="33.33%" alt="06 · Spin and catch a pen">][06][<img src="docs/demos/07-atari.webp" width="33.33%" alt="07 · Clear 108 Atari bricks">][07]
 
 ## Architecture Design
 
@@ -16,7 +17,7 @@ Run Trinkle and your simulator locally or on a [cloud VM](docs/feedback.md#headl
 
 ![Trinkle runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
 
-The [automated loop](docs/feedback.md#selection-and-evidence) accepts an edit only if it improves results on both development and fresh confirmation cases while preserving every previous pass. The model never sees the final audit.
+The [automated loop](docs/feedback.md#selection-and-evidence) requires an edit to improve both training and fresh confirmation results while preserving every pass in those comparisons. Compare frozen policies on validation cases, then test the chosen run once. Only training metrics go back to the agent.
 
 For the seven demos, I guided the edits in chat.
 
@@ -37,7 +38,7 @@ Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 
 [Shifted starts](REPRODUCE.md#fresh-test) move objects farther from their usual positions or vary the paddle position. The demos use a separate seed.
 
-We froze the policies and [committed 1,000 fresh seeds](validation/plan.json) before scoring. The [trial log](validation/holdout.jsonl) records two failed pen spins and two Atari timeouts with one brick left.
+The table shows the [original experiment](validation/plan.json). Replaying it reproduced [every trial](validation/holdout.jsonl), including four failures. On [1,000 new seeds][validation-v2], the same policies passed 698/700 standard and 295/300 shifted trials. Four shifted pen spins failed and three Atari runs timed out.
 
 ## Policy Improvements and Runtime Benchmarks
 
@@ -124,7 +125,7 @@ For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch prov
 .venv/bin/python -m trinkle optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
 ```
 
-Trinkle saves the selected policy, decisions and independent audit in `output/trinkle/`.
+Trinkle saves the policy, decisions and paired scores in `output/trinkle/`. When comparing agents, [defer the test](docs/feedback.md#selection-and-evidence) with `--defer-test` until you have chosen a run on validation results.
 
 [OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
 
@@ -146,8 +147,10 @@ Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice p
 
 ## Limitations and Future Work
 
+[Future development spec](docs/future-development.md) · Evaluation, simulator adapters and scaling beyond one machine.
+
 1. **Generalization to Real Robots**<br>
-   We've tested a narrow range of disturbances. Both failed spins began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
+   We've tested a narrow range of disturbances. In both experiments, every failed spin began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
 
 2. **Measuring Online Learning Efficiency**<br>
    Now that the agent can test its own edits, I want to measure how many trials and how much time it takes to improve a policy. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
@@ -183,6 +186,7 @@ Li, J. (2026). *Trinkle: A general framework for heuristic learning* (Version 0.
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
 [mujoco]: https://github.com/google-deepmind/mujoco
+[validation-v2]: https://github.com/CoreSheep/trinkle/releases/tag/validation-v2
 [videos]: https://github.com/CoreSheep/trinkle/releases/tag/m4-demos-v1
 [reel]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/all-seven.mp4
 [01]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/01-spell-jepa.mp4

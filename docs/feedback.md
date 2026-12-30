@@ -231,11 +231,32 @@ agent = api_agent("kimi", "kimi-k3.1-pro", max_tokens=8192)
 
 ## Selection and evidence
 
-1. **Develop.** Score the starting policy on `--trials` cases. The agent gets the task contract, current policy, aggregate results, up to four development examples with explicitly allowed metrics, and the last two attempts. Only allow metrics safe to share with your provider.
-2. **Confirm.** Keep every previous pass and improve pass count or, at equal count, mean score. A candidate must meet this rule twice, first on the same development cases and then on a new paired batch. Invalid edits and regressions leave `best.json` or `best.py` unchanged.
-3. **Audit.** Freeze the selected file and record its SHA-256 before scoring both policies on `--audit` independent cases. No further edits use these results. `--seed` reproduces development and confirmation draws only.
+Compare agents on the same validation cases. Run the independent test once, after choosing a run. This example uses a local coach and needs no credentials.
 
-Inspect `plan.json`, `baseline.json`, the candidate files and `events.jsonl` for selection. `freeze.json`, `audit.json` and `summary.json` record the final comparison. Invalid actions in the audit count as failed trials and make the mean score unavailable. Use the saved seeds with `eval` to replay it. Small audits check the workflow. Use a larger independent evaluation for claims about generalization.
+```sh
+python -m trinkle optimize examples.catch:task --agent examples.catch:coach \
+  --rounds 2 --seed 15 --train-size 12 --validation-size 8 --test-size 32 \
+  --defer-test --out output/catch-selection
+# Inspect summary.json. Run the next command only for your chosen experiment.
+python -m trinkle test examples.catch:task --run output/catch-selection
+```
+
+| Stage | Cases | What uses the results |
+|---|---|---|
+| Training | `--train-size` (default 4), reused across rounds | The agent sees aggregate scores, up to four examples with allowed metrics and the last two attempts. |
+| Confirmation | A fresh `--validation-size` batch per proposal (default 4) | A training win must also beat the incumbent on this batch. The agent can infer acceptance but receives no confirmation scores or seeds. |
+| Validation | One more `--validation-size` batch | Compare the initial and frozen policies. Hold the seed, task and validation size fixed across runs for a common comparison. |
+| Test | `--test-size` (default 8), drawn after selection | Compare the chosen run with its own baseline once. No model is called. |
+
+An edit must keep all previous passes on each paired batch and increase pass count or, at equal count, mean score. A rejected or invalid edit leaves the incumbent intact. Validation and test scores never change that choice. Invalid actions in either final comparison count as failures and make the corresponding mean unavailable.
+
+By default, the test follows validation immediately. In Python, use `optimize(..., defer_test=True)` and later `from trinkle import run_test` and `run_test(task, out=...)`. The legacy `--trials` sets both training and validation batch sizes unless you override `--validation-size`. The legacy `--audit` is an alias for `--test-size`.
+
+**Avoid leakage.** Each stage uses a separate seed range. For tasks where two IDs can produce the same scene, provide a deterministic `Task(case_group=...)` function that maps a seed to a hashable scenario ID, such as a layout family. Trinkle rejects repeated groups within a run and stops if it cannot sample enough. Without that function only seed IDs are distinct. Keep evaluation criteria and grouping fixed. A test used to guide edits becomes development data.
+
+**Inspect the evidence.** `plan.json` records training (`development`), confirmation and validation IDs. `events.jsonl` records decisions. `selection.json` pins the plan and policy files before validation. `summary.json` reports paired passes, gains and losses with `test` set to null until testing. `freeze.json` reserves the random test IDs once per run directory, independently of `--seed`. `audit.json` stores the detailed test. The summary retains `baseline_audit` and `audit` for older readers.
+
+The guard checks file hashes and the task declaration. It cannot detect changed simulator or scorer implementations or prevent testing a copy of the directory. Keep code and dependencies fixed. If a test stops after reservation, keep the interrupted record. Automatic resume is outside this version.
 
 ## Headless Linux
 
