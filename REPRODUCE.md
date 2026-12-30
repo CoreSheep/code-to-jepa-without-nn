@@ -4,7 +4,7 @@
 
 ## Fresh test
 
-We froze the [controllers](https://github.com/CoreSheep/trinkle/commit/2cf86fbd8cba87e47916f94211f8d6234d8c184d), then committed the [protocol and 1,000 random seeds](https://github.com/CoreSheep/trinkle/commit/7ba3fa9dddc934ecfcdc81d759775f0946c1ae28) before scoring. Each seed has one result in [the log](validation/holdout.jsonl), including failures. The draw excludes development seeds and the [earlier evaluation](validation/results.json). The policies receive no seed or test records.
+We froze the [controllers](https://github.com/CoreSheep/trinkle/commit/d5a130b8122efcd2db8a95d920482651bb9125f3), then committed the [protocol and 1,000 random seeds](https://github.com/CoreSheep/trinkle/commit/41bc1ebd2dd718764af2edc54fa016e0066bf3bf) before scoring. Each seed has one result in [the log](validation/holdout.jsonl), including failures. The draw excludes development seeds and the [earlier evaluation](validation/results.json). The policies receive no seed or test records.
 
 | Task | Standard starts | Shifted starts |
 |---|---|---|
@@ -23,6 +23,26 @@ The log records actual starting offsets in mm, or paddle center in pixels for At
 **Four failures.** Two standard Atari runs timed out at 107/108 bricks. Two shifted pen trials failed at +3.933 and +3.962 mm. All four remain in the denominators.
 
 The tests cover these simulation settings. Camera changes, arbitrary layouts and physical robots remain untested. Once a test informs a policy change, draw a new split for the next evaluation.
+
+## Second independent draw
+
+[Download the validation-v2 results](https://github.com/CoreSheep/trinkle/releases/tag/validation-v2) and extract the ZIP at the repository root. Check out the matching tag for this verifier. The original replay matches all 1,000 entries byte for byte. The second sample used the same controllers and schedule on disjoint seeds. Its plan was saved and hashed locally before scoring.
+
+```sh
+d=trinkle-validation-v2
+(cd "$d" && shasum -a 256 -c SHA256SUMS)
+python3 verify.py --replay "$d/replay.jsonl" --fresh "$d/fresh-plan.json" "$d/fresh.jsonl"
+```
+
+The new sample passed 698/700 standard and 295/300 shifted cases. All four failed pen starts were between +3.92 and +3.99 mm. Three Atari runs timed out at 106 or 107 bricks. This measures sensitivity to the sampled starts with frozen policies. It does not measure the effect of automated optimization.
+
+To exercise the [selection and test workflow](docs/feedback.md#selection-and-evidence) separately after setup, use the following offline check.
+
+```sh
+.venv/bin/python -m validation.split_check --workers 4 --out output/split-check
+```
+
+Each task receives a fixed rule edit, five training cases, four reserved confirmation cases, four validation cases and ten test cases. The check freezes all seven selections before testing any. Its test seeds change on every run. Only the pen edit was accepted in the released check. Its mean score fell on the four validation cases and rose on the ten test cases. Pass counts stayed the same. These small batches check the workflow and cannot establish a performance gain.
 
 ## Run locally
 
@@ -45,16 +65,43 @@ For another random draw with the frozen policies, use a new pair of filenames. S
 .venv/bin/python -m validation.holdout --plan output/new.json --out output/new.jsonl
 ```
 
+### Check the framework extensions together
+
+Run from a checkout with the simulation setup above. These checks use no provider credentials. Use new output paths for every run.
+
+```sh
+.venv/bin/python -m unittest discover -s tests -p test_framework_integration.py -v
+.venv/bin/python -m trinkle eval examples.cartpole:task --seeds 150020,150021 --workers 2
+.venv/bin/python -m trinkle optimize examples.level_design:task --agent examples.level_design:coach \
+  --rounds 2 --seed 19 --train-size 16 --validation-size 16 --test-size 32 \
+  --defer-test --out output/tutorial
+.venv/bin/python -m trinkle test examples.level_design:task --run output/tutorial
+```
+
+The [integration tests](tests/test_framework_integration.py) compare parallel and serial CartPole episodes, including deliberate failures. They also replay both policies from the frozen level-design test and compare every trial. The [worker benchmark](docs/batch.md#worker-scaling-on-apple-m4-pro) measures local timing separately.
+
+For full local coverage, run Docker and install the optional dependencies below after `./setup.sh`. The SDK tests use local endpoints. No paid calls are required. Check the [headless image](docs/feedback.md#headless-linux) with networking disabled. The [three game experiments](docs/game-evaluation.md) have a separate archive and replay command.
+
+```sh
+uv pip install --python .venv/bin/python 'pettingzoo[classic]==1.28.0' -e '.[openai-sdk,claude-sdk]'
+docker pull python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+TRINKLE_TEST_DOCKER=1 .venv/bin/python -m unittest discover -s tests -v
+docker build -t trinkle:review .
+docker run --rm --network none trinkle:review eval examples.cartpole:task --seeds 150020,150021 --workers 2
+```
+
 ### Demos and earlier comparisons
 
 The [videos](https://github.com/CoreSheep/trinkle/releases/tag/m4-demos-v1) use seed 40100, 4× playback and a 0.25× pen replay. The Atari overlay reports the original 99/100 test. The fresh standard test scored 98/100 on different seeds. [Source sizes](validation/policy_sizes.py) include comments, whitespace and shared helpers, excluding simulation, rendering, scoring and dependencies. The total counts shared code once.
+
+The history cleanup changed commit IDs while preserving their file trees. The older pen controller now lives at `4bd77ba` (formerly `9f7381a`). The results archive includes a commit map.
 
 The [paddle comparison](validation/aim-comparison.json) holds prediction and braking fixed. The [pen comparison](validation/results.json) uses the same offsets for both revisions. [Timings](validation/timing.json) include launch, simulation and scoring over five runs per command. Code changes happen between runs. We did not measure online learning or training speed.
 
 ```sh
 ./run.sh penspin --video --thumb-view
 ./run.sh all --seed 40100 --reactive --video
-git show 9f7381a:penspin.py > output/previous.py
+git show 4bd77ba:penspin.py > output/previous.py
 .venv/bin/python -m validation.validate output/previous.py output/original-test
 .venv/bin/python -m validation.compare_aim
 ```

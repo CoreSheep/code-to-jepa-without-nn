@@ -4,11 +4,13 @@
 
 Coding agents use feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
 
-[**Watch the 84-second demo**][reel] · [4K downloads][videos] · [Trial log](validation/holdout.jsonl) · [Reproduce the results](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
+[**84-second reel**][reel] · [4K downloads][videos] · [Three new games](#three-game-policy-experiments) · [Trial log](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
 
-Our policies passed **996 of 1,000 held-out trials** across six MuJoCo tasks and Atari Breakout. They use **16.47 KiB of code** and run without neural networks or gradient descent.
+Six MuJoCo tasks and Atari Breakout share **16.47 KiB of policy code**. The policies passed **996/1,000** original trials and **[993/1,000 on a new draw][validation-v2]** without neural networks or gradient descent.
 
-[![Robot arms spelling JEPA, a five-finger pen spin and an Atari brick clear](docs/preview.webp)][videos]
+[<img src="docs/demos/01-spell-jepa.webp" width="25%" alt="01 · Spell JEPA">][01][<img src="docs/demos/02-restore-j.webp" width="25%" alt="02 · Restore J after a disturbance">][02][<img src="docs/demos/03-turn-cube.webp" width="25%" alt="03 · Turn a cube layer">][03][<img src="docs/demos/04-pens-in-cup.webp" width="25%" alt="04 · Place two pens in a cup">][04]
+[<img src="docs/demos/05-dock-earbud.webp" width="33.33%" alt="05 · Dock an earbud and close the case">][05][<img src="docs/demos/06-pen-spin.webp" width="33.33%" alt="06 · Spin and catch a pen">][06][<img src="docs/demos/07-atari.webp" width="33.33%" alt="07 · Clear 108 Atari bricks">][07]
+[<img src="docs/demos/08-orchard.webp" width="33.33%" alt="08 · Merge fruit tiles in Orchard">][08][<img src="docs/demos/09-mosaic.webp" width="33.33%" alt="09 · Clear rows in Mosaic">][09][<img src="docs/demos/10-slingshot.webp" width="33.33%" alt="10 · Aim and catch in Slingshot">][10]
 
 ## Architecture Design
 
@@ -16,7 +18,7 @@ Run Trinkle and your simulator locally or on a [cloud VM](docs/feedback.md#headl
 
 ![Trinkle runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
 
-The [automated loop](docs/feedback.md#selection-and-evidence) accepts an edit only if it improves results on both development and fresh confirmation cases while preserving every previous pass. The model never sees the final audit.
+The [automated loop](docs/feedback.md#selection-and-evidence) requires an edit to improve both training and fresh confirmation results while preserving every pass in those comparisons. Compare frozen policies on validation cases, then test the chosen run once. Only training metrics go back to the agent.
 
 For the seven demos, I guided the edits in chat.
 
@@ -37,7 +39,19 @@ Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 
 [Shifted starts](REPRODUCE.md#fresh-test) move objects farther from their usual positions or vary the paddle position. The demos use a separate seed.
 
-We froze the policies and [committed 1,000 fresh seeds](validation/plan.json) before scoring. The [trial log](validation/holdout.jsonl) records two failed pen spins and two Atari timeouts with one brick left.
+The table shows the [original experiment](validation/plan.json). Replaying it reproduced [every trial](validation/holdout.jsonl), including four failures. On [1,000 new seeds][validation-v2], the same policies passed 698/700 standard and 295/300 shifted trials. Four shifted pen spins failed and three Atari runs timed out.
+
+## Three Game Policy Experiments
+
+We compared the previous winners with revised rules on **900 new games**. The selected policies passed **895/900** cases, up from **881/900** on the same starts. These games are separate from the seven tasks above.
+
+| Game | Goal | Previous | Selected | Demo |
+|---|---|---:|---:|---|
+| [08 Orchard](validation/arcade/orchard.json) | Merge tiles to reach 384 in 160 moves | 289/300 | **296/300** | [MP4][08] |
+| [09 Mosaic](validation/arcade/mosaic.json) | Clear 22 rows and finish 60 drops | 292/300 | **299/300** | [MP4][09] |
+| [10 Slingshot](validation/arcade/slingshot.json) | Hit six targets and catch seven returns | 300/300 | **300/300** | [MP4][10] |
+
+Each game used 128 training and 128 validation cases. We froze all three policies before drawing the tests. The revised rules won 18 previously lost games and lost four previously won games. [Run the experiment](docs/game-evaluation.md) · [Videos, policies and trial logs][arcade]
 
 ## Policy Improvements and Runtime Benchmarks
 
@@ -94,6 +108,10 @@ python3 verify.py                  # Check the recorded results offline
 .venv/bin/python -m trinkle eval penspin --seeds 40100,40101
 ```
 
+To [evaluate a batch in parallel](docs/batch.md), add `--workers 4` to `eval`. The same option works for [selection and testing](docs/parallel-selection.md). If a frozen test stops, [resume the original draw](docs/resume.md) with `test --resume`.
+
+Try [CartPole with Gymnasium](docs/gymnasium.md), [turn-based play with PettingZoo](docs/pettingzoo.md) or [level design with an offline coach](docs/level-design.md).
+
 ### Choose a Model
 
 Choose a model your account can access and set the API key for that row. These flags call the hosted APIs directly. You can also use an [agent SDK](#agent-sdks) or [CLI](docs/feedback.md#models-and-agents).
@@ -124,7 +142,7 @@ For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch prov
 .venv/bin/python -m trinkle optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
 ```
 
-Trinkle saves the selected policy, decisions and independent audit in `output/trinkle/`.
+Trinkle saves the policy, decisions and paired scores in `output/trinkle/`. When comparing agents, [defer the test](docs/feedback.md#selection-and-evidence) with `--defer-test` until you have chosen a run on validation results.
 
 [OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
 
@@ -146,8 +164,10 @@ Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice p
 
 ## Limitations and Future Work
 
+[Future development spec](docs/future-development.md) · Evaluation, simulator adapters and scaling beyond one machine.
+
 1. **Generalization to Real Robots**<br>
-   We've tested a narrow range of disturbances. Both failed spins began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
+   We've tested a narrow range of disturbances. In both experiments, every failed spin began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
 
 2. **Measuring Online Learning Efficiency**<br>
    Now that the agent can test its own edits, I want to measure how many trials and how much time it takes to improve a policy. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
@@ -183,6 +203,7 @@ Li, J. (2026). *Trinkle: A general framework for heuristic learning* (Version 0.
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
 [mujoco]: https://github.com/google-deepmind/mujoco
+[validation-v2]: https://github.com/CoreSheep/trinkle/releases/tag/validation-v2
 [videos]: https://github.com/CoreSheep/trinkle/releases/tag/m4-demos-v1
 [reel]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/all-seven.mp4
 [01]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/01-spell-jepa.mp4
@@ -192,6 +213,10 @@ Li, J. (2026). *Trinkle: A general framework for heuristic learning* (Version 0.
 [05]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/05-dock-earbud.mp4
 [06]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/06-pen-spin.mp4
 [07]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/07-atari.mp4
+[arcade]: https://github.com/CoreSheep/trinkle/releases/tag/arcade-v1
+[08]: https://github.com/CoreSheep/trinkle/releases/download/arcade-v1/08-orchard.mp4
+[09]: https://github.com/CoreSheep/trinkle/releases/download/arcade-v1/09-mosaic.mp4
+[10]: https://github.com/CoreSheep/trinkle/releases/download/arcade-v1/10-slingshot.mp4
 
 ---
 

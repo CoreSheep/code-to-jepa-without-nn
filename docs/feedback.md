@@ -231,11 +231,32 @@ agent = api_agent("kimi", "kimi-k3.1-pro", max_tokens=8192)
 
 ## Selection and evidence
 
-1. **Develop.** Score the starting policy on `--trials` cases. The agent gets the task contract, current policy, aggregate results, up to four development examples with explicitly allowed metrics, and the last two attempts. Only allow metrics safe to share with your provider.
-2. **Confirm.** Keep every previous pass and improve pass count or, at equal count, mean score. A candidate must meet this rule twice, first on the same development cases and then on a new paired batch. Invalid edits and regressions leave `best.json` or `best.py` unchanged.
-3. **Audit.** Freeze the selected file and record its SHA-256 before scoring both policies on `--audit` independent cases. No further edits use these results. `--seed` reproduces development and confirmation draws only.
+Compare agents on the same validation cases. Run the independent test once, after choosing a run. This example uses a local coach and needs no credentials.
 
-Inspect `plan.json`, `baseline.json`, the candidate files and `events.jsonl` for selection. `freeze.json`, `audit.json` and `summary.json` record the final comparison. Invalid actions in the audit count as failed trials and make the mean score unavailable. Use the saved seeds with `eval` to replay it. Small audits check the workflow. Use a larger independent evaluation for claims about generalization.
+```sh
+python -m trinkle optimize examples.catch:task --agent examples.catch:coach \
+  --rounds 2 --seed 15 --train-size 12 --validation-size 8 --test-size 32 \
+  --defer-test --out output/catch-selection
+# Inspect summary.json. Run the next command only for your chosen experiment.
+python -m trinkle test examples.catch:task --run output/catch-selection
+```
+
+| Stage | Cases | What uses the results |
+|---|---|---|
+| Training | `--train-size` (default 4), reused across rounds | The agent sees aggregate scores, up to four examples with allowed metrics and the last two attempts. |
+| Confirmation | A fresh `--validation-size` batch per proposal (default 4) | A training win must also beat the incumbent on this batch. The agent can infer acceptance but receives no confirmation scores or seeds. |
+| Validation | One more `--validation-size` batch | Compare the initial and frozen policies. Hold the seed, task and validation size fixed across runs for a common comparison. |
+| Test | `--test-size` (default 8), drawn after selection | Compare the chosen run with its own baseline once. No model is called. |
+
+An edit must keep all previous passes on each paired batch and increase pass count or, at equal count, mean score. A rejected or invalid edit leaves the incumbent intact. Validation and test scores never change that choice. Invalid actions in either final comparison count as failures and make the corresponding mean unavailable.
+
+By default, the test follows validation immediately. In Python, use `optimize(..., defer_test=True)` and later `from trinkle import run_test` and `run_test(task, out=...)`. The legacy `--trials` sets both training and validation batch sizes unless you override `--validation-size`. The legacy `--audit` is an alias for `--test-size`.
+
+**Avoid leakage.** Each stage uses a separate seed range. For tasks where two IDs can produce the same scene, provide a deterministic `Task(case_group=...)` function that maps a seed to a hashable scenario ID, such as a layout family. Trinkle rejects repeated groups within a run and stops if it cannot sample enough. Without that function only seed IDs are distinct. Keep evaluation criteria and grouping fixed. A test used to guide edits becomes development data.
+
+**Inspect the evidence.** `plan.json` records training (`development`), confirmation and validation IDs. `events.jsonl` records decisions. `selection.json` pins the plan and policy files before validation. `summary.json` reports paired passes, gains and losses with `test` set to null until testing. `freeze.json` reserves the random test IDs once per run directory, independently of `--seed`. `audit.json` stores the detailed test. The summary retains `baseline_audit` and `audit` for older readers.
+
+[Run independent cases in parallel](parallel-selection.md) with `--workers`. After an interruption, [resume the reserved test](resume.md) with `test --resume`. Trinkle checks file hashes and the task declaration. Keep the run directory, code and dependencies intact. The checks cannot detect undeclared simulator or scorer changes or prevent testing a copy of the directory.
 
 ## Headless Linux
 
@@ -248,3 +269,18 @@ docker run --rm --network none trinkle eval atari --seeds 40100
 ```
 
 For remote optimization, inject the provider variable at runtime using your cloud secret manager and persist `/app/output` on a volume writable by UID 65534. The image excludes the checkout's secrets, test logs and scene assets. For tasks 01–05, supply the prepared `sim/` directory at `/app/sim` read-only. For complete Python policies, run the orchestrator directly on a Docker-capable VM. Keep the Docker socket out of containers.
+
+### Pin a custom task revision
+
+Use a revision when a simulator, scorer, grouping rule or dataset could change before a deferred test. For example, publish a manifest of code, dependency and scene hashes with your task and recompute it whenever those inputs change.
+
+```python
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+
+manifest = Path(__file__).with_name("experiment-manifest.json")
+task = replace(task, revision=sha256(manifest.read_bytes()).hexdigest())
+```
+
+Trinkle records the revision in the frozen plan and checks it before reserving test cases. The agent does not receive this field. Authors control what the revision covers. An unchanged label cannot detect changes to files outside the manifest.

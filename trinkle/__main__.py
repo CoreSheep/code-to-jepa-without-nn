@@ -7,8 +7,9 @@ import uuid
 from importlib import import_module
 from pathlib import Path
 
-from . import InvalidPolicy, evaluate, optimize
+from . import InvalidPolicy, optimize, run_test
 from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
+from .batch import MAX_WORKERS, evaluate_batch
 from .sdk import DEFAULT_RETRIES, SDKS, sdk_agent
 from .tasks import BUILTINS, load, title
 
@@ -20,6 +21,31 @@ def parser():
     )
     commands = cli.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="List built-in tasks without loading simulators.")
+
+    def add_workers(command):
+        command.add_argument(
+            "--workers",
+            type=int,
+            default=1,
+            help=f"Local processes for independent rule evaluations (1–{MAX_WORKERS}, default 1)",
+        )
+
+    test = commands.add_parser("test", help="Test a frozen run once without an agent.")
+    add_workers(test)
+    test.add_argument(
+        "task", help="Same built-in name or trusted module:task used for optimization"
+    )
+    test.add_argument(
+        "--run",
+        required=True,
+        type=Path,
+        help="Directory produced by optimize --defer-test",
+    )
+    test.add_argument(
+        "--resume",
+        action="store_true",
+        help="Finish an interrupted test using its original draw.",
+    )
     for name, description in (
         ("init", "Print a task's baseline policy."),
         ("eval", "Score a policy on explicit cases without an agent."),
@@ -44,6 +70,8 @@ def parser():
             cmd.add_argument(
                 "--seeds", default="40100", help="Comma-separated integer case IDs"
             )
+        if name in ("eval", "optimize"):
+            add_workers(cmd)
         if name == "optimize":
             choices = ", ".join((*PROVIDERS, *SDKS, *CUSTOM, *HARNESSES))
             cmd.add_argument(
@@ -70,17 +98,41 @@ def parser():
             cmd.add_argument(
                 "--seed",
                 type=int,
-                help="Reproduce development and confirmation draws only",
+                help="Reproduce training and validation cases only",
             )
-            cmd.add_argument(
+            train = cmd.add_mutually_exclusive_group()
+            train.add_argument(
+                "--train-size",
+                type=int,
+                help="Training cases for policy feedback (default 4)",
+            )
+            train.add_argument(
                 "--trials",
                 type=int,
-                default=4,
-                help="Cases per development or confirmation batch",
+                help="Legacy size for training and validation batches",
+            )
+            cmd.add_argument(
+                "--validation-size",
+                type=int,
+                help="Cases per confirmation round and for final validation (default 4 or --trials)",
             )
             cmd.add_argument("--rounds", type=int, default=3)
+            test_size = cmd.add_mutually_exclusive_group()
+            test_size.add_argument(
+                "--test-size",
+                type=int,
+                help="Paired test cases after freezing (default 8)",
+            )
+            test_size.add_argument(
+                "--audit",
+                dest="test_size",
+                type=int,
+                help="Legacy name for --test-size",
+            )
             cmd.add_argument(
-                "--audit", type=int, default=8, help="Fresh cases after freezing"
+                "--defer-test",
+                action="store_true",
+                help="Stop after validation. Run 'test' only on the chosen run.",
             )
     return cli
 
@@ -129,7 +181,6 @@ def main():
             print(f"{number}  {name:10}  {label:36}  {group}")
         return
     try:
-        task = load(args.task)
         policy = None
         if getattr(args, "policy", None):
             if args.policy.suffix not in (".py", ".json"):
@@ -143,26 +194,36 @@ def main():
             out = args.out or Path("output/trinkle") / uuid.uuid4().hex[:12]
             print(f"Experiment: {out}", file=sys.stderr)
             result = optimize(
-                task,
+                args.task,
                 agent,
+                workers=args.workers,
                 out=out,
                 rounds=args.rounds,
                 trials=args.trials,
-                audit=args.audit,
+                train_size=args.train_size,
+                validation_size=args.validation_size,
+                test_size=args.test_size,
+                defer_test=args.defer_test,
                 seed=args.seed,
                 initial=policy,
                 python=args.python or isinstance(policy, str),
             )
+        elif args.action == "test":
+            result = run_test(
+                args.task, out=args.run, workers=args.workers, resume=args.resume
+            )
         elif args.action == "eval":
-            result = evaluate(task, map(int, args.seeds.split(",")), policy).data()
+            result = evaluate_batch(
+                args.task, map(int, args.seeds.split(",")), policy, workers=args.workers
+            ).data()
         else:
-            result = task.baseline(args.python)
+            result = load(args.task).baseline(args.python)
         text = (
             result
             if isinstance(result, str)
             else json.dumps(result, indent=2, allow_nan=False) + "\n"
         )
-        if args.out and args.action != "optimize":
+        if args.action in ("init", "eval") and args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             with args.out.open("x", encoding="utf-8") as f:
                 f.write(text)

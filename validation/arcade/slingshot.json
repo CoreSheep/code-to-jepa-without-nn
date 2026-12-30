@@ -1,0 +1,4 @@
+{
+  "aim": "(20 - target_x - launcher_x if target_x + launcher_x < 960 else 1900 - target_x - launcher_x) * 900 / (840 + vertical_speed)",
+  "catch_x": "950 - abs((x - 10 + vx * (840 - vy) / 900) % 1880 - 940)"
+}

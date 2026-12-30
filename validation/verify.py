@@ -75,6 +75,33 @@ def recount(rows):
     return results
 
 
+def check_fresh(plan, rows, archived):
+    """Match the original task schedule without reusing the archived test."""
+    if plan["signature"] != published():
+        raise ValueError("Fresh draw uses a different simulator or controller")
+    seeds = plan["seeds"]
+    if (
+        len(seeds) != len(archived)
+        or len(set(seeds)) != len(archived)
+        or any(
+            type(s) is not int or not 2_050_000_000 <= s < 2_147_483_647 for s in seeds
+        )
+    ):
+        raise ValueError("Expected distinct seeds in the reserved holdout range")
+    if set(seeds).intersection(r["seed"] for r in archived):
+        raise ValueError("Seed reused from the published test")
+    if [(r["task"], r["group"], r["seed"]) for r in rows] != [
+        (r["task"], r["group"], s) for r, s in zip(archived, seeds, strict=True)
+    ]:
+        raise ValueError("Fresh log does not match the planned schedule")
+    prior = {(r["task"], tuple(r["start"])) for r in archived}
+    if any(
+        r["task"] != "atari" and (r["task"], tuple(r["start"])) in prior for r in rows
+    ):
+        raise ValueError("Robot start reused from the published test")
+    return recount(rows)
+
+
 def compare_replay(original: bytes, replay: bytes):
     """Compare every logged field, including failed trials and their order."""
     pairs = zip_longest(
@@ -92,6 +119,13 @@ def main():
         type=Path,
         help="Compare a new run of the published plan byte for byte",
     )
+    parser.add_argument(
+        "--fresh",
+        type=Path,
+        nargs=2,
+        metavar=("PLAN", "LOG"),
+        help="Verify and recount a separate seven-task draw with new seeds",
+    )
     args = parser.parse_args()
     if hashlib.sha256((DATA / "plan.json").read_bytes()).hexdigest() != PLAN_SHA:
         raise ValueError("The published test plan changed")
@@ -105,6 +139,15 @@ def main():
         print(f"Replay matches all {len(rows):,} published trials byte for byte.")
     for (task, group), (passed, n) in recount(rows).items():
         print(f"{task:10} {group:8} {passed:3}/{n}")
+    if args.fresh:
+        plan, log = args.fresh
+        fresh = [json.loads(row) for row in log.read_bytes().splitlines()]
+        counts = check_fresh(json.loads(plan.read_bytes()), fresh, rows)
+        print(
+            f"Fresh test on disjoint seeds: {sum(r['passed'] for r in fresh)}/{len(fresh)}"
+        )
+        for (task, group), (passed, n) in counts.items():
+            print(f"{task:10} {group:8} {passed:3}/{n}")
     timing = load("timing.json")
     for name in ("pen", "atari", "suite"):
         times = timing[name]

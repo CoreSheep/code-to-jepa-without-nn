@@ -87,7 +87,7 @@ class AgentSDKs(unittest.TestCase):
         result = optimize(task, agent, out=out, rounds=1, trials=6, audit=5, seed=15)
         self.assertEqual(result["decisions"], ["accept"])
         self.assertEqual(result["audit"]["passes"], 5)
-        self.assertFalse(any(KEY in f.read_text() for f in out.iterdir()))
+        self.assertFalse(any(KEY.encode() in f.read_bytes() for f in out.iterdir()))
 
     @unittest.skipUnless(find_spec("agents"), "Install the openai-sdk extra")
     def test_openai_agents_runner(self):

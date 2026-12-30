@@ -85,6 +85,32 @@ class HeldOutTrials(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 draw(plan)
 
+    def test_fresh_comparison_rejects_reuse_and_unscheduled_cases(self):
+        from validation.evidence import published
+        from validation.verify import check_fresh
+
+        archived = set(self.plan["seeds"])
+        seeds = [s for s in range(2_050_000_000, 2_050_002_000) if s not in archived]
+        plan = {"seeds": seeds[:1000], "signature": published()}
+        # Construct a second log with the original pass flags and distinct positions.
+        rows = []
+        for r, seed in zip(self.rows, plan["seeds"], strict=True):
+            start = list(r["start"])
+            if r["task"] != "atari":
+                start[0] += 1e-10
+            rows.append(dict(r, seed=seed, start=start))
+        self.assertEqual(check_fresh(plan, rows, self.rows), recount(self.rows))
+        with self.assertRaisesRegex(ValueError, "Seed reused"):
+            check_fresh(dict(plan, seeds=self.plan["seeds"]), rows, self.rows)
+        with self.assertRaisesRegex(ValueError, "start reused"):
+            check_fresh(
+                plan, [dict(rows[0], start=self.rows[0]["start"]), *rows[1:]], self.rows
+            )
+        with self.assertRaisesRegex(ValueError, "schedule"):
+            check_fresh(plan, rows[::-1], self.rows)
+        with self.assertRaisesRegex(ValueError, "different simulator"):
+            check_fresh(dict(plan, signature={}), rows, self.rows)
+
     def test_positions_follow_seeds(self):
         # Reconstruct the geometry independently of the simulator's reset method.
         # Compare starts with the development, demo and original evaluation seeds.

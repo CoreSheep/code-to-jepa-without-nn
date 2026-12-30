@@ -1,6 +1,8 @@
 **
 !requirements-mac.txt
 !trinkle/*.py
+!trinkle/adapters/*.py
+!trinkle/games/*.py
 !trinkle/tasks/*.py
 !examples/*.py
 !trinkle/tasks/pen/*.py

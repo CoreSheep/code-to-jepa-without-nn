@@ -179,4 +179,4 @@ class RetryTests(unittest.TestCase):
             json.loads((out / "events.jsonl").read_text())["decision"], "accept"
         )
         self.assertFalse((out / "audit.json").exists())
-        self.assertFalse(any(KEY in f.read_text() for f in out.iterdir()))
+        self.assertFalse(any(KEY.encode() in f.read_bytes() for f in out.iterdir()))
