@@ -132,6 +132,23 @@ Each edit must improve both development and fresh confirmation results while pre
 - Google DeepMind · [MuJoCo][mujoco]
 - Junhan Sun · [Five JEPA tasks on X][junhan]
 
+## Citation
+
+Li, J. (2026). *Heuristic learning for robotics and Atari* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/code-to-jepa-without-nn](https://github.com/CoreSheep/code-to-jepa-without-nn)
+
+[BibTeX](docs/citation.bib) · [CSL-JSON](docs/citation.json) · [CITATION.cff](CITATION.cff)
+
+```bibtex
+@software{li2026heuristic,
+  author    = {Li, Jiufeng},
+  title     = {{Heuristic Learning for Robotics and Atari}},
+  year      = {2026},
+  version   = {0.1.0},
+  publisher = {GitHub},
+  url       = {https://github.com/CoreSheep/code-to-jepa-without-nn}
+}
+```
+
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
 [mujoco]: https://github.com/google-deepmind/mujoco

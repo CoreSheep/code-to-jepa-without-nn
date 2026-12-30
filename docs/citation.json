@@ -1,0 +1,12 @@
+[
+  {
+    "id": "li2026heuristic",
+    "type": "software",
+    "author": [{ "family": "Li", "given": "Jiufeng" }],
+    "title": "Heuristic Learning for Robotics and Atari",
+    "issued": { "date-parts": [[2026]] },
+    "version": "0.1.0",
+    "publisher": "GitHub",
+    "URL": "https://github.com/CoreSheep/code-to-jepa-without-nn"
+  }
+]
