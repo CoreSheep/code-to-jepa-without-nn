@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="730" viewBox="0 0 1280 730" role="img" aria-labelledby="title desc">
+  <title id="title">Lenat architecture</title>
+  <desc id="desc">The Lenat optimizer and simulator run on a local machine or cloud VM. An agent CLI, SDK or API client sends the policy and simulation feedback to one cloud model. Lenat validates the returned policy on development and fresh confirmation trials. Accept an improvement or keep the current policy and repeat. After the last round, freeze the selected policy for a separate audit.</desc>
+  <defs>
+    <style>
+      text { fill:#2a2923; font-family:Arial,Helvetica,sans-serif }
+      .section { font: 32px Georgia,'Times New Roman',serif; letter-spacing:-.8px }
+      .meta { font: bold 16px 'Courier New',monospace; letter-spacing:1.6px }
+      .label { font-size:22px; font-weight:600; letter-spacing:-.5px }
+      .detail { font-size:19px; fill:#58564f }
+      .edge { font-size:18px; font-weight:500; fill:#33322b }
+      .ink { stroke:#292923; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; fill:none }
+      .flow { stroke:#373830; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; fill:none; marker-end:url(#arrow) }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 10 10">
+      <path d="M1 1L8 5L1 9" fill="none" stroke="#373830" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1L1-1M0 5L5 0M4 6L6 4" stroke="#3b3e33" stroke-width="1.15"/>
+    </pattern>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#556d64"/>
+    </pattern>
+    <g id="card">
+      <rect x="5" y="6" width="212" height="166" rx="14" fill="url(#hatch)" opacity=".55"/>
+      <rect width="212" height="166" rx="14" fill="#fffdf8" stroke="#454338" stroke-width="1.7"/>
+    </g>
+    <clipPath id="frame"><rect width="1280" height="730" rx="18"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <path d="M0 0H1280V730H0Z" fill="#faf8f1"/>
+    <path d="M894 0H1280V593H894Z" fill="#e6eee8"/>
+    <path d="M0 593H1280V730H0Z" fill="#f3efe5"/>
+    <path d="M894 91V593" stroke="#98a89f" stroke-width="1.6" stroke-dasharray="6 7"/>
+    <path d="M0 91H1280M0 593H1280" stroke="#c7c5b9" stroke-width="1.5"/>
+  </g>
+
+  <text class="section" x="42" y="58">Lenat runtime</text>
+  <text class="meta" x="851" y="53" text-anchor="end">LOCAL / CLOUD</text>
+  <text class="section" x="929" y="58">Model inference</text>
+  <text class="meta" x="1243" y="53" text-anchor="end">CLOUD</text>
+
+  <!-- Run the incumbent policy and send only the permitted feedback. -->
+  <use href="#card" x="42" y="139"/>
+  <use href="#card" x="307" y="139"/>
+  <use href="#card" x="572" y="139"/>
+  <g text-anchor="middle">
+    <text class="label" x="148" y="253">Optimizer</text>
+    <text class="detail" x="148" y="281">Best policy</text>
+    <text class="label" x="413" y="253">Simulator</text>
+    <text class="detail" x="413" y="281">Run and score</text>
+    <text class="label" x="678" y="253">Agent interface</text>
+    <text class="detail" x="678" y="281">CLI / SDK / API</text>
+  </g>
+  <g class="ink" transform="translate(148 190)">
+    <path d="M-31-15L19-24L27 25L-23 32Z" fill="#e8ad94"/>
+    <path d="M-24-26L27-22L23 27L-28 23Z" fill="#fffaf0"/>
+    <path d="M-14-12L15-10M-16 13L4 15"/>
+    <path d="M-8-5L-15 0L-9 6M8-4L15 2L8 7M3-6L-3 8" stroke="#ac4e31" stroke-width="3"/>
+    <path d="M34-19L40-24M36-11L44-12M28-28L30-35"/>
+  </g>
+  <g class="ink" transform="translate(413 190)">
+    <path d="M-43 30H43M-37 29L-34 18H-11L-8 29" fill="url(#hatch)"/>
+    <path d="M-28 18L-21-19L-10-17L-17 18Z" fill="#e39a77"/>
+    <path d="M-16-26L21-15L18-4L-19-13Z" fill="#fffaf0"/>
+    <circle cx="-16" cy="-19" r="8" fill="#f3c1a8"/>
+    <circle cx="-16" cy="-19" r="2" fill="#292923"/>
+    <path d="M20-5V1M10 8V1H30V8"/>
+    <circle cx="20" cy="-10" r="6" fill="#e19a79"/>
+    <rect x="13" y="15" width="14" height="14" fill="#9dbbae"/>
+  </g>
+  <g class="ink" transform="translate(678 190)">
+    <rect x="-32" y="-19" width="66" height="47" rx="6" fill="url(#hatch)"/>
+    <rect x="-36" y="-24" width="66" height="47" rx="6" fill="#fffaf0"/>
+    <path d="M-35-12H29"/>
+    <path d="M-29-18H-28M-22-18H-21M-15-18H-14"/>
+    <path d="M-22-3L-13 5L-22 13M-6 13H10" stroke="#ae5034" stroke-width="3.5"/>
+  </g>
+  <path class="flow" d="M261 222H299"/>
+  <path class="flow" d="M526 222H564"/>
+  <path class="flow" d="M792 222H977"/>
+  <path class="flow" d="M977 455H793"/>
+  <g text-anchor="middle">
+    <rect x="815" y="179" width="158" height="31" rx="6" fill="#faf8f1"/>
+    <text class="edge" x="894" y="201">Policy + feedback</text>
+    <rect x="827" y="412" width="134" height="31" rx="6" fill="#faf8f1"/>
+    <text class="edge" x="894" y="434">Revised code</text>
+  </g>
+
+  <!-- One provider handles a proposal. The simulator remains on the host. -->
+  <g transform="translate(1110 222)" class="ink">
+    <ellipse rx="101" ry="73" fill="url(#dots)" opacity=".55" stroke="none"/>
+    <path d="M-55 44C-103 43-107-18-66-25C-57-79 20-84 39-41C79-50 86-17 83-8C117 8 100 48 69 47Z" fill="#fcfbf5"/>
+    <path d="M-63-25Q-47-24-42-13M40-41Q48-28 46-19M83-8Q72-11 65-6"/>
+    <path d="M-41 22L-4-25L39 20M-41 22L39 20M-41 22L-3 4L39 20M-4-25L-3 4"/>
+    <circle cx="-4" cy="-25" r="8" fill="#e5906e"/>
+    <circle cx="-41" cy="22" r="7" fill="#aac7bb"/>
+    <circle cx="39" cy="20" r="7" fill="#aac7bb"/>
+    <circle cx="-3" cy="4" r="6" fill="#f7cf8e"/>
+    <path d="M83-47L92-55M90-37L103-40M71-54L74-65"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="label" x="1109" y="350">One model per round</text>
+    <path d="M1013 371H1207" stroke="#92a69a" stroke-width="1.5"/>
+    <text x="1109" y="407" font-size="20">OpenAI · Anthropic</text>
+    <text x="1109" y="439" font-size="20">Gemini · DeepSeek</text>
+    <text x="1109" y="471" font-size="20">Kimi · GLM · MiniMax</text>
+  </g>
+
+  <!-- A rejection retains the incumbent. Both decisions feed the next round. -->
+  <use href="#card" x="572" y="372"/>
+  <g class="ink" transform="translate(678 424)">
+    <path d="M-26-29H12L26-15V29H-26Z" fill="#fdf9f1"/>
+    <path d="M12-28V-15H25" fill="#e5ddcb"/>
+    <path d="M-16-7H-8M-16 9H-8M-12 5V13M0-7H16M0 9H13"/>
+    <path d="M-19-7H-5" stroke="#cd6b4c" stroke-width="3.5"/>
+    <path d="M-18 9H-6M-12 3V15" stroke="#427b68" stroke-width="3.5"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="label" x="678" y="486">Candidate policy</text>
+    <text class="detail" x="678" y="514">Rules or Python</text>
+    <path d="M413 357L527 455L413 553L299 455Z" fill="#f3c5ad" stroke="#493e32" stroke-width="1.8" stroke-linejoin="round"/>
+    <text class="label" x="413" y="448">Validation</text>
+    <text class="detail" x="413" y="476">Two checks</text>
+  </g>
+  <path class="flow" d="M570 455H535"/>
+  <path class="flow" d="M353 409H227Q210 409 210 392V316"/>
+  <path class="flow" d="M353 501H105Q86 501 86 482V316" stroke-dasharray="7 6"/>
+  <g text-anchor="middle">
+    <text x="270" y="394" font-size="19" font-weight="bold" style="fill:#305e50">Accept</text>
+    <text class="edge" x="214" y="485">Reject · keep best</text>
+  </g>
+
+  <!-- No model call or feedback path after freezing. -->
+  <text class="meta" x="43" y="667">AFTER THE LAST ROUND</text>
+  <path d="M319 629V694" stroke="#bbb5a5" stroke-width="1.5"/>
+  <g class="ink" transform="translate(376 660)">
+    <rect x="-15" y="-3" width="30" height="24" rx="4" fill="#ebaf91"/>
+    <path d="M-10-4V-12A10 10 0 0 1 10-12V-4M0 6V12"/>
+  </g>
+  <text x="412" y="668" class="label">Freeze the best policy</text>
+  <path class="flow" d="M666 660H765"/>
+  <g class="ink" transform="translate(823 660)">
+    <rect x="-15" y="-18" width="30" height="39" rx="3" fill="#fffdf8"/>
+    <rect x="-8" y="-22" width="16" height="8" rx="3" fill="#afc7bc"/>
+    <path d="M-8 3L-2 9L9-4" stroke="#386452" stroke-width="3"/>
+  </g>
+  <text class="label" x="860" y="668">Audit on held-out trials</text>
+</svg>

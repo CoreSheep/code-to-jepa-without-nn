@@ -1,0 +1,152 @@
+"""One stateless policy proposal per round via an optional agent SDK."""
+
+import asyncio
+import re
+import tempfile
+from dataclasses import dataclass
+from importlib.util import find_spec
+
+from .agents import PROVIDERS, _credential, _validate_options
+
+SDKS = {
+    "openai-sdk": ("openai", "agents"),
+    "claude-sdk": ("anthropic", "claude_agent_sdk"),
+}
+_ROLE = (
+    "Propose a policy revision from the supplied data. Return only the requested code."
+)
+
+
+@dataclass(frozen=True)
+class SDKAgent:
+    name: str
+    model: str
+    timeout: float
+    max_tokens: int
+
+    @property
+    def label(self):
+        return f"{self.name}/{self.model}"
+
+    def __call__(self, prompt):
+        provider, _ = SDKS[self.name]
+        key = _credential(provider, PROVIDERS[provider].key)
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            pass
+        else:
+            raise RuntimeError(
+                "Run synchronous optimize() in a worker via asyncio.to_thread"
+            )
+        try:
+            text = asyncio.run(self._propose(prompt, key))
+        except TimeoutError:
+            raise RuntimeError(f"{self.name} timed out") from None
+        except Exception as exc:  # noqa: BLE001
+            # SDK exceptions can contain HTTP headers, prompts or raw responses.
+            status = getattr(exc, "status_code", None) or getattr(
+                exc, "api_error_status", None
+            )
+            detail = f"HTTP {status}" if isinstance(status, int) else type(exc).__name__
+            if (
+                self.name == "claude-sdk"
+                and status == 400
+                and "credit balance" in f"{exc} {getattr(exc, 'result', '')}".lower()
+            ):
+                raise RuntimeError(
+                    "claude-sdk failed (HTTP 400). Check your Anthropic API credit balance."
+                ) from None
+            raise RuntimeError(
+                f"{self.name} failed ({detail}). Check the SDK, model and provider access."
+            ) from None
+        if not isinstance(text, str) or not text.strip() or key in text:
+            raise RuntimeError(f"{self.name} returned no usable policy")
+        return text.strip()
+
+    async def _propose(self, prompt, key):
+        async with asyncio.timeout(self.timeout):
+            if self.name == "openai-sdk":
+                return await self._openai(prompt, key)
+            return await self._claude(prompt, key)
+
+    async def _openai(self, prompt, key):
+        from agents import Agent, ModelSettings, OpenAIResponsesModel, RunConfig, Runner
+        from openai import AsyncOpenAI
+
+        async with AsyncOpenAI(
+            api_key=key,
+            base_url=PROVIDERS["openai"].url,
+            timeout=self.timeout,
+            max_retries=0,
+        ) as client:
+            agent = Agent(
+                name="Lenat",
+                instructions=_ROLE,
+                model=OpenAIResponsesModel(model=self.model, openai_client=client),
+                model_settings=ModelSettings(max_tokens=self.max_tokens, store=False),
+                tools=[],
+            )
+            result = await Runner.run(
+                agent,
+                prompt,
+                max_turns=1,
+                run_config=RunConfig(
+                    tracing_disabled=True, trace_include_sensitive_data=False
+                ),
+            )
+            return result.final_output
+
+    async def _claude(self, prompt, key):
+        from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
+
+        with tempfile.TemporaryDirectory(prefix="lenat-claude-") as cwd:
+            options = ClaudeAgentOptions(
+                model=self.model,
+                system_prompt=_ROLE,
+                cwd=cwd,
+                max_turns=1,
+                tools=[],
+                setting_sources=[],
+                strict_mcp_config=True,
+                permission_mode="dontAsk",
+                extra_args={"no-session-persistence": None},
+                env={
+                    "ANTHROPIC_API_KEY": key,
+                    "ANTHROPIC_AUTH_TOKEN": "",
+                    "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
+                    "CLAUDE_CODE_USE_BEDROCK": "0",
+                    "CLAUDE_CODE_USE_VERTEX": "0",
+                    "CLAUDE_CODE_USE_FOUNDRY": "0",
+                    "CLAUDE_CONFIG_DIR": cwd,
+                    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+                    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(self.max_tokens),
+                },
+            )
+            # Drain the stream so the bundled CLI can exit before removing its cwd.
+            result = None
+            async for message in query(prompt=prompt, options=options):
+                if isinstance(message, ResultMessage):
+                    result = message
+            if (
+                result is not None
+                and not result.is_error
+                and result.subtype == "success"
+                and result.stop_reason in (None, "end_turn", "stop_sequence")
+            ):
+                return result.result
+            return None
+
+
+def sdk_agent(name, model, *, timeout=120, max_tokens=2048):
+    """Build a synchronous proposer for lenat.optimize without retaining API keys."""
+    if name not in SDKS:
+        raise ValueError(f"Unknown SDK. Choose from {', '.join(SDKS)}")
+    _validate_options(model, timeout, max_tokens)
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:@/-]*", model):
+        raise ValueError("Invalid SDK model ID")
+    provider, module = SDKS[name]
+    if find_spec(module) is None:
+        raise ValueError(f"Missing SDK. Install the '{name}' extra for Lenat.")
+    _credential(provider, PROVIDERS[provider].key)
+    return SDKAgent(name, model, timeout, max_tokens)

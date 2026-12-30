@@ -40,6 +40,7 @@ PROVIDERS = {
 # Only fixed destinations may read a local key file.
 _KEY_FILES = {
     "openai": "openai.key",
+    "anthropic": "anthropic.key",
     "kimi": "moonshot.key",
     "minimax": "minimax.key",
     "gemini": "gemini.key",
@@ -204,7 +205,7 @@ class Remote:
             conn.close()
 
 
-def api_agent(provider, model, *, base_url=None, timeout=90, max_tokens=2048):
+def _validate_options(model, timeout, max_tokens):
     if (
         not model
         or model.startswith("-")
@@ -214,6 +215,10 @@ def api_agent(provider, model, *, base_url=None, timeout=90, max_tokens=2048):
         raise ValueError(
             "Provide a model, positive timeout and valid output token limit"
         )
+
+
+def api_agent(provider, model, *, base_url=None, timeout=90, max_tokens=2048):
+    _validate_options(model, timeout, max_tokens)
     if provider == "gemini":
         # Unlike the other APIs, Gemini puts the model identifier in the URL.
         model = model.removeprefix("models/")

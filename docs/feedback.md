@@ -34,6 +34,53 @@ python -m lenat optimize penspin --agent openai --model gpt-6.3-astra \
 
 The default policy is a JSON object of numeric expressions. A proposal can change one or more output fields. The interpreter supports arithmetic, comparisons, conditional expressions, `abs`, `min` and `max`. It rejects unknown names and invalid or out-of-range actions. Use `python -m lenat init penspin` to see the defaults.
 
+## Agent SDKs
+
+Run the SDK on the same Mac or cloud VM as Lenat. The provider runs the model. Lenat sends the current policy and [development feedback](#selection-and-evidence) between trials, scores each edit in your simulator and keeps the audit separate. Each round starts a new single-turn session with tools disabled.
+
+| Integration | Install in the active environment | Credential or private file under `~/.config/lenat/` |
+|---|---|---|
+| [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) | `uv pip install -e '.[openai-sdk]'` | `OPENAI_API_KEY` or `openai.key` |
+| [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/python) | `uv pip install -e '.[claude-sdk]'` | `ANTHROPIC_API_KEY` or `anthropic.key` |
+
+Environment variables take precedence. For Claude, this zsh command stores a key for both `claude-sdk` and the direct `anthropic` API.
+
+```zsh
+mkdir -p ~/.config/lenat
+(umask 077; read -rs 'k?Claude API key: ' && [[ -n "$k" ]] && printf '%s\n' "$k" > ~/.config/lenat/anthropic.key)
+chmod 600 ~/.config/lenat/anthropic.key
+```
+
+Choose one paid example. Replace `examples.catch:task` with `penspin` after installing the MuJoCo dependencies. Change the model ID if needed for your account.
+
+```sh
+python -m lenat optimize examples.catch:task --agent openai-sdk --model gpt-5.4-mini \
+  --rounds 2 --trials 6 --audit 16 --seed 15
+python -m lenat optimize examples.catch:task --agent claude-sdk --model claude-sonnet-4-6 \
+  --rounds 2 --trials 6 --audit 16 --seed 15
+```
+
+The OpenAI runner disables tracing and requests `store=false`. The Claude SDK launches its bundled CLI in a temporary directory with session persistence disabled. Use `--agent claude` for a separately configured Claude Code CLI. Use `--agent anthropic` or `--agent openai` for direct HTTP requests without SDK dependencies.
+
+### Python example
+
+```python
+from pathlib import Path
+from examples.catch import task
+from lenat import optimize
+from lenat.sdk import sdk_agent
+
+agent = sdk_agent("openai-sdk", "gpt-5.4-mini", timeout=90, max_tokens=2048)
+result = optimize(task, agent, out=Path("output/sdk-catch"), rounds=2, seed=15)
+print(result["decisions"], result["baseline_audit"], result["audit"])
+```
+
+Use a new output directory for each run. In a notebook with an active event loop, call `await asyncio.to_thread(optimize, task, agent, out=...)` after importing `asyncio`.
+
+To test the installed SDKs without spending credits, run `python -m unittest discover -s tests -p test_sdk.py -v`. The tests use a mock HTTP transport for OpenAI and a local streaming server for Claude. Tests for missing extras are skipped.
+
+**Live validation.** The OpenAI Agents SDK completed two rounds each on the catch example and MuJoCo pen spin. The Claude Agent SDK completed the loop against the local test server. A full run against Anthropic is still pending.
+
 ## Complete Python policies
 
 Install Docker and pull the [pinned image](../lenat/sandbox.py) once. Run the orchestrator on a host with Docker access. This example lets the agent rewrite a complete Python module.
@@ -117,7 +164,7 @@ Choose a [flagship model](../README.md#choose-a-model) or another model your acc
 | Agent | API | Credential |
 |---|---|---|
 | `openai` | Responses, with `store=false` | `OPENAI_API_KEY` or private file |
-| `anthropic` | Claude Messages | `ANTHROPIC_API_KEY` |
+| `anthropic` | Claude Messages | `ANTHROPIC_API_KEY` or [private file](#agent-sdks) |
 | `gemini` | Google Gemini GenerateContent | `GEMINI_API_KEY` |
 | `deepseek` | DeepSeek Chat | `DEEPSEEK_API_KEY` |
 | `zai` / `glm` | Z.ai / Zhipu mainland | `ZAI_API_KEY` / `GLM_API_KEY` |

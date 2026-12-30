@@ -4,7 +4,7 @@
 
 Coding agents use feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
 
-[**Watch the 84-second demo**][reel] · [4K downloads][videos] · [Trial log](validation/holdout.jsonl) · [Reproduce the results](REPRODUCE.md) · [Quick start](#quick-start)
+[**Watch the 84-second demo**][reel] · [4K downloads][videos] · [Trial log](validation/holdout.jsonl) · [Reproduce the results](REPRODUCE.md) · [Architecture](#architecture-design) · [Quick start](#quick-start)
 
 Our policies passed **996 of 1,000 held-out trials** across six MuJoCo tasks and Atari Breakout. They use **16.47 KiB of code** and run without neural networks or gradient descent.
 
@@ -49,11 +49,15 @@ Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](lenat/tasks/t
 
 Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
 
-## How Coding Agents Optimize Policies
+## Architecture Design
 
-The Python framework treats the policy as code and the coding agent as the optimizer. I guided the edits in chat for the seven demos. The [automated loop](docs/feedback.md#selection-and-evidence) now handles revisions between trials. The policy stays fixed during each trial.
+Run Lenat and your simulator locally or on a [cloud VM](docs/feedback.md#headless-linux). Between trials, a CLI, [agent SDK](docs/feedback.md#agent-sdks) or [model API](#choose-a-model) uses simulation feedback to propose a policy edit. The policy stays fixed during each trial.
 
-![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with Codex + GPT-6.3 Astra. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
+![Lenat runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
+
+The [automated loop](docs/feedback.md#selection-and-evidence) accepts an edit only if it improves results on both development and fresh confirmation cases while preserving every previous pass. The model never sees the final audit.
+
+For the seven demos, I guided the edits in chat.
 
 Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
 Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
@@ -92,7 +96,7 @@ python3 verify.py                  # Check the recorded results offline
 
 ### Choose a Model
 
-Choose a model your account can access and set the API key for that row. Both groups use hosted APIs to propose policy edits between rounds. Simulations run locally.
+Choose a model your account can access and set the API key for that row. These flags call the hosted APIs directly. You can also use an [agent SDK](#agent-sdks) or [CLI](docs/feedback.md#models-and-agents).
 
 #### Closed-Weight Models
 
@@ -120,9 +124,23 @@ For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch prov
 .venv/bin/python -m lenat optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
 ```
 
-Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/lenat/`.
+Lenat saves the selected policy, decisions and independent audit in `output/lenat/`.
 
 [OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
+
+### Agent SDKs
+
+Install both [agent SDKs](docs/feedback.md#agent-sdks) on the machine running Lenat. Set your provider’s API key and choose one of the two paid examples.
+
+```sh
+uv pip install --python .venv/bin/python -e '.[openai-sdk,claude-sdk]'
+
+# OpenAI Agents SDK
+.venv/bin/python -m lenat optimize examples.catch:task --agent openai-sdk --model gpt-5.4-mini --rounds 2
+
+# Claude Agent SDK
+.venv/bin/python -m lenat optimize examples.catch:task --agent claude-sdk --model claude-sonnet-4-6 --rounds 2
+```
 
 ## Limitations and Future Work
 
@@ -175,7 +193,5 @@ Li, J. (2026). *Lenat: A general framework for heuristic learning* (Version 0.1.
 [07]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/07-atari.mp4
 
 ---
-
-Just another fun side project inspired by Weng Jiayi; I don't even work on robotics or JEPA 😂. Have fun, guys!
 
 Named after Douglas B. Lenat, whose pioneering work on [EURISKO][eurisko] explored how machines could discover and improve their own heuristics.

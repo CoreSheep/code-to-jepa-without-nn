@@ -162,9 +162,13 @@ class Providers(unittest.TestCase):
             self.assertEqual(_credential("openai", "OPENAI_API_KEY"), "current-placeholder")
 
     def test_custom_key_migration_is_scoped_to_custom_endpoints(self):
+        from tempfile import TemporaryDirectory
+
         from lenat.agents import _credential
 
-        with patch.dict(os.environ, {"HL_API_KEY": "legacy"}, clear=True):
+        with TemporaryDirectory() as home, patch.dict(
+            os.environ, {"HL_API_KEY": "legacy", "HOME": home}, clear=True
+        ):
             self.assertEqual(_credential("chat", "LENAT_API_KEY"), "legacy")
             os.environ["LENAT_API_KEY"] = "current"
             self.assertEqual(_credential("responses", "LENAT_API_KEY"), "current")

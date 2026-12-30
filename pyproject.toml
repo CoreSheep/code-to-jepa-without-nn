@@ -10,6 +10,10 @@ requires-python = ">=3.12"
 license = "MIT"
 dependencies = []
 
+[project.optional-dependencies]
+openai-sdk = ["openai-agents==0.30.0"]
+claude-sdk = ["claude-agent-sdk==0.2.205"]
+
 [project.urls]
 Repository = "https://github.com/CoreSheep/lenat"
 Documentation = "https://github.com/CoreSheep/lenat/blob/main/docs/feedback.md"

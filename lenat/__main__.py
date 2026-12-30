@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import InvalidPolicy, evaluate, optimize
 from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
+from .sdk import SDKS, sdk_agent
 from .tasks import BUILTINS, load, title
 
 
@@ -44,7 +45,7 @@ def parser():
                 "--seeds", default="40100", help="Comma-separated integer case IDs"
             )
         if name == "optimize":
-            choices = ", ".join((*PROVIDERS, *CUSTOM, *HARNESSES))
+            choices = ", ".join((*PROVIDERS, *SDKS, *CUSTOM, *HARNESSES))
             cmd.add_argument(
                 "--agent", required=True, help=choices + ", or trusted module:callable"
             )
@@ -56,7 +57,7 @@ def parser():
                 "--max-tokens",
                 type=int,
                 default=2048,
-                help="API output limit per request",
+                help="Requested output token limit for API and SDK calls",
             )
             cmd.add_argument("--timeout", type=float, default=120)
             cmd.add_argument(
@@ -85,6 +86,10 @@ def agent_for(args):
         raise ValueError("Use chat or responses for custom endpoints")
     if name in HARNESSES:
         return cli_agent(name, args.model, timeout=args.timeout)
+    if name in SDKS:
+        return sdk_agent(
+            name, args.model, timeout=args.timeout, max_tokens=args.max_tokens
+        )
     if ":" in name:
         module, attr = name.split(":", 1)
         return getattr(import_module(module), attr)
@@ -101,9 +106,9 @@ def main():
     cli = parser()
     args = cli.parse_args()
     # Resolve explicitly requested local modules in the installed CLI, too.
-    if any(":" in getattr(args, name, "") for name in ("task", "agent")):
-        if str(Path.cwd()) not in sys.path:
-            sys.path.append(str(Path.cwd()))
+    needs_import = any(":" in getattr(args, name, "") for name in ("task", "agent"))
+    if needs_import and str(Path.cwd()) not in sys.path:
+        sys.path.append(str(Path.cwd()))
     if args.action == "list":
         for name, item in BUILTINS.items():
             number, label = title(name)
