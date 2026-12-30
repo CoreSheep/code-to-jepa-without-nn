@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 from contextlib import closing, contextmanager
+from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -28,6 +29,24 @@ def write(path, value):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def task_contract(task):
+    """Hash the task declaration consistently across workers and deferred tests."""
+    return digest(
+        serialize(
+            {
+                "name": task.name,
+                "goal": task.goal,
+                "inputs": task.inputs,
+                "outputs": {
+                    name: asdict(value) for name, value in task.outputs.items()
+                },
+                "feedback": task.feedback,
+                "grouped": task.case_group is not None,
+            }
+        )
+    )
 
 
 class _TestLedger:

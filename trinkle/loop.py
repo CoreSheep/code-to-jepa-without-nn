@@ -2,7 +2,6 @@
 
 import json
 from collections.abc import Callable
-from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
 
@@ -139,24 +138,6 @@ def _paired(runner, cases, initial, current, path, ledger=None):
     return _compare(baseline, selected)
 
 
-def _contract(task):
-    """Check that the task declaration is unchanged across separate CLI calls."""
-    return records.digest(
-        records.serialize(
-            {
-                "name": task.name,
-                "goal": task.goal,
-                "inputs": task.inputs,
-                "outputs": {
-                    name: asdict(value) for name, value in task.outputs.items()
-                },
-                "feedback": task.feedback,
-                "grouped": task.case_group is not None,
-            }
-        )
-    )
-
-
 def _freeze(runner, out, best, initial, current, plan, decisions, train):
     """Lock both policies and the split before reporting validation scores."""
     ext = best.suffix
@@ -213,7 +194,7 @@ def _test_locked(runner, out, hashes, resume):
     result = json.loads((out / "summary.json").read_bytes())
     if plan.get("task_revision") != task.revision:
         raise ValueError("Task revision changed after selection")
-    if plan["contract"] != _contract(task) or task.name != result["task"]:
+    if plan["contract"] != records.task_contract(task) or task.name != result["task"]:
         raise ValueError("Use the same task as the frozen experiment")
     ext = plan["mode"]
     if ext not in ("json", "py"):
@@ -303,7 +284,7 @@ def _select(runner, agent, split, out, seed, initial, python, defer_test):
         "task": task.name,
         "mode": ext,
         "agent": getattr(agent, "label", "custom"),
-        "contract": _contract(task),
+        "contract": records.task_contract(task),
         "seed": seed,
     }
     if task.revision is not None:

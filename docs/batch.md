@@ -22,7 +22,7 @@ if __name__ == "__main__":
 ```
 
 - Supply distinct integer seeds. The returned `Report` preserves their order, including failed trials. A simulator exception aborts the command before it writes a report.
-- Use 1 to 32 workers. Trinkle caps the pool at the number of cases. Each worker loads the task once, so reset all state at the start of each trial. Keep case outputs independent.
+- Use 1 to 32 workers. Trinkle caps the pool at the number of cases. Each worker loads the task once and checks its declaration and optional revision against the parent. Reset all state at the start of each trial. Keep case outputs independent.
 - Parallel evaluation supports baseline and JSON rule policies. Keep complete Python policies on one worker for [Docker isolation](feedback.md#complete-python-policies). The same pool can score [selection rounds and the frozen test](parallel-selection.md) in order.
 - Run only trusted simulator modules. Workers remove `*_API_KEY` environment variables before resolving the task. They still have access to local files and other environment variables.
 

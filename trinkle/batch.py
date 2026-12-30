@@ -11,6 +11,7 @@ from itertools import batched
 
 from .eval import Report, Task, evaluate
 from .policy import InvalidPolicy, Policy
+from .records import task_contract
 from .tasks import load
 
 MAX_WORKERS = 32
@@ -24,15 +25,21 @@ def _prepare_worker():
 
 
 # A Task may hold simulator closures. Resolve it once inside each spawned process.
-_worker_task = lru_cache(maxsize=1)(load)
+@lru_cache(maxsize=1)
+def _worker_task(spec):
+    name, contract, revision = spec
+    task = load(name)
+    if task.revision != revision or task_contract(task) != contract:
+        raise ValueError(f"Worker task {name} has a different revision or declaration")
+    return task
 
 
-def _score(name, policy, cases):
-    return evaluate(_worker_task(name), cases, policy)
+def _score(spec, policy, cases):
+    return evaluate(_worker_task(spec), cases, policy)
 
 
 def _row(task, policy, case):
-    if isinstance(task, str):
+    if not isinstance(task, Task):
         task = _worker_task(task)
     try:
         (trial,) = evaluate(task, [case], policy).trials
@@ -63,6 +70,10 @@ class Evaluator(AbstractContextManager):
     @cached_property
     def task(self) -> Task:
         return load(self.spec) if isinstance(self.spec, str) else self.spec
+
+    @cached_property
+    def worker_spec(self):
+        return self.spec, task_contract(self.task), self.task.revision
 
     @property
     def pool(self):
@@ -102,7 +113,7 @@ class Evaluator(AbstractContextManager):
             raise ValueError("Provide distinct integer case IDs")
         size = 1 + (len(cases) - 1) // (4 * self.workers)
         batches = self.pool.map(
-            partial(_score, self.spec, policy), batched(cases, size)
+            partial(_score, self.worker_spec, policy), batched(cases, size)
         )
         reports = tuple(batches)
         return Report(
@@ -118,7 +129,7 @@ class Evaluator(AbstractContextManager):
         if self.workers == 1:
             yield from map(partial(_row, self.task, policy), cases)
         else:
-            score = partial(_row, self.spec, policy)
+            score = partial(_row, self.worker_spec, policy)
             for batch in batched(cases, 4 * self.workers):
                 yield from self.pool.map(score, batch)
 
