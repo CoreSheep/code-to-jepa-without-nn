@@ -5,7 +5,7 @@ title: "Trinkle: A General Multi-Agent Framework for Heuristic Learning"
 authors:
   - family-names: Li
     given-names: Jiufeng
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-30"
 license: MIT
 repository-code: "https://github.com/CoreSheep/trinkle"

@@ -1,6 +1,6 @@
 # 🍏 Trinkle
 
-**A General Multi-Agent Framework for Heuristic Learning**
+**A General Multi-Agent Framework for Heuristic Learning** · [v0.2.0](https://github.com/CoreSheep/trinkle/releases/tag/v0.2.0)
 
 Use one agent or a [team of agents](docs/agent-teams.md) to improve policy code between trials. Agents can propose edits in parallel and challenge each other’s ideas. [Your simulator](docs/feedback.md#bring-your-own-simulator) scores the results.
 
@@ -197,7 +197,7 @@ Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice p
 
 ## Citing Trinkle
 
-Li, J. (2026). *Trinkle: A general multi-agent framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/trinkle](https://github.com/CoreSheep/trinkle)
+Li, J. (2026). *Trinkle: A general multi-agent framework for heuristic learning* (Version 0.2.0) [Computer software]. GitHub. [https://github.com/CoreSheep/trinkle](https://github.com/CoreSheep/trinkle)
 
 [BibTeX](docs/citation.bib) · [CSL-JSON](docs/citation.json) · [CITATION.cff](CITATION.cff)
 
@@ -206,7 +206,7 @@ Li, J. (2026). *Trinkle: A general multi-agent framework for heuristic learning*
   author    = {Li, Jiufeng},
   title     = {{Trinkle: A General Multi-Agent Framework for Heuristic Learning}},
   year      = {2026},
-  version   = {0.1.0},
+  version   = {0.2.0},
   publisher = {GitHub},
   url       = {https://github.com/CoreSheep/trinkle}
 }
