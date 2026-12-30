@@ -28,7 +28,6 @@ INTEGRATION = (
     "src/trinkle/strategy.py",
     "src/trinkle/presets.py",
     "src/trinkle/sdk.py",
-
     "src/trinkle/policy.py",
     "src/trinkle/loop.py",
     "src/trinkle/search.py",
