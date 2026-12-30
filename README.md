@@ -76,7 +76,7 @@ The next step is online learning. I want the agent to use feedback from each dev
 
 - Junhan · [Five JEPA tasks on X][junhan]
 - Jiayi Weng · [*Beating Neural Nets with Code*][weng]
-- Google DeepMind · [MuJoCo on GitHub][mujoco]
+- [MuJoCo][mujoco]
 
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
