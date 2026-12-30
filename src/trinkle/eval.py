@@ -87,6 +87,23 @@ class Report:
         return {**self.summary(), **asdict(self)}
 
 
+def improves(gained, lost, mean, previous_mean):
+    """The same gate for live comparisons and their recorded paired counts."""
+    return not lost and (gained > 0 or mean > previous_mean + 1e-8)
+
+
+def beats(candidate: Report, reference: Report):
+    if (candidate.task, candidate.seeds) != (reference.task, reference.seeds):
+        raise ValueError("Compare the same task and cases")
+    lost = any(
+        old.passed and not new.passed
+        for old, new in zip(reference.trials, candidate.trials, strict=True)
+    )
+    return improves(
+        candidate.passes - reference.passes, lost, candidate.mean, reference.mean
+    )
+
+
 def evaluate(task: Task, seeds: Iterable[int], policy: Policy | None = None) -> Report:
     cases = tuple(seeds)
     if (
