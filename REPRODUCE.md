@@ -16,9 +16,9 @@ The log records actual starting offsets in mm, or paddle center in pixels for At
 
 ### What counts as a pass
 
-- **01–05** use RGB, calibrated cameras and geometric inverse kinematics. The arms must place the letters, recover J four times, turn one layer, put both pens in the cup or dock the earbud and close the case. The disturbance path stays fixed. The [case model](docking.py) has a short-range magnetic seat.
-- **06** requires a 360° ±6° spin, thumb support, contact with every finger and a stable catch. The [timed controller](penspin.py) moves the joints of a fixed-wrist hand. The balanced pen moves through contact.
-- **07** requires 108 unique bricks cleared and 432 points within 54,000 frames on the first wall of `ALE/Breakout-v5`. The [controller](brick_policy.py) uses RGB at every frame. ALE handles collisions, scoring and the five lives.
+- **01–05** use RGB, calibrated cameras and geometric inverse kinematics. The arms must place the letters, recover J four times, turn one layer, put both pens in the cup or dock the earbud and close the case. The disturbance path stays fixed. The [case model](hl/tasks/tabletop/docking.py) has a short-range magnetic seat.
+- **06** requires a 360° ±6° spin, thumb support, contact with every finger and a stable catch. The [timed controller](hl/tasks/pen/hand.py) moves the joints of a fixed-wrist hand. The balanced pen moves through contact.
+- **07** requires 108 unique bricks cleared and 432 points within 54,000 frames on the first wall of `ALE/Breakout-v5`. The [controller](hl/tasks/gym/brick_policy.py) uses RGB at every frame. ALE handles collisions, scoring and the five lives.
 
 **Four failures.** Two standard Atari runs timed out at 107/108 bricks. Two shifted pen trials failed at +3.933 and +3.962 mm. All four remain in the denominators.
 
@@ -32,8 +32,11 @@ Use an Apple Silicon Mac with Xcode Command Line Tools, Git, uv and FFmpeg. Setu
 ./setup.sh
 .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python -m validation.holdout --out output/replay.jsonl
+python3 verify.py --replay output/replay.jsonl
 .venv/bin/python -m validation.bench
 ```
+
+The [original plan](validation/plan.json) still pins the controllers and simulator inputs. Four controllers moved into `hl/tasks/` with identical file hashes. A [separate manifest](validation/replay.json) pins the framework and adapters used for replay. The `--replay` check compares the entire new log with the published log byte for byte, including failures.
 
 For another random draw with the frozen policies, use a new pair of filenames. Save the plan before evaluating.
 
@@ -44,7 +47,7 @@ For another random draw with the frozen policies, use a new pair of filenames. S
 
 ### Demos and earlier comparisons
 
-The [videos](https://github.com/CoreSheep/code-to-jepa-without-nn/releases/tag/m4-demos-v1) use seed 40100, 4× playback and a 0.25× pen replay. The Atari overlay reports the original 99/100 test. The fresh standard test scored 98/100 on different seeds. [Source sizes](policy_sizes.py) include comments, whitespace and shared helpers, excluding simulation, rendering, scoring and dependencies. The total counts shared code once.
+The [videos](https://github.com/CoreSheep/code-to-jepa-without-nn/releases/tag/m4-demos-v1) use seed 40100, 4× playback and a 0.25× pen replay. The Atari overlay reports the original 99/100 test. The fresh standard test scored 98/100 on different seeds. [Source sizes](validation/policy_sizes.py) include comments, whitespace and shared helpers, excluding simulation, rendering, scoring and dependencies. The total counts shared code once.
 
 The [paddle comparison](validation/aim-comparison.json) holds prediction and braking fixed. The [pen comparison](validation/results.json) uses the same offsets for both revisions. [Timings](validation/timing.json) include launch, simulation and scoring over five runs per command. Code changes happen between runs. We did not measure online learning or training speed.
 
@@ -52,13 +55,13 @@ The [paddle comparison](validation/aim-comparison.json) holds prediction and bra
 ./run.sh penspin --video --thumb-view
 ./run.sh all --seed 40100 --reactive --video
 git show 9f7381a:penspin.py > output/previous.py
-.venv/bin/python validate.py output/previous.py output/original-test
-.venv/bin/python compare_aim.py
+.venv/bin/python -m validation.validate output/previous.py output/original-test
+.venv/bin/python -m validation.compare_aim
 ```
 
 ## Neural comparison
 
-For two standalone MuJoCo controls outside the seven demos, we ran [our existing code](control.py) on [Jiayi Weng’s 256 starts per task][starts] using EnvPool 1.4.0. Higher mean return is better. The SAC column uses [published neural scores][scores]. We downloaded no weights and ran no neural policy.
+For two standalone MuJoCo controls outside the seven demos, we ran [our existing code](hl/tasks/gym/control.py) on [Jiayi Weng’s 256 starts per task][starts] using EnvPool 1.4.0. Higher mean return is better. The SAC column uses [published neural scores][scores]. We downloaded no weights and ran no neural policy.
 
 | Task | [Our return](validation/mujoco.csv) | Published SAC |
 |---|---:|---:|

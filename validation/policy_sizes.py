@@ -2,7 +2,7 @@
 
 import json
 
-from evidence import ROOT, digest, source_manifest
+from .evidence import ROOT, digest, source_manifest
 
 # Inclusive, one-based spans in the pinned sim/policy.py. Every policy includes
 # its dispatch conditions, applicable initial targets, shared helpers and go().

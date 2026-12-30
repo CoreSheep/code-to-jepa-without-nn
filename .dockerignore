@@ -1,13 +1,8 @@
 **
 !requirements-mac.txt
 !hl/*.py
+!hl/tasks/*.py
 !examples/*.py
-!lab.py
-!control.py
-!brick_policy.py
-!penspin.py
-!tracking.py
-!docking.py
-!evidence.py
-!policy_sizes.py
-!titles.py
+!hl/tasks/pen/*.py
+!hl/tasks/tabletop/*.py
+!hl/tasks/gym/*.py

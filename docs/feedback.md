@@ -51,6 +51,18 @@ Keep policies heuristic. No neural networks, gradients, seed lookups or training
 
 ## Built-in tasks
 
+Run `python -m hl list` to see the seven demos and two extra controls. Listing the [catalog](../hl/tasks/__init__.py) needs only Python. Each entry loads its simulator on demand and uses the same `Task` interface as a custom environment.
+
+```python
+from hl import evaluate
+from hl.tasks import GROUPS, load
+
+for name in GROUPS["all"]:
+    print(name, evaluate(load(name), [40100]).summary())
+```
+
+`GROUPS["all"]` follows the demo order, 01–07. Use `load("pendulum")` or `load("reacher")` for the extra controls. Use `load("servo:task")` for a trusted local module like the example below.
+
 | Task name | What a proposal controls |
 |---|---|
 | `jepa`, `tracking`, `cube`, `marker`, `airpods` | Corrections to the RGB planner's motor commands. The scorer retains control of final holds. |

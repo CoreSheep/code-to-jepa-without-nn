@@ -11,11 +11,14 @@ from unittest.mock import patch
 import mujoco as mj
 import numpy as np
 
-from lab import GROUPS, ROOT, TASKS, Scene, assemble, components, resample
-from penspin import Spin, evaluate_spin, joints
+from hl.tasks import GROUPS, components, title
+from hl.tasks.pen.hand import Spin, evaluate_spin, joints
+from hl.tasks.tabletop.tracking import SettledLetter, evaluate_reactive
+from hl.tasks.tabletop.upstream import Scene, policy
 from studio.render import export
-from titles import caption, clear_rate, title
-from tracking import SettledLetter, evaluate_reactive
+from studio.runner import ROOT, TASKS, assemble, resample
+from studio.titles import caption, clear_rate
+from validation.evidence import RELOCATED
 
 
 class LocalTrials(unittest.TestCase):
@@ -35,11 +38,8 @@ class LocalTrials(unittest.TestCase):
         standard = {"time", "math", "xml.etree", "collections"}
         for path in (
             "sim/policy.py",
-            "penspin.py",
-            "tracking.py",
-            "control.py",
-            "brick_policy.py",
-            "docking.py",
+            "hl/tasks/gym/control.py",
+            *RELOCATED.values(),
         ):
             tree = ast.parse((ROOT / path).read_text())
             for node in ast.walk(tree):
@@ -76,7 +76,7 @@ class LocalTrials(unittest.TestCase):
                     self.assertGreater(result["end"]["score"], 0)
 
     def test_ball_does_not_replace_a_brick_in_an_empty_cell(self):
-        from control import read_court
+        from hl.tasks.gym.control import read_court
 
         factory, _ = components("atari")
         with factory("atari", 40100) as e:
@@ -133,8 +133,8 @@ class LocalTrials(unittest.TestCase):
                     self.assertGreater(positions[k + 2, e.m.body("spark_0").id, 2], 0)
                 else:
                     # Collision 108 stops ALE immediately. Only the visual effect continues.
-                    from control import TILES
-                    from lab import finish_impact
+                    from hl.tasks.gym.control import TILES
+                    from studio.runner import finish_impact
 
                     poses = [e.d.qpos.copy() for _ in range(90)]
                     finish_impact(poses, result, 2, 90)
@@ -214,7 +214,7 @@ class LocalTrials(unittest.TestCase):
             self.assertEqual(e.m.body("pen").jntnum[0], 1)
             joint = e.m.body("pen").jntadr[0]
             self.assertEqual(e.m.jnt_type[joint], mj.mjtJoint.mjJNT_FREE)
-            with patch("penspin.joints", return_value=joints(0.0)):
+            with patch("hl.tasks.pen.hand.joints", return_value=joints(0.0)):
                 result, _ = evaluate_spin(e, 40100)
             self.assertFalse(result["pass_trial"])
             self.assertLess(abs(result["end"]["pen_deg"]), 1.0)
@@ -245,7 +245,9 @@ class LocalTrials(unittest.TestCase):
     def test_spin_without_catch_is_rejected(self):
         with (
             Spin("penspin", 40100) as e,
-            patch("penspin.joints", side_effect=lambda t: joints(min(t, 0.60))),
+            patch(
+                "hl.tasks.pen.hand.joints", side_effect=lambda t: joints(min(t, 0.60))
+            ),
         ):
             trial, _ = evaluate_spin(e, 40100)
         self.assertGreater(trial["end"]["pen_deg"], 360)
@@ -253,7 +255,7 @@ class LocalTrials(unittest.TestCase):
         self.assertFalse(trial["pass_trial"])
 
     def test_aim_depends_on_remaining_bricks(self):
-        from brick_policy import plan
+        from hl.tasks.gym.brick_policy import plan
 
         tiles = np.zeros((6, 18), bool)
         tiles[5, 3] = True
@@ -261,7 +263,7 @@ class LocalTrials(unittest.TestCase):
         self.assertGreater(plan(79.5, 0.5, tiles[:, ::-1], 1, 0), 0)
 
     def test_partial_wall_fails(self):
-        with patch("control.MAX_FRAMES", 1800):
+        with patch("hl.tasks.gym.control.MAX_FRAMES", 1800):
             factory, score = components("atari")
             with factory("atari", 40100) as scene:
                 result, _ = score(scene, 40100)
@@ -269,8 +271,8 @@ class LocalTrials(unittest.TestCase):
                 self.assertFalse(result["pass_trial"])
 
     def test_english_captions_and_code_sizes(self):
-        from evidence import source_manifest
-        from policy_sizes import sizes
+        from validation.evidence import source_manifest
+        from validation.policy_sizes import sizes
 
         code = sizes()
         self.assertEqual(
@@ -291,8 +293,8 @@ class LocalTrials(unittest.TestCase):
         self.assertEqual(caption("atari", 4)[5], f"{code['unique'] / 1024:.2f} KiB")
 
     def test_aim_comparison_uses_the_same_episodes(self):
-        from compare_aim import compare
-        from evidence import REPORT
+        from validation.compare_aim import compare
+        from validation.evidence import REPORT
 
         report = json.loads(REPORT.read_text())
         active = [r for r in report["runs"] if r["group"] == "atari"]
@@ -303,18 +305,30 @@ class LocalTrials(unittest.TestCase):
             compare(active, center[::-1])
 
     def test_frozen_trials_and_stale_labels(self):
-        from evidence import REPORT, fingerprints
-        from validate import schedule, summarize
+        from validation.evidence import (
+            REPORT,
+            archived,
+            fingerprints,
+            matches_report,
+            published,
+            source_manifest,
+        )
+        from validation.validate import schedule, summarize
 
         report = json.loads(REPORT.read_text())
         runs = report["runs"]
-        self.assertEqual(report["signature"], fingerprints())
+        self.assertTrue(matches_report(report))
+        self.assertEqual(source_manifest(), report["source"])
+        current = fingerprints()
+        self.assertEqual(current, published())
+        for legacy, path in RELOCATED.items():
+            self.assertEqual(current[path], archived()[legacy])
         self.assertEqual(report["summary"], summarize(runs))
         self.assertEqual([(r["group"], r["seed"]) for r in runs], list(schedule()))
         self.assertEqual(len(runs), len({r["seed"] for r in runs}))
         self.assertTrue(all(r["seed"] >= 1_000_000 for r in runs))
         self.assertEqual(clear_rate(), "99%  (99/100)")
-        with patch("titles.fingerprints", return_value={}):
+        with patch("studio.titles.matches_report", return_value=False):
             self.assertFalse(clear_rate())
         with TemporaryDirectory() as folder:
             dest = Path(folder) / "incomplete.json"
@@ -325,10 +339,8 @@ class LocalTrials(unittest.TestCase):
     def test_counted_branches_reproduce_the_same_commands(self):
         import runpy
 
-        import policy
-
-        from evidence import digest
-        from policy_sizes import PIN, SPANS
+        from validation.evidence import digest
+        from validation.policy_sizes import PIN, SPANS
 
         raw = (ROOT / "sim/policy.py").read_bytes()
         self.assertEqual(digest(raw), PIN)

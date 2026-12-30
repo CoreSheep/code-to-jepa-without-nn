@@ -5,7 +5,7 @@ from math import cos, pi, sin
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from penspin import FINGERS, TL, thumb_origin
+from hl.tasks.pen.hand import FINGERS, TL, thumb_origin
 
 CERAMIC = "e9e8e2"
 BLACK = "15191d"

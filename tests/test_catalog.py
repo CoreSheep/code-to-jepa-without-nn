@@ -1,0 +1,61 @@
+"""Public catalog contract. Metadata must work without simulation dependencies."""
+
+import json
+import subprocess
+import sys
+import unittest
+
+
+class Catalog(unittest.TestCase):
+    def test_featured_order_and_groups(self):
+        from hl.tasks import BUILTINS, GROUPS, title
+
+        expected = ("jepa", "tracking", "cube", "marker", "airpods", "penspin", "atari")
+        self.assertEqual(GROUPS["all"], expected)
+        self.assertEqual(GROUPS["robots"], expected[:6])
+        self.assertEqual(GROUPS["control"], ("pendulum", "reacher", "atari"))
+        self.assertEqual(tuple(BUILTINS), (*expected, "pendulum", "reacher"))
+        for index, key in enumerate(expected, 1):
+            self.assertEqual(title(key)[0], f"{index:02}")
+
+    def test_list_does_not_require_mujoco_or_sim(self):
+        listing = subprocess.check_output(
+            [sys.executable, "-S", "-m", "hl", "list"], text=True
+        )
+        self.assertIn("Spell JEPA", listing)
+        self.assertIn("atari", listing)
+        self.assertIn("reacher", listing)
+
+    def test_custom_task_runs_without_installed_simulators(self):
+        output = subprocess.check_output(
+            [
+                sys.executable,
+                "-S",
+                "-m",
+                "hl",
+                "eval",
+                "examples.catch:task",
+                "--seeds",
+                "3,5",
+            ],
+            text=True,
+        )
+        report = json.loads(output)
+        self.assertEqual(report["task"], "catch")
+        self.assertEqual(report["seeds"], [3, 5])
+        self.assertEqual(len(report["trials"]), 2)
+
+    def test_non_tabletop_tasks_do_not_load_external_planner(self):
+        subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                """import sys
+from hl.tasks import load
+load('penspin')
+load('atari')
+assert 'policy' not in sys.modules
+""",
+            ],
+            check=True,
+        )

@@ -3,34 +3,19 @@
 import json
 from importlib.metadata import version
 
-from evidence import REPORT, fingerprints
-from policy_sizes import sizes
-
-TASK_NAMES = {
-    "jepa": "Spell JEPA",
-    "tracking": "Restore the Letter J",
-    "cube": "Turn a Cube Layer",
-    "marker": "Place Two Pens in a Cup",
-    "airpods": "Dock the Earbud and Close the Case",
-    "penspin": "Five-Finger Pen Spin",
-    "atari": "Atari Brick Breaker",
-    "pendulum": "Balance the Inverted Pendulum",
-    "reacher": "Reach the Target",
-}
-
-
-def title(task):
-    return f"{tuple(TASK_NAMES).index(task) + 1:02d}", TASK_NAMES[task]
+from hl.tasks import GROUPS, title
+from validation.evidence import REPORT, matches_report
+from validation.policy_sizes import sizes
 
 
 def clear_rate(path=REPORT):
     """Suppress stale results and recompute the numerator from the individual episodes."""
     if not path.is_file():
         return ""
-    from validate import STANDARD, schedule
+    from validation.validate import STANDARD, schedule
 
     report = json.loads(path.read_text())
-    if report["signature"] != fingerprints() or any(
+    if not matches_report(report) or any(
         version(k) != v for k, v in report["versions"].items()
     ):
         return ""
@@ -51,7 +36,7 @@ def clear_rate(path=REPORT):
 def caption(task, speed, *, reactive=True):
     number, name = title(task)
     fields = [number, name, f"Playback  {speed:g}×"]
-    if int(number) <= 7:
+    if task in GROUPS["all"]:
         code = sizes(reactive)
         fields.append(f"Policy code   {code['by_task'][task] / 1024:.2f} KiB")
         if task == "atari":

@@ -6,4 +6,4 @@ python=.venv/bin/python
 for arg in "$@"; do
   if [[ "$arg" == "--show" ]]; then python=.venv/bin/mjpython; fi
 done
-exec "$python" lab.py "$@"
+exec "$python" -m studio.runner "$@"

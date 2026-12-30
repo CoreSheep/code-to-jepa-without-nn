@@ -6,7 +6,7 @@ import mujoco as mj
 import numpy as np
 from scipy.linalg import expm, solve_discrete_are
 
-from brick_policy import COLS, ROWS, Player, read_court
+from .brick_policy import COLS, ROWS, Player, read_court
 
 GYM = {
     "pendulum": "InvertedPendulum-v5",
@@ -166,9 +166,10 @@ MAX_FRAMES = 54_000
 WALL_SCORE = COLS * (7 + 7 + 4 + 4 + 1 + 1)
 
 
-def atari(e, save):
+def atari(e, save, player=None):
     """The player sees RGB detections. Only the scorer receives rewards and lives."""
-    player = Player()
+    if player is None:
+        player = Player()
     px, ball, tiles = read_court(e.obs)
     if not tiles.all():
         raise ValueError("Expected a complete first wall at reset")
@@ -236,13 +237,17 @@ def atari(e, save):
     }, bool(complete)
 
 
-def evaluate_control(e, seed, save=None):
+def evaluate_control(e, seed, save=None, *, controller=None):
     start = time.monotonic()
     task = e.task
     if task == "atari":
-        result, ok = atari(e, save)
+        result, ok = atari(e, save, controller)
     else:
-        action = stabilizer(e.m) if task == "pendulum" else reach
+        action = (
+            controller
+            if controller is not None
+            else (stabilizer(e.m) if task == "pendulum" else reach)
+        )
         o = e.obs
         total = 0
         peak = 0

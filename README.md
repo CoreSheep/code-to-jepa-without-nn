@@ -6,17 +6,18 @@
 
 ## Evaluate and improve a policy
 
-[Try the offline example](docs/feedback.md#try-it-offline) with just Python 3.12, or [set up MuJoCo on Apple Silicon](#run-on-apple-silicon) to run the pen spin.
+[Try the offline example](docs/feedback.md#try-it-offline) with just Python 3.12, or [set up MuJoCo on Apple Silicon](#run-on-apple-silicon) to run the [built-in tasks](docs/feedback.md#built-in-tasks).
 
 ```sh
-# Evaluate two starting positions locally
+# List the built-in tasks, then evaluate two starting positions locally
+.venv/bin/python -m hl list
 .venv/bin/python -m hl eval penspin --seeds 40100,40101
 
 # Ask OpenAI for two revisions and test each one
 .venv/bin/python -m hl optimize penspin --agent openai --model gpt-5.4-mini --rounds 2
 ```
 
-The second command requires an [OpenAI key](docs/feedback.md#openai-on-macos). Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
+Only `optimize` in this example requires an [OpenAI key](docs/feedback.md#openai-on-macos). Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
 
 ## Seven demos
 
@@ -60,7 +61,7 @@ The six robotics tasks run in [MuJoCo 3.4.0][mujoco]. Gymnasium runs Atari throu
 | **06** | Five fingers, 21 joints, fixed wrist | 0.25 ms (4,000 Hz) | Elapsed time | 500 Hz |
 | **07** | `ALE/Breakout-v5` | One game frame | 160 × 210 RGB | Every frame |
 
-Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](penspin.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
+Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](hl/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](hl/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
 
 Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
 

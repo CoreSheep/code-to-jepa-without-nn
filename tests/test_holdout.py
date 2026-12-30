@@ -4,11 +4,12 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 
 from validation.holdout import OLD, PLAN, draw, jobs
-from verify import DATA, DIMS, check_draw, load, recount
+from validation.verify import DATA, DIMS, check_draw, load, recount
 
 
 class HeldOutTrials(unittest.TestCase):
@@ -19,6 +20,49 @@ class HeldOutTrials(unittest.TestCase):
             json.loads(line)
             for line in (DATA / "holdout.jsonl").read_text().splitlines()
         ]
+
+    def test_replay_rejects_source_or_manifest_changes(self):
+        from validation.evidence import published
+
+        for name in ("hl/tasks/pen/hand.py", "hl/tasks/pen/__init__.py"):
+            with (
+                self.subTest(source=name),
+                patch(
+                    "validation.holdout.fingerprints",
+                    return_value=published() | {name: "changed"},
+                ),
+                self.assertRaisesRegex(ValueError, "frozen controllers"),
+            ):
+                jobs(PLAN)
+        with (
+            patch("validation.evidence.REPLAY_SHA", "0" * 64),
+            self.assertRaisesRegex(ValueError, "replay source manifest"),
+        ):
+            jobs(PLAN)
+
+    def test_legacy_signature_only_accepted_for_original_plan(self):
+        with TemporaryDirectory() as folder:
+            copy = Path(folder) / "modified-plan.json"
+            copy.write_bytes(PLAN.read_bytes())
+            self.assertEqual(jobs(copy), jobs(PLAN))
+            plan = json.loads(copy.read_bytes())
+            plan["seeds"].reverse()
+            copy.write_text(json.dumps(plan))
+            with self.assertRaisesRegex(ValueError, "changed since the draw"):
+                jobs(copy)
+
+    def test_replay_checks_each_trial_even_when_totals_match(self):
+        from validation.verify import compare_replay
+
+        raw = (DATA / "holdout.jsonl").read_bytes()
+        first, second, rest = raw.split(b"\n", 2)
+        compare_replay(raw, raw)
+        with self.assertRaisesRegex(ValueError, "trial 1$"):
+            compare_replay(raw, b"\n".join((second, first, rest)))
+        with self.assertRaisesRegex(ValueError, "trial 2$"):
+            compare_replay(raw, first + b"\n")
+        with self.assertRaisesRegex(ValueError, "trial 1001$"):
+            compare_replay(raw, raw + first)
 
     def test_exact_schedule_and_ranges(self):
         check_draw(self.plan, self.rows, OLD)

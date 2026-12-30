@@ -11,13 +11,12 @@ from unittest.mock import patch
 import mujoco as mj
 import numpy as np
 
-from control import MAX_FRAMES, read_court
-from evidence import REPORT, ROOT, digest, fingerprints
-from lab import GROUPS, components
-from tracking import evaluate_reactive
+from hl.tasks import GROUPS, components
+from hl.tasks.gym.control import MAX_FRAMES, read_court
+
+from .evidence import PLAN, PLAN_SHA, REPORT, digest, fingerprints, published
 
 TASKS = GROUPS["all"]
-PLAN = REPORT.parent / "plan.json"
 OLD = json.loads(REPORT.read_text())
 # The first evaluation's generator is bounded by 2,000,999,999.
 UNUSED = range(2_050_000_000, 2_147_483_647)
@@ -25,17 +24,11 @@ UNUSED = range(2_050_000_000, 2_147_483_647)
 
 def signature():
     current = fingerprints()
-    if current != OLD["signature"] or any(
+    if current != published() or any(
         version(k) != v for k, v in OLD["versions"].items()
     ):
         raise ValueError("Restore the frozen controllers and dependencies first")
-    for name in [*(f"{task}.xml" for task in TASKS[:5]), "tracking.csv"]:
-        current[f"sim/{name}"] = digest((ROOT / "sim" / name).read_bytes())
-    return {
-        **current,
-        "lab.py": digest((ROOT / "lab.py").read_bytes()),
-        "protocol": digest(Path(__file__).read_bytes()),
-    }
+    return current
 
 
 def schedule():
@@ -54,9 +47,13 @@ def draw(path):
 
 
 def jobs(path):
-    plan = json.loads(path.read_text())
+    raw = path.read_bytes()
+    plan = json.loads(raw)
     seeds = plan["seeds"]
-    if plan["signature"] != signature():
+    # The archived plan predates packaging. Only its exact bytes qualify for
+    # the independently pinned migration. New draws record current paths.
+    expected = published() if digest(raw) == PLAN_SHA else plan["signature"]
+    if expected != signature():
         raise ValueError("Files changed since the draw")
     if len(set(seeds)) != len(seeds) or not all(s in UNUSED for s in seeds):
         raise ValueError("Duplicate or out-of-range seed")
@@ -64,7 +61,7 @@ def jobs(path):
 
 
 def randomized(factory, shifted):
-    from env import MOVED
+    from hl.tasks.tabletop.upstream import MOVED
 
     class Trial(factory):
         def reset(self, seed):
@@ -114,7 +111,7 @@ def play(scene, scorer, seed, shifted):
     x, ball, tiles = read_court(scene.obs)
     if ball is not None or not tiles.all():
         raise ValueError("Invalid opening")
-    with patch("control.MAX_FRAMES", MAX_FRAMES - len(prefix)):
+    with patch("hl.tasks.gym.control.MAX_FRAMES", MAX_FRAMES - len(prefix)):
         row = scorer(scene, seed)[0]
     end = row["end"]
     return {
@@ -135,8 +132,6 @@ def run(job):
         with factory(task, seed) as scene:
             result = play(scene, score, seed, shifted)
     else:
-        if task == "tracking":
-            score = evaluate_reactive
         with randomized(factory, shifted)(task, seed) as scene:
             row = score(scene, seed)[0]
             result = {"start": scene.start, "passed": row["pass_trial"]}

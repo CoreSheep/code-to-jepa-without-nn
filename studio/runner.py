@@ -11,29 +11,12 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "sim"))
-from evaluate import Scene, evaluate
+from hl.tasks import BUILTINS, GROUPS, components, title
 
-from control import GYM, Control, evaluate_control
-from penspin import Spin, evaluate_spin
-from titles import TASK_NAMES, caption, title
+from .titles import caption
 
-TASKS = tuple(TASK_NAMES)
-ROBOTS = ("jepa", "tracking", "cube", "marker", "airpods", "penspin")
-GROUPS = {"all": (*ROBOTS, "atari"), "robots": ROBOTS, "control": tuple(GYM)}
-
-
-def components(task):
-    if task == "airpods":
-        from docking import DockingScene, evaluate_docking
-
-        return DockingScene, evaluate_docking
-    if task == "penspin":
-        return Spin, evaluate_spin
-    if task in GYM:
-        return Control, evaluate_control
-    return Scene, evaluate
+ROOT = Path(__file__).resolve().parents[1]
+TASKS = tuple(BUILTINS)
 
 
 def frame_camera(cam, task):
@@ -68,7 +51,7 @@ def finish_impact(poses, result, speed, hold_frames):
     """Continue the cosmetic shards while the game stays on its last real frame."""
     from types import SimpleNamespace
 
-    from control import TILES, display_court
+    from hl.tasks.gym.control import TILES, display_court
 
     end = result["end"]
     if not end["impacts"]:
@@ -94,11 +77,7 @@ def trial(task, args, folder, log):
         if task == "penspin" and args.spin_trials is not None
         else args.trials
     )
-    factory, scorer = components(task)
-    if task == "tracking" and args.reactive:
-        from tracking import evaluate_reactive
-
-        scorer = evaluate_reactive
+    factory, scorer = components(task, reactive=args.reactive)
     with ExitStack() as stack:
         scene = stack.enter_context(factory(task, args.seed))
         window = None

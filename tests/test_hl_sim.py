@@ -8,11 +8,10 @@ from hl.tasks import load
 
 class SimulatorAdapters(unittest.TestCase):
     def test_penspin_has_the_same_contacts_and_a_controllable_launch(self):
-        from lab import components
+        from hl.tasks.pen.hand import Spin, evaluate_spin
 
-        factory, score = components("penspin")
-        with factory("penspin", 40100) as scene:
-            expected = score(scene, 40100)[0]
+        with Spin("penspin", 40100) as scene:
+            expected = evaluate_spin(scene, 40100)[0]
         task = load("penspin")
         original = evaluate(task, [40100]).trials[0]
         self.assertEqual(original.metrics, expected["end"])
@@ -27,16 +26,26 @@ class SimulatorAdapters(unittest.TestCase):
         with self.assertRaises(InvalidPolicy):
             evaluate(load("jepa"), [40100], {"u0": "9"})
 
-    def test_atari_and_tabletop_match_frozen_scorers(self):
-        from lab import components
-        from tracking import evaluate_reactive
+    def test_adapters_match_original_scorers(self):
+        from hl.tasks.gym.control import Control, evaluate_control
+        from hl.tasks.tabletop.docking import DockingScene, evaluate_docking
+        from hl.tasks.tabletop.tracking import evaluate_reactive
+        from hl.tasks.tabletop.upstream import Scene
+        from hl.tasks.tabletop.upstream import evaluate as tabletop_score
 
-        for name in ("jepa", "tracking", "cube", "marker", "airpods", "atari"):
+        references = {
+            "jepa": (Scene, tabletop_score),
+            "tracking": (Scene, evaluate_reactive),
+            "cube": (Scene, tabletop_score),
+            "marker": (Scene, tabletop_score),
+            "airpods": (DockingScene, evaluate_docking),
+            "atari": (Control, evaluate_control),
+            "pendulum": (Control, evaluate_control),
+            "reacher": (Control, evaluate_control),
+        }
+        for name, (factory, score) in references.items():
             with self.subTest(task=name):
-                factory, score = components(name)
                 with factory(name, 40100) as scene:
-                    if name == "tracking":
-                        score = evaluate_reactive
                     expected = score(scene, 40100)[0]
                 expected["end"].pop("impacts", None)
                 result = evaluate(load(name), [40100]).trials[0]

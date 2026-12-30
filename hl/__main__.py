@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import InvalidPolicy, evaluate, optimize
 from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
-from .tasks import load
+from .tasks import BUILTINS, load, title
 
 
 def parser():
@@ -17,6 +17,7 @@ def parser():
         prog="python -m hl", description="Evaluate or improve a heuristic policy."
     )
     commands = cli.add_subparsers(dest="action", required=True)
+    commands.add_parser("list", help="List built-in tasks without loading simulators.")
     for name, description in (
         ("init", "Print a task's baseline policy."),
         ("eval", "Score a policy on explicit cases without an agent."),
@@ -98,6 +99,12 @@ def agent_for(args):
 def main():
     cli = parser()
     args = cli.parse_args()
+    if args.action == "list":
+        for name, item in BUILTINS.items():
+            number, label = title(name)
+            group = "demo" if item.featured else "extra"
+            print(f"{number}  {name:10}  {label:36}  {group}")
+        return
     try:
         task = load(args.task)
         policy = None

@@ -5,12 +5,12 @@ from concurrent.futures import ProcessPoolExecutor
 from statistics import median
 from unittest.mock import patch
 
-from evidence import REPORT, fingerprints
-from validate import run
+from .evidence import REPORT, matches_report
+from .validate import run
 
 
 def centered(seed):
-    with patch("brick_policy.plan", new=lambda *args: 0):
+    with patch("hl.tasks.gym.brick_policy.plan", new=lambda *args: 0):
         result = run(("atari", seed))
     return {k: result[k] for k in ("seed", "standard", "bricks_cleared", "steps")}
 
@@ -47,7 +47,7 @@ def compare(active, baseline):
 
 if __name__ == "__main__":
     report = json.loads(REPORT.read_text())
-    if report["signature"] != fingerprints():
+    if not matches_report(report):
         raise ValueError("Validate this revision first")
     active = [r for r in report["runs"] if r["group"] == "atari"]
     with ProcessPoolExecutor(5) as pool:

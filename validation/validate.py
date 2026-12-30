@@ -11,9 +11,9 @@ from pathlib import Path
 
 import mujoco as mj
 
-from evidence import digest, fingerprints, source_manifest
-from lab import components
-from tracking import evaluate_reactive
+from hl.tasks import components
+
+from .evidence import digest, fingerprints, source_manifest
 
 STANDARD = 100
 ROBOT_TRIALS = 12
@@ -94,8 +94,6 @@ def run(job):
             "old_standard": previous["standard"],
             "old_wide": previous["wide"],
         }
-    if task == "tracking":
-        scorer = evaluate_reactive
     kwargs = {"sticky": 0.35} if group == "sticky" else {}
     with factory(task, s, **kwargs) as scene:
         row = scorer(scene, s)[0]
