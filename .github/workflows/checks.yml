@@ -1,0 +1,62 @@
+name: Framework checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: Portable unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Verify published evidence and source hashes
+        run: python -S verify.py
+      - name: Discover standard library tests
+        shell: bash
+        run: |
+          tests=()
+          for file in tests/test_*.py; do
+            case "$file" in
+              # Catalog needs MuJoCo. The other three require external robot assets.
+              tests/test_catalog.py|tests/test_holdout.py|tests/test_lab.py|tests/test_trinkle_sim.py) continue ;;
+            esac
+            tests+=("$file")
+          done
+          python -S -m unittest -v "${tests[@]}"
+
+  adapters:
+    name: Simulator adapters
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: '3.12'
+      - name: Install headless simulation dependencies
+        run: |
+          python -m pip install --only-binary=:all: \
+            gymnasium==1.4.0 pettingzoo==1.28.0 pygame-ce==2.5.9 \
+            mujoco==3.4.0 scipy==1.18.1 numpy==2.6.0
+      - name: Exercise MuJoCo, Gymnasium and PettingZoo
+        run: |
+          python -m unittest -v tests/test_batch.py tests/test_catalog.py \
+            tests/test_framework_integration.py tests/test_gymnasium_adapter.py \
+            tests/test_pettingzoo_adapter.py
