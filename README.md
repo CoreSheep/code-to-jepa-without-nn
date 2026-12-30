@@ -1,6 +1,6 @@
 # Heuristic Learning for Robotics and Atari
 
-[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md)
+[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [MIT License](LICENSE)
 
 Seven simulated tasks run locally on **16.47 KiB of policy code**. The controllers use no neural networks or gradient descent.
 
@@ -66,11 +66,14 @@ python3 verify.py                  # Check the recorded results offline
 
 ## Future improvements & conclusion
 
-We've tested a narrow range of disturbances. Both failed spins began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
+1. **Generalization concerns**<br>
+   We've tested a narrow range of disturbances. Both failed spins began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
 
-The next step is online learning. I want the agent to use feedback from each development run to update the policy and test the change automatically. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
+2. **Online learning**<br>
+   The next step is online learning. I want the agent to use feedback from each development run to update the policy and test the change automatically. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
 
-**The era of coding agents as policy optimizers is here.**
+3. **Outlook**<br>
+   **The era of coding agents as policy optimizers is here.**
 
 ## References
 
@@ -90,3 +93,7 @@ The next step is online learning. I want the agent to use feedback from each dev
 [05]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/05-dock-earbud.mp4
 [06]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/06-pen-spin.mp4
 [07]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/07-atari.mp4
+
+---
+
+Just another fun side project inspired by Weng Jiayi; I don't even work on robotics or JEPA 😂. Have fun, guys!
