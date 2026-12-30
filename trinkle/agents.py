@@ -52,10 +52,10 @@ HARNESSES = ("codex", "claude", "hermes", "agy")
 def _credential(provider, variable):
     key = os.environ.get(variable, "").strip()
     if provider in CUSTOM and variable not in os.environ:
-        key = os.environ.get("HL_API_KEY", "").strip()
+        key = os.environ.get("LENAT_API_KEY", os.environ.get("HL_API_KEY", "")).strip()
     if provider in _KEY_FILES and not key:
         config = pathlib.Path.home() / ".config"
-        for directory in ("lenat", "code-to-jepa"):
+        for directory in ("trinkle", "lenat", "code-to-jepa"):
             path = config / directory / _KEY_FILES[provider]
             try:
                 info = path.lstat()
@@ -241,7 +241,7 @@ def api_agent(provider, model, *, base_url=None, timeout=90, max_tokens=2048):
             )
         ):
             raise ValueError("Custom endpoints need an HTTPS base URL or localhost")
-        endpoint = Endpoint(provider, base_url, "LENAT_API_KEY")
+        endpoint = Endpoint(provider, base_url, "TRINKLE_API_KEY")
     elif provider in PROVIDERS and not base_url:
         endpoint = PROVIDERS[provider]
     else:
@@ -261,7 +261,7 @@ class Command:
 
     def __call__(self, prompt):
         argv = [*self.argv, prompt] if self.positional else list(self.argv)
-        with tempfile.TemporaryDirectory(prefix="lenat-proposal-") as cwd:
+        with tempfile.TemporaryDirectory(prefix="trinkle-proposal-") as cwd:
             try:
                 result = subprocess.run(
                     argv,

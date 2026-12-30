@@ -2,13 +2,13 @@
 
 import unittest
 
-from lenat import evaluate
-from lenat.tasks import load
+from trinkle import evaluate
+from trinkle.tasks import load
 
 
 class SimulatorAdapters(unittest.TestCase):
     def test_penspin_has_the_same_contacts_and_a_controllable_launch(self):
-        from lenat.tasks.pen.hand import Spin, evaluate_spin
+        from trinkle.tasks.pen.hand import Spin, evaluate_spin
 
         with Spin("penspin", 40100) as scene:
             expected = evaluate_spin(scene, 40100)[0]
@@ -21,17 +21,17 @@ class SimulatorAdapters(unittest.TestCase):
         self.assertEqual(evaluate(task, [40100]).trials[0], original)
 
     def test_invalid_motor_target_is_not_scored_as_an_ordinary_miss(self):
-        from lenat import InvalidPolicy
+        from trinkle import InvalidPolicy
 
         with self.assertRaises(InvalidPolicy):
             evaluate(load("jepa"), [40100], {"u0": "9"})
 
     def test_adapters_match_original_scorers(self):
-        from lenat.tasks.gym.control import Control, evaluate_control
-        from lenat.tasks.tabletop.docking import DockingScene, evaluate_docking
-        from lenat.tasks.tabletop.tracking import evaluate_reactive
-        from lenat.tasks.tabletop.upstream import Scene
-        from lenat.tasks.tabletop.upstream import evaluate as tabletop_score
+        from trinkle.tasks.gym.control import Control, evaluate_control
+        from trinkle.tasks.tabletop.docking import DockingScene, evaluate_docking
+        from trinkle.tasks.tabletop.tracking import evaluate_reactive
+        from trinkle.tasks.tabletop.upstream import Scene
+        from trinkle.tasks.tabletop.upstream import evaluate as tabletop_score
 
         references = {
             "jepa": (Scene, tabletop_score),

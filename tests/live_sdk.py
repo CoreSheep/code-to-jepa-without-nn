@@ -8,16 +8,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from examples.catch import task as catch
-from lenat import optimize
-from lenat.sdk import sdk_agent
-from lenat.tasks import load
+from trinkle import optimize
+from trinkle.sdk import sdk_agent
+from trinkle.tasks import load
 
-PROVIDER = os.getenv("LENAT_TEST_LIVE_SDK")
+PROVIDER = os.getenv("TRINKLE_TEST_LIVE_SDK")
 MODELS = {"openai-sdk": "gpt-5.4-mini", "claude-sdk": "claude-sonnet-4-6"}
 
 
 @unittest.skipUnless(
-    PROVIDER in MODELS, "Select a paid provider with LENAT_TEST_LIVE_SDK"
+    PROVIDER in MODELS, "Select a paid provider with TRINKLE_TEST_LIVE_SDK"
 )
 class LiveSDK(unittest.TestCase):
     def check_loop(self, task, trials, audit):

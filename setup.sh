@@ -29,7 +29,7 @@ if [[ "${1:-}" != --no-luna && ! -f sim/airpods.xml ]]; then
   fi
   echo 'be5cf83a1fa9c7ae526411aa0f765c797ca7b2bde1c0b7a9fcaf6ee805ec0673  assets/luna.rar' | shasum -a 256 -c -
   if [[ ! -f sim/luna/links.json ]]; then
-    src="$(mktemp -d -t lenat-luna)"
+    src="$(mktemp -d -t trinkle-luna)"
     trap 'rm -rf -- "$src"' EXIT
     bsdtar -xf assets/luna.rar -C "$src"
     (cd sim && ../.venv/bin/python convert_luna.py "$src")

@@ -146,7 +146,7 @@ def export(m, task, poses, path, fps=60, width=3840, detail=False, caption=None)
             mj.mj_kinematics(m, data)
             matrices[:3] = mats(task, t, detail, bool(caption))
             if task == "atari":
-                from lenat.tasks.gym.control import TILES
+                from trinkle.tasks.gym.control import TILES
 
                 matrices[2, 3, 3] = np.count_nonzero(q[TILES] < -0.0056)
             matrices[3:, :3, 3] = data.xpos

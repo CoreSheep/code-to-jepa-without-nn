@@ -1,4 +1,4 @@
-# Lenat
+# 🍏 Trinkle
 
 **A General Framework for Heuristic Learning**
 
@@ -45,15 +45,15 @@ The six robotics tasks run in [MuJoCo 3.4.0][mujoco]. Gymnasium runs Atari throu
 | **06** | Five fingers, 21 joints, fixed wrist | 0.25 ms (4,000 Hz) | Elapsed time | 500 Hz |
 | **07** | `ALE/Breakout-v5` | One game frame | 160 × 210 RGB | Every frame |
 
-Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](lenat/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](lenat/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
+Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](trinkle/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](trinkle/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
 
 Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
 
 ## Architecture Design
 
-Run Lenat and your simulator locally or on a [cloud VM](docs/feedback.md#headless-linux). Between trials, a CLI, [agent SDK](docs/feedback.md#agent-sdks) or [model API](#choose-a-model) uses simulation feedback to propose a policy edit. The policy stays fixed during each trial.
+Run Trinkle and your simulator locally or on a [cloud VM](docs/feedback.md#headless-linux). Between trials, a CLI, [agent SDK](docs/feedback.md#agent-sdks) or [model API](#choose-a-model) uses simulation feedback to propose a policy edit. The policy stays fixed during each trial.
 
-![Lenat runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
+![Trinkle runs the policy, sends development feedback to a model and validates the proposed code. It keeps the better policy for the next round and freezes it before an independent audit.](docs/architecture.svg)
 
 The [automated loop](docs/feedback.md#selection-and-evidence) accepts an edit only if it improves results on both development and fresh confirmation cases while preserving every previous pass. The model never sees the final audit.
 
@@ -65,8 +65,8 @@ Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 ## Quick Start
 
 ```sh
-git clone https://github.com/CoreSheep/lenat.git
-cd lenat
+git clone https://github.com/CoreSheep/trinkle.git
+cd trinkle
 ```
 
 [**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MIT License](LICENSE)
@@ -90,8 +90,8 @@ python3 verify.py                  # Check the recorded results offline
 **Local evaluation needs no API key.**
 
 ```sh
-.venv/bin/python -m lenat list
-.venv/bin/python -m lenat eval penspin --seeds 40100,40101
+.venv/bin/python -m trinkle list
+.venv/bin/python -m trinkle eval penspin --seeds 40100,40101
 ```
 
 ### Choose a Model
@@ -121,25 +121,25 @@ Choose a model your account can access and set the API key for that row. These f
 For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch providers, change `--agent`, `--model` and the key. Each built-in agent selects its own endpoint.
 
 ```sh
-.venv/bin/python -m lenat optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
+.venv/bin/python -m trinkle optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
 ```
 
-Lenat saves the selected policy, decisions and independent audit in `output/lenat/`.
+Trinkle saves the selected policy, decisions and independent audit in `output/trinkle/`.
 
 [OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
 
 ### Agent SDKs
 
-Install both [agent SDKs](docs/feedback.md#agent-sdks) on the machine running Lenat. Set your provider’s API key and choose one of the two paid examples.
+Install both [agent SDKs](docs/feedback.md#agent-sdks) on the machine running Trinkle. Set your provider’s API key and choose one of the two paid examples.
 
 ```sh
 uv pip install --python .venv/bin/python -e '.[openai-sdk,claude-sdk]'
 
 # OpenAI Agents SDK
-.venv/bin/python -m lenat optimize examples.catch:task --agent openai-sdk --model gpt-5.4-mini --rounds 2
+.venv/bin/python -m trinkle optimize examples.catch:task --agent openai-sdk --model gpt-5.4-mini --rounds 2
 
 # Claude Agent SDK
-.venv/bin/python -m lenat optimize examples.catch:task --agent claude-sdk --model claude-sonnet-4-6 --rounds 2
+.venv/bin/python -m trinkle optimize examples.catch:task --agent claude-sdk --model claude-sonnet-4-6 --rounds 2
 ```
 
 Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice per proposal. Set `--retries 0` to disable retries.
@@ -163,37 +163,36 @@ Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice p
 
 <a id="citation"></a>
 
-## Citing Lenat
+## Citing Trinkle
 
-Li, J. (2026). *Lenat: A general framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/lenat](https://github.com/CoreSheep/lenat)
+Li, J. (2026). *Trinkle: A general framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/trinkle](https://github.com/CoreSheep/trinkle)
 
 [BibTeX](docs/citation.bib) · [CSL-JSON](docs/citation.json) · [CITATION.cff](CITATION.cff)
 
 ```bibtex
-@software{li2026lenat,
+@software{li2026trinkle,
   author    = {Li, Jiufeng},
-  title     = {{Lenat: A General Framework for Heuristic Learning}},
+  title     = {{Trinkle: A General Framework for Heuristic Learning}},
   year      = {2026},
   version   = {0.1.0},
   publisher = {GitHub},
-  url       = {https://github.com/CoreSheep/lenat}
+  url       = {https://github.com/CoreSheep/trinkle}
 }
 ```
 
-[eurisko]: https://www.sciencedirect.com/science/article/abs/pii/S0004370283800058
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
 [mujoco]: https://github.com/google-deepmind/mujoco
-[videos]: https://github.com/CoreSheep/lenat/releases/tag/m4-demos-v1
-[reel]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/all-seven.mp4
-[01]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/01-spell-jepa.mp4
-[02]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/02-restore-j.mp4
-[03]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/03-turn-cube.mp4
-[04]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/04-pens-in-cup.mp4
-[05]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/05-dock-earbud.mp4
-[06]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/06-pen-spin.mp4
-[07]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/07-atari.mp4
+[videos]: https://github.com/CoreSheep/trinkle/releases/tag/m4-demos-v1
+[reel]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/all-seven.mp4
+[01]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/01-spell-jepa.mp4
+[02]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/02-restore-j.mp4
+[03]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/03-turn-cube.mp4
+[04]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/04-pens-in-cup.mp4
+[05]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/05-dock-earbud.mp4
+[06]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/06-pen-spin.mp4
+[07]: https://github.com/CoreSheep/trinkle/releases/download/m4-demos-v1/07-atari.mp4
 
 ---
 
-Named after Douglas B. Lenat, whose pioneering work on [EURISKO][eurisko] explored how machines could discover and improve their own heuristics.
+Named in tribute to Jiayi Weng ([@Trinkle23897](https://x.com/Trinkle23897)).

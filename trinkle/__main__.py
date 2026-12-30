@@ -1,4 +1,4 @@
-"""Run from the repository root with python -m lenat."""
+"""Run from the repository root with python -m trinkle."""
 
 import argparse
 import json
@@ -15,7 +15,7 @@ from .tasks import BUILTINS, load, title
 
 def parser():
     cli = argparse.ArgumentParser(
-        prog="lenat" if Path(sys.argv[0]).name == "lenat" else "python -m lenat",
+        prog="trinkle" if Path(sys.argv[0]).name == "trinkle" else "python -m trinkle",
         description="Evaluate or improve a heuristic policy.",
     )
     commands = cli.add_subparsers(dest="action", required=True)
@@ -51,7 +51,7 @@ def parser():
             )
             cmd.add_argument("--model")
             cmd.add_argument(
-                "--base-url", help="For chat or responses, using LENAT_API_KEY"
+                "--base-url", help="For chat or responses, using TRINKLE_API_KEY"
             )
             cmd.add_argument(
                 "--max-tokens",
@@ -140,7 +140,7 @@ def main():
                 raise ValueError("Use an object of expressions in JSON")
         if args.action == "optimize":
             agent = agent_for(args)
-            out = args.out or Path("output/lenat") / uuid.uuid4().hex[:12]
+            out = args.out or Path("output/trinkle") / uuid.uuid4().hex[:12]
             print(f"Experiment: {out}", file=sys.stderr)
             result = optimize(
                 task,

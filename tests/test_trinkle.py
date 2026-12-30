@@ -2,7 +2,7 @@
 
 import unittest
 
-from lenat import Output, Task, Trial, evaluate
+from trinkle import Output, Task, Trial, evaluate
 
 
 def intercept(act, case):
@@ -22,7 +22,7 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(evaluate(catch, [-3, 0, 4], {"target": "x"}).passes, 3)
 
     def test_illegal_edit_cannot_reach_the_simulator(self):
-        from lenat import InvalidPolicy
+        from trinkle import InvalidPolicy
 
         for expression in (
             "x if 1 else open('anything')",
@@ -35,7 +35,7 @@ class Evaluation(unittest.TestCase):
                 evaluate(catch, [1], {"target": expression})
 
     def test_python_is_separate_and_rejects_non_policy_code(self):
-        from lenat import InvalidPolicy
+        from trinkle import InvalidPolicy
 
         for source in ("import os\ndef act(obs): return {}", "import torch", "x = 1"):
             with self.assertRaises(InvalidPolicy):
@@ -48,7 +48,7 @@ class Optimization(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
 
-        from lenat import optimize
+        from trinkle import optimize
 
         task = Task(
             "servo",
@@ -94,7 +94,7 @@ class Commands(unittest.TestCase):
         from tempfile import TemporaryDirectory
 
         with TemporaryDirectory() as d:
-            base = [sys.executable, "-m", "lenat"]
+            base = [sys.executable, "-m", "trinkle"]
             target = "examples.catch:task"
             proc = subprocess.run(
                 [
@@ -133,8 +133,8 @@ class Selection(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
 
-        from lenat import optimize
-        from lenat.loop import AUDIT, CONFIRMATION, DEVELOPMENT
+        from trinkle import optimize
+        from trinkle.loop import AUDIT, CONFIRMATION, DEVELOPMENT
 
         prompts = []
         calls = []
@@ -175,15 +175,15 @@ class Selection(unittest.TestCase):
             )
 
     def test_a_passing_case_cannot_be_traded_for_a_higher_mean(self):
-        from lenat import Report
-        from lenat.loop import beats
+        from trinkle import Report
+        from trinkle.loop import beats
 
         baseline = Report("catch", (1, 2), (Trial(True, 0), Trial(False, 0)))
         trade = Report("catch", (1, 2), (Trial(False, 10), Trial(True, 10)))
         self.assertFalse(beats(trade, baseline))
 
     def test_malformed_rule_or_unexpected_output_fails_closed(self):
-        from lenat import InvalidPolicy
+        from trinkle import InvalidPolicy
 
         for rules in (
             {"other": "1"},
@@ -209,8 +209,8 @@ class Audit(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
 
-        from lenat import optimize
-        from lenat.loop import AUDIT
+        from trinkle import optimize
+        from trinkle.loop import AUDIT
 
         calls = []
 

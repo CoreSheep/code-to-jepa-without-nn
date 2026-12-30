@@ -10,9 +10,9 @@ from types import SimpleNamespace
 from unittest.mock import call, patch
 
 from examples.catch import task
-from lenat import optimize
-from lenat.__main__ import agent_for, parser
-from lenat.sdk import SDKAgent, sdk_agent
+from trinkle import optimize
+from trinkle.__main__ import agent_for, parser
+from trinkle.sdk import SDKAgent, sdk_agent
 
 KEY = "offline-placeholder"
 EDIT = '{"target":"x + speed * seconds"}'
@@ -40,8 +40,8 @@ class RetryTests(unittest.TestCase):
                 clear=True,
             )
         )
-        self.enterContext(patch("lenat.sdk.find_spec", return_value=True))
-        self.sleep = self.enterContext(patch("lenat.sdk.sleep"))
+        self.enterContext(patch("trinkle.sdk.find_spec", return_value=True))
+        self.sleep = self.enterContext(patch("trinkle.sdk.sleep"))
         self.propose = self.enterContext(patch.object(SDKAgent, "_propose"))
 
     def test_same_proposal_retried_without_extra_round_or_audit(self):
@@ -55,7 +55,7 @@ class RetryTests(unittest.TestCase):
                     EDIT,
                 ]
                 out = self.home / name
-                with self.assertLogs("lenat.sdk", level="WARNING") as logs:
+                with self.assertLogs("trinkle.sdk", level="WARNING") as logs:
                     summary = optimize(
                         task, sdk_agent(name, "model"), out=out, rounds=1, seed=15
                     )
@@ -83,7 +83,7 @@ class RetryTests(unittest.TestCase):
         ]
         agent = sdk_agent("openai-sdk", "model")
         with (
-            self.assertLogs("lenat.sdk", level="WARNING"),
+            self.assertLogs("trinkle.sdk", level="WARNING"),
             self.assertRaisesRegex(RuntimeError, "HTTP 529") as caught,
         ):
             agent("prompt")
@@ -98,7 +98,7 @@ class RetryTests(unittest.TestCase):
             failure(500, headers={"retry-after": "not a date"}),
             EDIT,
         ]
-        with patch("lenat.sdk.time", return_value=1000), self.assertLogs("lenat.sdk"):
+        with patch("trinkle.sdk.time", return_value=1000), self.assertLogs("trinkle.sdk"):
             self.assertEqual(agent("prompt"), EDIT)
         first, second = self.sleep.await_args_list
         self.assertEqual(first, call(20))
@@ -170,7 +170,7 @@ class RetryTests(unittest.TestCase):
         self.propose.side_effect = [EDIT, failure(502), failure(502)]
         agent = sdk_agent("openai-sdk", "model", retries=1)
         with (
-            self.assertLogs("lenat.sdk", level="WARNING"),
+            self.assertLogs("trinkle.sdk", level="WARNING"),
             self.assertRaisesRegex(RuntimeError, "HTTP 502"),
         ):
             optimize(task, agent, out=out, rounds=2, seed=15)

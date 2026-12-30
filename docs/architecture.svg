@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="730" viewBox="0 0 1280 730" role="img" aria-labelledby="title desc">
-  <title id="title">Lenat architecture</title>
-  <desc id="desc">The Lenat optimizer and simulator run on a local machine or cloud VM. An agent CLI, SDK or API client sends the policy and simulation feedback to one cloud model. Lenat validates the returned policy on development and fresh confirmation trials. Accept an improvement or keep the current policy and repeat. After the last round, freeze the selected policy for a separate audit.</desc>
+  <title id="title">Trinkle architecture</title>
+  <desc id="desc">The Trinkle optimizer and simulator run on a local machine or cloud VM. An agent CLI, SDK or API client sends the policy and simulation feedback to one cloud model. Trinkle validates the returned policy on development and fresh confirmation trials. Accept an improvement or keep the current policy and repeat. After the last round, freeze the selected policy for a separate audit.</desc>
   <defs>
     <style>
       text { fill:#2a2923; font-family:Arial,Helvetica,sans-serif }
@@ -36,7 +36,7 @@
     <path d="M0 91H1280M0 593H1280" stroke="#c7c5b9" stroke-width="1.5"/>
   </g>
 
-  <text class="section" x="42" y="58">Lenat runtime</text>
+  <text class="section" x="42" y="58">Trinkle runtime</text>
   <text class="meta" x="851" y="53" text-anchor="end">LOCAL / CLOUD</text>
   <text class="section" x="929" y="58">Model inference</text>
   <text class="meta" x="1243" y="53" text-anchor="end">CLOUD</text>

@@ -11,7 +11,7 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from lenat.tasks import BUILTINS, GROUPS, components, title
+from trinkle.tasks import BUILTINS, GROUPS, components, title
 
 from .titles import caption
 
@@ -51,7 +51,7 @@ def finish_impact(poses, result, speed, hold_frames):
     """Continue the cosmetic shards while the game stays on its last real frame."""
     from types import SimpleNamespace
 
-    from lenat.tasks.gym.control import TILES, display_court
+    from trinkle.tasks.gym.control import TILES, display_court
 
     end = result["end"]
     if not end["impacts"]:

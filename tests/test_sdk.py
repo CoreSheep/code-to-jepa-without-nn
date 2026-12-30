@@ -11,9 +11,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from examples.catch import task
-from lenat import optimize
-from lenat.__main__ import agent_for, parser
-from lenat.sdk import SDKAgent, sdk_agent
+from trinkle import optimize
+from trinkle.__main__ import agent_for, parser
+from trinkle.sdk import SDKAgent, sdk_agent
 
 MODELS = {"openai-sdk": "gpt-5.4-mini", "claude-sdk": "claude-sonnet-4-6"}
 KEY = "offline-placeholder"
@@ -49,22 +49,22 @@ class AgentSDKs(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Invalid SDK model"):
                     sdk_agent(name, "two words")
                 with (
-                    patch("lenat.sdk.find_spec", return_value=None),
+                    patch("trinkle.sdk.find_spec", return_value=None),
                     self.assertRaisesRegex(ValueError, f"'{name}' extra"),
                 ):
                     from_cli(name)
                 with (
-                    patch("lenat.sdk.find_spec", return_value=True),
+                    patch("trinkle.sdk.find_spec", return_value=True),
                     self.assertRaisesRegex(ValueError, "API_KEY"),
                 ):
                     from_cli(name)
 
     def test_private_file_and_redaction(self):
-        path = self.home / ".config/lenat/anthropic.key"
+        path = self.home / ".config/trinkle/anthropic.key"
         path.parent.mkdir(parents=True)
         path.write_text(KEY)
         path.chmod(0o600)
-        with patch("lenat.sdk.find_spec", return_value=True):
+        with patch("trinkle.sdk.find_spec", return_value=True):
             agent = from_cli("claude-sdk", "--retries", "0")
         self.assertNotIn(KEY, repr(agent))
         with patch.object(SDKAgent, "_propose", return_value=KEY) as call:
@@ -139,8 +139,8 @@ class AgentSDKs(unittest.TestCase):
 
         with (
             patch.object(openai, "AsyncOpenAI", offline),
-            patch("lenat.sdk.sleep") as wait,
-            self.assertLogs("lenat.sdk", level="WARNING"),
+            patch("trinkle.sdk.sleep") as wait,
+            self.assertLogs("trinkle.sdk", level="WARNING"),
         ):
             self.run_loop("openai-sdk")
         wait.assert_awaited_once_with(3)
@@ -206,8 +206,8 @@ class AgentSDKs(unittest.TestCase):
             try:
                 with (
                     patch.object(sdk, "ClaudeAgentOptions", offline),
-                    patch("lenat.sdk.sleep") as wait,
-                    self.assertLogs("lenat.sdk", level="WARNING"),
+                    patch("trinkle.sdk.sleep") as wait,
+                    self.assertLogs("trinkle.sdk", level="WARNING"),
                 ):
                     self.run_loop("claude-sdk")
             finally:
@@ -249,8 +249,8 @@ class AgentSDKs(unittest.TestCase):
 
         with (
             patch("claude_agent_sdk.query", query),
-            patch("lenat.sdk.sleep") as wait,
-            self.assertLogs("lenat.sdk") as logs,
+            patch("trinkle.sdk.sleep") as wait,
+            self.assertLogs("trinkle.sdk") as logs,
         ):
             self.assertEqual(agent("prompt"), EDIT)
         self.assertEqual(attempts, ["prompt"] * 3)

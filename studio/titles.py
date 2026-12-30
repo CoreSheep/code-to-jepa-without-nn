@@ -3,7 +3,7 @@
 import json
 from importlib.metadata import version
 
-from lenat.tasks import GROUPS, title
+from trinkle.tasks import GROUPS, title
 from validation.evidence import REPORT, matches_report
 from validation.policy_sizes import sizes
 

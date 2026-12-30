@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="492" viewBox="0 0 1120 492" role="img" aria-labelledby="title description">
-  <title id="title">How Lenat works (heuristic learning and online feedback)</title>
+  <title id="title">How Trinkle works (heuristic learning and online feedback)</title>
   <desc id="description">Run the policy in MuJoCo or ALE. Inspect scores and replays, then revise the code with Codex + GPT-6.3 Astra. Repeat on development seeds. Freeze the policy before testing on 1,000 fresh seeds. 996 trials passed and 4 failed.</desc>
   <defs>
     <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">

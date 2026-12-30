@@ -11,7 +11,7 @@ from pathlib import Path
 
 import mujoco as mj
 
-from lenat.tasks import components
+from trinkle.tasks import components
 
 from .evidence import digest, fingerprints, source_manifest
 

@@ -173,7 +173,7 @@ class SDKAgent:
             max_retries=0,
         ) as client:
             agent = Agent(
-                name="Lenat",
+                name="Trinkle",
                 instructions=_ROLE,
                 model=OpenAIResponsesModel(model=self.model, openai_client=client),
                 model_settings=ModelSettings(max_tokens=self.max_tokens, store=False),
@@ -202,7 +202,7 @@ class SDKAgent:
             query,
         )
 
-        with tempfile.TemporaryDirectory(prefix="lenat-claude-") as cwd:
+        with tempfile.TemporaryDirectory(prefix="trinkle-claude-") as cwd:
             options = ClaudeAgentOptions(
                 model=self.model,
                 system_prompt=(
@@ -259,7 +259,7 @@ class SDKAgent:
 
 
 def sdk_agent(name, model, *, timeout=120, max_tokens=2048, retries=DEFAULT_RETRIES):
-    """Build a synchronous proposer for lenat.optimize without retaining API keys."""
+    """Build a synchronous proposer for trinkle.optimize without retaining API keys."""
     if name not in SDKS:
         raise ValueError(f"Unknown SDK. Choose from {', '.join(SDKS)}")
     _validate_options(model, timeout, max_tokens)
@@ -268,6 +268,6 @@ def sdk_agent(name, model, *, timeout=120, max_tokens=2048, retries=DEFAULT_RETR
     agent = SDKAgent(name, model, timeout, max_tokens, retries)
     provider, module = SDKS[name]
     if find_spec(module) is None:
-        raise ValueError(f"Missing SDK. Install the '{name}' extra for Lenat.")
+        raise ValueError(f"Missing SDK. Install the '{name}' extra for Trinkle.")
     _credential(provider, PROVIDERS[provider].key)
     return agent

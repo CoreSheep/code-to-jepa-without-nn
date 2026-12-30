@@ -24,7 +24,7 @@ struct Playback {
                                         defer:NO];
     window.releasedWhenClosed = NO;
     window.contentAspectRatio = NSMakeSize(16, 9);
-    window.title = @"Lenat  /  Metal     ·     Drag to orbit     Scroll to zoom     Space to pause  "
+    window.title = @"Trinkle  /  Metal     ·     Drag to orbit     Scroll to zoom     Space to pause  "
                    @"   ← → Step     R Reset     Esc Close";
     surface = [CAMetalLayer layer];
     surface.device = device;

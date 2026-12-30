@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lenat"
+name = "trinkle"
 version = "0.1.0"
 description = "A general framework for heuristic learning."
 requires-python = ">=3.12"
@@ -15,12 +15,12 @@ openai-sdk = ["openai-agents==0.30.0"]
 claude-sdk = ["claude-agent-sdk==0.2.205"]
 
 [project.urls]
-Repository = "https://github.com/CoreSheep/lenat"
-Documentation = "https://github.com/CoreSheep/lenat/blob/main/docs/feedback.md"
+Repository = "https://github.com/CoreSheep/trinkle"
+Documentation = "https://github.com/CoreSheep/trinkle/blob/main/docs/feedback.md"
 
 [project.scripts]
-lenat = "lenat.__main__:main"
+trinkle = "trinkle.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["lenat", "lenat.*"]
+include = ["trinkle", "trinkle.*"]
 namespaces = false

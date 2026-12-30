@@ -1,12 +1,12 @@
 [
   {
-    "id": "li2026lenat",
+    "id": "li2026trinkle",
     "type": "software",
     "author": [{ "family": "Li", "given": "Jiufeng" }],
-    "title": "Lenat: A General Framework for Heuristic Learning",
+    "title": "Trinkle: A General Framework for Heuristic Learning",
     "issued": { "date-parts": [[2026]] },
     "version": "0.1.0",
     "publisher": "GitHub",
-    "URL": "https://github.com/CoreSheep/lenat"
+    "URL": "https://github.com/CoreSheep/trinkle"
   }
 ]

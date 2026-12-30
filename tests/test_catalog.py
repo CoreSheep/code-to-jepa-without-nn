@@ -8,7 +8,7 @@ import unittest
 
 class Catalog(unittest.TestCase):
     def test_featured_order_and_groups(self):
-        from lenat.tasks import BUILTINS, GROUPS, title
+        from trinkle.tasks import BUILTINS, GROUPS, title
 
         expected = ("jepa", "tracking", "cube", "marker", "airpods", "penspin", "atari")
         self.assertEqual(GROUPS["all"], expected)
@@ -20,7 +20,7 @@ class Catalog(unittest.TestCase):
 
     def test_list_does_not_require_mujoco_or_sim(self):
         listing = subprocess.check_output(
-            [sys.executable, "-S", "-m", "lenat", "list"], text=True
+            [sys.executable, "-S", "-m", "trinkle", "list"], text=True
         )
         self.assertIn("Spell JEPA", listing)
         self.assertIn("atari", listing)
@@ -32,7 +32,7 @@ class Catalog(unittest.TestCase):
                 sys.executable,
                 "-S",
                 "-m",
-                "lenat",
+                "trinkle",
                 "eval",
                 "examples.catch:task",
                 "--seeds",
@@ -51,7 +51,7 @@ class Catalog(unittest.TestCase):
                 sys.executable,
                 "-c",
                 """import sys
-from lenat.tasks import load
+from trinkle.tasks import load
 load('penspin')
 load('atari')
 assert 'policy' not in sys.modules
