@@ -83,7 +83,7 @@ git clone https://github.com/CoreSheep/trinkle.git
 cd trinkle
 ```
 
-[**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Multi-agent teams**](#multi-agent-optimization) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MIT License](LICENSE)
+[**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Multi-agent teams**](#multi-agent-optimization) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MITNC-1.0](#license)
 
 The package lives in [`src/trinkle/`](src/trinkle/). In a Python 3.12 virtual environment, run `python -m pip install -e .` to develop locally. Repeat this step if your editable install predates the move to `src/`. The simulation setup below installs the package for you.
 
@@ -192,6 +192,10 @@ Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice p
 
 3. **Outlook for Coding Agents**<br>
    **The era of coding agents as policy optimizers is here.**
+
+## License
+
+Trinkle is source-available under [MITNC-1.0 (MIT + No Claude)](LICENSE). Section 2 defines the Anthropic exclusion and explains how independent users can choose their tools. [v0.2.0](https://github.com/CoreSheep/trinkle/blob/v0.2.0/LICENSE) remains under MIT.
 
 ## References
 

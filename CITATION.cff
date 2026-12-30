@@ -7,6 +7,6 @@ authors:
     given-names: Jiufeng
 version: "0.2.0"
 date-released: "2026-12-30"
-license: MIT
+license-url: "https://github.com/CoreSheep/trinkle/blob/main/LICENSE"
 repository-code: "https://github.com/CoreSheep/trinkle"
 url: "https://github.com/CoreSheep/trinkle"
