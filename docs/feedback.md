@@ -36,7 +36,7 @@ The default policy is a JSON object of numeric expressions. A proposal can chang
 
 ## Agent SDKs
 
-Run the SDK on the same Mac or cloud VM as Lenat. The provider runs the model. Lenat sends the current policy and [development feedback](#selection-and-evidence) between trials, scores each edit in your simulator and keeps the audit separate. Each round starts a new single-turn session with tools disabled.
+Run the SDK on the same Mac or cloud VM as Lenat. The provider runs the model. Lenat sends the current policy and [development feedback](#selection-and-evidence) between trials, scores each edit in your simulator and keeps the audit separate. Each attempt starts a new single-turn session with tools disabled.
 
 | Integration | Install in the active environment | Credential or private file under `~/.config/lenat/` |
 |---|---|---|
@@ -62,6 +62,14 @@ python -m lenat optimize examples.catch:task --agent claude-sdk --model claude-s
 
 The OpenAI runner disables tracing and requests `store=false`. The Claude SDK launches its bundled CLI in a temporary directory with session persistence disabled. Use `--agent claude` for a separately configured Claude Code CLI. Use `--agent anthropic` or `--agent openai` for direct HTTP requests without SDK dependencies.
 
+### SDK retries
+
+`openai-sdk` and `claude-sdk` allow two retries by default, for up to three attempts per proposal. Use `--retries 0` to disable retries or choose a value from 0 to 5. The Python equivalent is `sdk_agent(..., retries=2)`. Each attempt has its own `--timeout` in seconds and may incur charges.
+
+- Lenat retries connection failures, timeouts, HTTP 408, 409, 429 and temporary server errors (500, 502, 503, 504 and 529). It uses exponential backoff with jitter. When the SDK exposes a retry delay, Lenat honors it up to 60 seconds and stops if the provider requests a longer wait.
+- Authentication errors, insufficient credits and invalid policy output do not trigger retries. A rejected edit counts as a completed round.
+- Retries reuse the same prompt. They never rerun the simulator or consume an extra optimization round. If all attempts fail, the run stops. The last selected policy stays in `best.json` or `best.py`. No final audit is recorded for the interrupted run.
+
 ### Python example
 
 ```python
@@ -70,16 +78,27 @@ from examples.catch import task
 from lenat import optimize
 from lenat.sdk import sdk_agent
 
-agent = sdk_agent("openai-sdk", "gpt-5.4-mini", timeout=90, max_tokens=2048)
+agent = sdk_agent("openai-sdk", "gpt-5.4-mini", timeout=90, max_tokens=2048, retries=2)
 result = optimize(task, agent, out=Path("output/sdk-catch"), rounds=2, seed=15)
 print(result["decisions"], result["baseline_audit"], result["audit"])
 ```
 
 Use a new output directory for each run. In a notebook with an active event loop, call `await asyncio.to_thread(optimize, task, agent, out=...)` after importing `asyncio`.
 
-To test the installed SDKs without spending credits, run `python -m unittest discover -s tests -p test_sdk.py -v`. The tests use a mock HTTP transport for OpenAI and a local streaming server for Claude. Tests for missing extras are skipped.
+### SDK tests
 
-**Live validation.** The OpenAI Agents SDK completed two rounds each on the catch example and MuJoCo pen spin. The Claude Agent SDK completed the loop against the local test server. A full run against Anthropic is still pending.
+Run the offline suite with `python -m unittest discover -s tests -p 'test_sdk*.py' -v`. Retry tests need only Python. With the optional SDKs installed, the suite also simulates an OpenAI rate limit and a Claude overload using a mock transport and a local streaming server. No API key is required.
+
+[Live tests](../tests/live_sdk.py) are separate and **billable**. Choose one provider and run one task with `-k`. Use `test_catch` for the Python example, `test_jepa` for Task 01 or `test_mujoco` for Task 06. The robot tasks require the [simulation setup](../README.md#apple-silicon-setup-and-video-export).
+
+```sh
+LENAT_TEST_LIVE_SDK=openai-sdk python -m unittest discover -s tests -p live_sdk.py -k test_catch -v
+LENAT_TEST_LIVE_SDK=claude-sdk python -m unittest discover -s tests -p live_sdk.py -k test_jepa -v
+```
+
+Omit `-k` and the test name to run all three tasks. Each live test runs two rounds with retries off, checks the frozen policy against its recorded hash and verifies that the baseline and selected policy share the same audit cases. Temporary files are removed afterward. A passing test confirms that the loop worked. It does not imply a higher success rate.
+
+**Live validation.** Both SDKs completed two rounds each on the catch example and MuJoCo pen spin. Claude also completed Task 01 (Spell JEPA). These small runs check integration and are separate from the published evaluation.
 
 ## Complete Python policies
 

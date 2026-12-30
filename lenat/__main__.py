@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import InvalidPolicy, evaluate, optimize
 from .agents import CUSTOM, HARNESSES, PROVIDERS, api_agent, cli_agent
-from .sdk import SDKS, sdk_agent
+from .sdk import DEFAULT_RETRIES, SDKS, sdk_agent
 from .tasks import BUILTINS, load, title
 
 
@@ -59,7 +59,14 @@ def parser():
                 default=2048,
                 help="Requested output token limit for API and SDK calls",
             )
-            cmd.add_argument("--timeout", type=float, default=120)
+            cmd.add_argument(
+                "--timeout", type=float, default=120, help="Seconds per agent attempt"
+            )
+            cmd.add_argument(
+                "--retries",
+                type=int,
+                help=f"Extra attempts on transient errors for openai-sdk or claude-sdk only (0–5, default {DEFAULT_RETRIES})",
+            )
             cmd.add_argument(
                 "--seed",
                 type=int,
@@ -84,11 +91,17 @@ def agent_for(args):
         raise ValueError("Invalid timeout")
     if args.base_url and name not in CUSTOM:
         raise ValueError("Use chat or responses for custom endpoints")
+    if args.retries is not None and name not in SDKS:
+        raise ValueError("--retries requires openai-sdk or claude-sdk")
     if name in HARNESSES:
         return cli_agent(name, args.model, timeout=args.timeout)
     if name in SDKS:
         return sdk_agent(
-            name, args.model, timeout=args.timeout, max_tokens=args.max_tokens
+            name,
+            args.model,
+            timeout=args.timeout,
+            max_tokens=args.max_tokens,
+            retries=DEFAULT_RETRIES if args.retries is None else args.retries,
         )
     if ":" in name:
         module, attr = name.split(":", 1)

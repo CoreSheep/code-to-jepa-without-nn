@@ -142,6 +142,8 @@ uv pip install --python .venv/bin/python -e '.[openai-sdk,claude-sdk]'
 .venv/bin/python -m lenat optimize examples.catch:task --agent claude-sdk --model claude-sonnet-4-6 --rounds 2
 ```
 
+Both SDKs [retry transient failures](docs/feedback.md#sdk-retries) up to twice per proposal. Set `--retries 0` to disable retries.
+
 ## Limitations and Future Work
 
 1. **Generalization to Real Robots**<br>

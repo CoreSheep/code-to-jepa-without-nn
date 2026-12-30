@@ -65,7 +65,7 @@ class AgentSDKs(unittest.TestCase):
         path.write_text(KEY)
         path.chmod(0o600)
         with patch("lenat.sdk.find_spec", return_value=True):
-            agent = from_cli("claude-sdk")
+            agent = from_cli("claude-sdk", "--retries", "0")
         self.assertNotIn(KEY, repr(agent))
         with patch.object(SDKAgent, "_propose", return_value=KEY) as call:
             with self.assertRaisesRegex(RuntimeError, "no usable policy"):
@@ -100,6 +100,14 @@ class AgentSDKs(unittest.TestCase):
 
         def respond(request):
             requests.append(request)
+            if len(requests) == 1:
+                return httpx.Response(
+                    429,
+                    headers={"Retry-After": "3"},
+                    json={
+                        "error": {"type": "rate_limit_error", "message": "slow down"}
+                    },
+                )
             return httpx.Response(
                 200,
                 json={
@@ -129,9 +137,17 @@ class AgentSDKs(unittest.TestCase):
                 http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),
             )
 
-        with patch.object(openai, "AsyncOpenAI", offline):
+        with (
+            patch.object(openai, "AsyncOpenAI", offline),
+            patch("lenat.sdk.sleep") as wait,
+            self.assertLogs("lenat.sdk", level="WARNING"),
+        ):
             self.run_loop("openai-sdk")
-        (request,) = requests
+        wait.assert_awaited_once_with(3)
+        first, request = requests
+        self.assertEqual(
+            json.loads(first.content)["input"], json.loads(request.content)["input"]
+        )
         self.assertEqual(str(request.url), "https://api.openai.com/v1/responses")
         self.assertEqual(request.headers["Authorization"], "Bearer " + KEY)
         body = json.loads(request.content)
@@ -159,7 +175,18 @@ class AgentSDKs(unittest.TestCase):
                 if self.path.split("?")[0] != "/v1/messages":
                     self.send_error(404)
                     return
+                if task.goal not in json.dumps(body):
+                    self.send_error(404)
+                    return
                 sent.append((self.headers.get("x-api-key"), body))
+                if len(sent) == 1:
+                    self.send_response(529)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(
+                        b'{"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'
+                    )
+                    return
                 data = claude_stream(body["model"])
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
@@ -177,16 +204,58 @@ class AgentSDKs(unittest.TestCase):
         with ThreadingHTTPServer(("127.0.0.1", 0), Messages) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             try:
-                with patch.object(sdk, "ClaudeAgentOptions", offline):
+                with (
+                    patch.object(sdk, "ClaudeAgentOptions", offline),
+                    patch("lenat.sdk.sleep") as wait,
+                    self.assertLogs("lenat.sdk", level="WARNING"),
+                ):
                     self.run_loop("claude-sdk")
             finally:
                 server.shutdown()
-        self.assertFalse(workdirs[0].exists())
-        key, body = next(r for r in sent if task.goal in json.dumps(r[1]))
+        wait.assert_awaited_once()
+        self.assertEqual(len(set(workdirs)), 2)
+        self.assertFalse(any(directory.exists() for directory in workdirs))
+        (_, first), (key, body) = sent
+        self.assertEqual(first["model"], body["model"])
         self.assertEqual(key, KEY)
         self.assertEqual(body["model"], MODELS["claude-sdk"])
         self.assertEqual(body["max_tokens"], 2048)
         self.assertFalse(body.get("tools"))
+
+    @unittest.skipUnless(find_spec("claude_agent_sdk"), "Install the claude-sdk extra")
+    def test_claude_transport_error_and_terminal_message(self):
+        from claude_agent_sdk import ResultError, ResultMessage
+
+        os.environ["ANTHROPIC_API_KEY"] = KEY
+        agent = from_cli("claude-sdk")
+        attempts = []
+
+        async def query(*, prompt, options):
+            attempts.append(prompt)
+            if len(attempts) == 1:
+                raise ResultError(
+                    KEY,
+                    {
+                        "terminal_reason": "api_error",
+                        "result": "Connection refused (ECONNREFUSED)",
+                    },
+                )
+            if len(attempts) == 2:
+                yield ResultMessage(
+                    "error", 0, 0, True, 1, "test", api_error_status=503
+                )
+            else:
+                yield ResultMessage("success", 0, 0, False, 1, "test", result=EDIT)
+
+        with (
+            patch("claude_agent_sdk.query", query),
+            patch("lenat.sdk.sleep") as wait,
+            self.assertLogs("lenat.sdk") as logs,
+        ):
+            self.assertEqual(agent("prompt"), EDIT)
+        self.assertEqual(attempts, ["prompt"] * 3)
+        self.assertEqual(wait.await_count, 2)
+        self.assertNotIn(KEY, str(logs.output))
 
     @unittest.skipUnless(find_spec("claude_agent_sdk"), "Install the claude-sdk extra")
     def test_claude_api_error_is_redacted(self):
@@ -198,10 +267,11 @@ class AgentSDKs(unittest.TestCase):
             KEY, {"api_error_status": 400, "result": "Insufficient credit balance"}
         )
         with (
-            patch("claude_agent_sdk.query", side_effect=error),
+            patch("claude_agent_sdk.query", side_effect=error) as query,
             self.assertRaisesRegex(RuntimeError, "HTTP 400.*credit balance") as caught,
         ):
             agent("prompt")
+        query.assert_called_once()
         self.assertNotIn(KEY, str(caught.exception))
 
 
