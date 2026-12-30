@@ -3,7 +3,7 @@
 import json
 from importlib.metadata import version
 
-from hl.tasks import GROUPS, title
+from lenat.tasks import GROUPS, title
 from validation.evidence import REPORT, matches_report
 from validation.policy_sizes import sizes
 

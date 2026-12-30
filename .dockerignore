@@ -1,8 +1,8 @@
 **
 !requirements-mac.txt
-!hl/*.py
-!hl/tasks/*.py
+!lenat/*.py
+!lenat/tasks/*.py
 !examples/*.py
-!hl/tasks/pen/*.py
-!hl/tasks/tabletop/*.py
-!hl/tasks/gym/*.py
+!lenat/tasks/pen/*.py
+!lenat/tasks/tabletop/*.py
+!lenat/tasks/gym/*.py

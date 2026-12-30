@@ -5,6 +5,7 @@ cd "${0:A:h}"
 command -v uv >/dev/null || { echo 'Install uv first (brew install uv).'; exit 1; }
 if [[ ! -x .venv/bin/python ]]; then uv venv --python 3.12; fi
 uv pip install --python .venv/bin/python --only-binary=:all: -r requirements-mac.txt
+uv pip install --python .venv/bin/python --no-deps -e .
 rev=4a611fdd5a1fe1f1a2d8d29bc0f31a300db659f5
 if [[ ! -e sim ]]; then
   git clone --no-checkout https://github.com/ZhiyaoWen999/intact-zero-5kb.git sim
@@ -28,7 +29,7 @@ if [[ "${1:-}" != --no-luna && ! -f sim/airpods.xml ]]; then
   fi
   echo 'be5cf83a1fa9c7ae526411aa0f765c797ca7b2bde1c0b7a9fcaf6ee805ec0673  assets/luna.rar' | shasum -a 256 -c -
   if [[ ! -f sim/luna/links.json ]]; then
-    src="$(mktemp -d -t jepa-luna)"
+    src="$(mktemp -d -t lenat-luna)"
     trap 'rm -rf -- "$src"' EXIT
     bsdtar -xf assets/luna.rar -C "$src"
     (cd sim && ../.venv/bin/python convert_luna.py "$src")

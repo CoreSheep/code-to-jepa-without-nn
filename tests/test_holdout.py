@@ -24,7 +24,7 @@ class HeldOutTrials(unittest.TestCase):
     def test_replay_rejects_source_or_manifest_changes(self):
         from validation.evidence import published
 
-        for name in ("hl/tasks/pen/hand.py", "hl/tasks/pen/__init__.py"):
+        for name in ("lenat/tasks/pen/hand.py", "lenat/tasks/pen/__init__.py"):
             with (
                 self.subTest(source=name),
                 patch(

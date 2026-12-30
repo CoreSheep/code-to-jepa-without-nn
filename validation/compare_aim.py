@@ -10,7 +10,7 @@ from .validate import run
 
 
 def centered(seed):
-    with patch("hl.tasks.gym.brick_policy.plan", new=lambda *args: 0):
+    with patch("lenat.tasks.gym.brick_policy.plan", new=lambda *args: 0):
         result = run(("atari", seed))
     return {k: result[k] for k in ("seed", "standard", "bricks_cleared", "steps")}
 

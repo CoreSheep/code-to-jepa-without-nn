@@ -1,48 +1,50 @@
-# Heuristic policy feedback
+# Policy evaluation and optimization with Lenat
 
 The simulator owns resets, physics and scoring. An agent edits a small policy **between** episodes. The agent never chooses actions during a rollout. Run these examples from the checkout with Python 3.12. After `./setup.sh`, activate the simulation environment with `source .venv/bin/activate`.
+
+If you used the earlier package, replace `from hl import …` with `from lenat import …` and `python -m hl` with `python -m lenat`. Lenat still reads private key files from `~/.config/code-to-jepa/` when the corresponding file is missing from `~/.config/lenat/`. For custom endpoints, `LENAT_API_KEY` takes precedence over the legacy `HL_API_KEY`.
 
 ## Try it offline
 
 The [catch example](../examples/catch.py) starts by aiming at a moving object's current position. Its local coach uses the first miss to propose an intercept. No credentials or simulator packages are needed.
 
 ```sh
-python -m hl optimize examples.catch:task --agent examples.catch:coach --rounds 1 --out output/catch
-python -m hl eval examples.catch:task --policy output/catch/best.json --seeds 3,7,19
+python -m lenat optimize examples.catch:task --agent examples.catch:coach --rounds 1 --out output/catch
+python -m lenat eval examples.catch:task --policy output/catch/best.json --seeds 3,7,19
 ```
 
-Use a new output directory for each experiment. Omit `--out` for an automatic directory under `output/hl/`. The standalone `eval` command never contacts a model.
+Use a new output directory for each experiment. Omit `--out` for an automatic directory under `output/lenat/`. The standalone `eval` command never contacts a model.
 
 ## OpenAI on macOS
 
 Use `OPENAI_API_KEY` or store one key in a private file outside the checkout. The environment variable takes precedence. This zsh prompt hides the key and keeps it out of shell history.
 
 ```zsh
-mkdir -p ~/.config/code-to-jepa
-(umask 077; read -rs 'k?OpenAI API key: ' && [[ -n "$k" ]] && printf '%s\n' "$k" > ~/.config/code-to-jepa/openai.key)
-chmod 600 ~/.config/code-to-jepa/openai.key
+mkdir -p ~/.config/lenat
+(umask 077; read -rs 'k?OpenAI API key: ' && [[ -n "$k" ]] && printf '%s\n' "$k" > ~/.config/lenat/openai.key)
+chmod 600 ~/.config/lenat/openai.key
 ```
 
 For a paid two-round run on simulated hardware, try the following command. Each round makes one API request with a separate output token limit.
 
 ```sh
-python -m hl optimize penspin --agent openai --model gpt-6.3-astra \
+python -m lenat optimize penspin --agent openai --model gpt-6.3-astra \
   --rounds 2 --max-tokens 1400 --trials 3 --audit 5 --seed 15
 ```
 
-The default policy is a JSON object of numeric expressions. A proposal can change one or more output fields. The interpreter supports arithmetic, comparisons, conditional expressions, `abs`, `min` and `max`. It rejects unknown names and invalid or out-of-range actions. Use `python -m hl init penspin` to see the defaults.
+The default policy is a JSON object of numeric expressions. A proposal can change one or more output fields. The interpreter supports arithmetic, comparisons, conditional expressions, `abs`, `min` and `max`. It rejects unknown names and invalid or out-of-range actions. Use `python -m lenat init penspin` to see the defaults.
 
 ## Complete Python policies
 
-Install Docker and pull the [pinned image](../hl/sandbox.py) once. Run the orchestrator on a host with Docker access. This example lets the agent rewrite a complete Python module.
+Install Docker and pull the [pinned image](../lenat/sandbox.py) once. Run the orchestrator on a host with Docker access. This example lets the agent rewrite a complete Python module.
 
 ```sh
-docker pull "$(python -c 'from hl.sandbox import IMAGE; print(IMAGE)')"
-python -m hl init penspin --python --out output/launch.py
-python -m hl optimize penspin --python --policy output/launch.py \
+docker pull "$(python -c 'from lenat.sandbox import IMAGE; print(IMAGE)')"
+python -m lenat init penspin --python --out output/launch.py
+python -m lenat optimize penspin --python --policy output/launch.py \
   --agent openai --model gpt-6.3-astra --rounds 2 --max-tokens 1400 \
   --trials 3 --audit 5 --seed 15 --out output/spin
-python -m hl eval penspin --policy output/spin/best.py --seeds 40100,40101
+python -m lenat eval penspin --policy output/spin/best.py --seeds 40100,40101
 ```
 
 Implement `act(obs)` and return a dictionary of all declared numeric actions. Helpers and `import math` are allowed. Each episode starts a new non-root container with a read-only filesystem, no network, no host mounts, and CPU, memory and time limits. It receives source and observations over standard input. Missing Docker stops Python execution. Never import generated policies on the host.
@@ -51,11 +53,11 @@ Keep policies heuristic. No neural networks, gradients, seed lookups or training
 
 ## Built-in tasks
 
-Run `python -m hl list` to see the seven demos and two extra controls. Listing the [catalog](../hl/tasks/__init__.py) needs only Python. Each entry loads its simulator on demand and uses the same `Task` interface as a custom environment.
+Run `python -m lenat list` to see the seven demos and two extra controls. Listing the [catalog](../lenat/tasks/__init__.py) needs only Python. Each entry loads its simulator on demand and uses the same `Task` interface as a custom environment.
 
 ```python
-from hl import evaluate
-from hl.tasks import GROUPS, load
+from lenat import evaluate
+from lenat.tasks import GROUPS, load
 
 for name in GROUPS["all"]:
     print(name, evaluate(load(name), [40100]).summary())
@@ -74,12 +76,12 @@ The full file implements the decision step exposed by the adapter. Physics, perc
 
 ## Bring your own simulator
 
-The core has no third-party dependencies. To use it in another project, install the checkout with `python -m pip install /path/to/code-to-jepa-without-nn`. The built-in experiments require the source checkout and their simulation dependencies.
+Lenat's core has no third-party dependencies. From the repository root, run `python -m pip install .` to install the `lenat` package and CLI. Run `lenat list` to check the installation. The built-in experiments require the source checkout and their simulation dependencies.
 
 Save the following as `servo.py`. Each integer can identify a fixed test case or seed a simulation. Replace the single action with a reset and step loop for a multi-step environment.
 
 ```python
-from hl import Output, Task, Trial, evaluate
+from lenat import Output, Task, Trial, evaluate
 
 def run(act, case):
     target = (-2.0, 0.0, 3.0)[case]
@@ -94,13 +96,13 @@ if __name__ == "__main__":
     print(report.summary())
 ```
 
-Run `python -m hl eval servo:task --seeds 0,1,2` for the default policy, or `python servo.py` for the changed rule. `Output` declares a default expression and inclusive bounds. `Trial` records a pass, a higher-is-better score and optional JSON metrics.
+Run `python -m lenat eval servo:task --seeds 0,1,2` for the default policy, or `python servo.py` for the changed rule. `Output` declares a default expression and inclusive bounds. `Trial` records a pass, a higher-is-better score and optional JSON metrics.
 
 For automatic optimization, implement randomized resets for arbitrary seeds as in [catch.py](../examples/catch.py). Keep the seed, scoring state and ground truth outside the policy. Only load trusted local modules with `module:task` or `module:agent`.
 
 ```python
-from hl import optimize
-from hl.agents import api_agent
+from lenat import optimize
+from lenat.agents import api_agent
 from examples.catch import task
 
 agent = api_agent("openai", "gpt-6.3-astra", max_tokens=1024)
@@ -121,7 +123,7 @@ Choose a [flagship model](../README.md#choose-a-model) or another model your acc
 | `zai` / `glm` | Z.ai / Zhipu mainland | `ZAI_API_KEY` / `GLM_API_KEY` |
 | `kimi` | Moonshot Chat Completions | `MOONSHOT_API_KEY` |
 | `minimax` | MiniMax Messages | `MINIMAX_API_KEY` |
-| `chat` / `responses` | Compatible API at `--base-url` (HTTPS or localhost) | `HL_API_KEY` |
+| `chat` / `responses` | Compatible API at `--base-url` (HTTPS or localhost) | `LENAT_API_KEY` |
 
 For an installed, authenticated CLI, use `--agent codex`, `claude`, `hermes` or `agy` (Antigravity). Omit `--model` to keep its default. Each call starts in a temporary directory. CLI agents run with local user permissions and their own configuration. Use only trusted installations. A custom agent is a callable that takes one prompt and returns policy text.
 
@@ -129,26 +131,26 @@ OpenAI was tested live with MuJoCo. The other providers have offline tests. A su
 
 ### Kimi, MiniMax and Gemini
 
-Set the environment variable for your chosen provider. Alternatively, save one key per file under `~/.config/code-to-jepa/` with mode `600` and your user as the owner. Use `moonshot.key`, `minimax.key` or `gemini.key`. Environment variables take precedence.
+Set the environment variable for your chosen provider. Alternatively, save one key per file under `~/.config/lenat/` with mode `600` and your user as the owner. Use `moonshot.key`, `minimax.key` or `gemini.key`. Environment variables take precedence.
 
 Each example makes one paid request using the small [catch task](../examples/catch.py). Choose one and replace the model ID if needed. The built-in agents select the endpoint and extract the final policy text automatically.
 
 **[Kimi](https://platform.kimi.ai/docs/get-your-api-key)** uses Moonshot's international Chat Completions API with `MOONSHOT_API_KEY`.
 
 ```sh
-python -m hl optimize examples.catch:task --agent kimi --model kimi-k3.1-pro --rounds 1 --max-tokens 8192
+python -m lenat optimize examples.catch:task --agent kimi --model kimi-k3.1-pro --rounds 1 --max-tokens 8192
 ```
 
 **[MiniMax](https://platform.minimax.io/docs/api-reference/text-chat-anthropic)** uses the international Messages API with `MINIMAX_API_KEY`.
 
 ```sh
-python -m hl optimize examples.catch:task --agent minimax --model MiniMax-M4 --rounds 1 --max-tokens 8192
+python -m lenat optimize examples.catch:task --agent minimax --model MiniMax-M4 --rounds 1 --max-tokens 8192
 ```
 
 **[Gemini](https://ai.google.dev/api/generate-content)** uses Google's Gemini Developer API with `GEMINI_API_KEY`.
 
 ```sh
-python -m hl optimize examples.catch:task --agent gemini --model gemini-4-carbon --rounds 1 --max-tokens 8192
+python -m lenat optimize examples.catch:task --agent gemini --model gemini-4-carbon --rounds 1 --max-tokens 8192
 ```
 
 Check `events.jsonl` in the printed run directory. An `accept` or `reject` means the simulator scored a proposed change. An `invalid` decision means the proposal could not be used. To try the MuJoCo example after setup, replace `examples.catch:task` with `penspin`.
@@ -156,7 +158,7 @@ Check `events.jsonl` in the printed run directory. An `accept` or `reject` means
 The Python API uses the same credentials and model IDs.
 
 ```python
-from hl.agents import api_agent
+from lenat.agents import api_agent
 
 agent = api_agent("kimi", "kimi-k3.1-pro", max_tokens=8192)
 ```
@@ -174,9 +176,9 @@ Inspect `plan.json`, `baseline.json`, the candidate files and `events.jsonl` for
 The [Dockerfile](../Dockerfile) runs CPU simulations and rule policies on a Linux host. The remote model proposes edits while the host scores them. These commands run offline after the build.
 
 ```sh
-docker build -t jepa-hl .
-docker run --rm --network none jepa-hl eval penspin --seeds 40100
-docker run --rm --network none jepa-hl eval atari --seeds 40100
+docker build -t lenat .
+docker run --rm --network none lenat eval penspin --seeds 40100
+docker run --rm --network none lenat eval atari --seeds 40100
 ```
 
 For remote optimization, inject the provider variable at runtime using your cloud secret manager and persist `/app/output` on a volume writable by UID 65534. The image excludes the checkout's secrets, test logs and scene assets. For tasks 01–05, supply the prepared `sim/` directory at `/app/sim` read-only. For complete Python policies, run the orchestrator directly on a Docker-capable VM. Keep the Docker socket out of containers.

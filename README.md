@@ -1,4 +1,6 @@
-# A General Framework for Heuristic Learning
+# Lenat
+
+**A General Framework for Heuristic Learning**
 
 Coding agents use feedback from [your simulator](docs/feedback.md#bring-your-own-simulator) to revise policy code between trials. We started with robotics and games.
 
@@ -43,7 +45,7 @@ The six robotics tasks run in [MuJoCo 3.4.0][mujoco]. Gymnasium runs Atari throu
 | **06** | Five fingers, 21 joints, fixed wrist | 0.25 ms (4,000 Hz) | Elapsed time | 500 Hz |
 | **07** | `ALE/Breakout-v5` | One game frame | 160 × 210 RGB | Every frame |
 
-Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](hl/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](hl/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
+Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](lenat/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](lenat/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
 
 Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
 
@@ -57,6 +59,11 @@ Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
 Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 
 ## Quick Start
+
+```sh
+git clone https://github.com/CoreSheep/lenat.git
+cd lenat
+```
 
 [**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MIT License](LICENSE)
 
@@ -79,8 +86,8 @@ python3 verify.py                  # Check the recorded results offline
 **Local evaluation needs no API key.**
 
 ```sh
-.venv/bin/python -m hl list
-.venv/bin/python -m hl eval penspin --seeds 40100,40101
+.venv/bin/python -m lenat list
+.venv/bin/python -m lenat eval penspin --seeds 40100,40101
 ```
 
 ### Choose a Model
@@ -110,10 +117,10 @@ Choose a model your account can access and set the API key for that row. Both gr
 For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch providers, change `--agent`, `--model` and the key. Each built-in agent selects its own endpoint.
 
 ```sh
-.venv/bin/python -m hl optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
+.venv/bin/python -m lenat optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
 ```
 
-Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
+Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/lenat/`.
 
 [OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
 
@@ -134,36 +141,41 @@ Each edit must improve both development and fresh confirmation results while pre
 - Google DeepMind · [MuJoCo][mujoco]
 - Junhan Sun · [Five JEPA tasks on X][junhan]
 
-## Citation
+<a id="citation"></a>
 
-Li, J. (2026). *A general framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/code-to-jepa-without-nn](https://github.com/CoreSheep/code-to-jepa-without-nn)
+## Citing Lenat
+
+Li, J. (2026). *Lenat: A general framework for heuristic learning* (Version 0.1.0) [Computer software]. GitHub. [https://github.com/CoreSheep/lenat](https://github.com/CoreSheep/lenat)
 
 [BibTeX](docs/citation.bib) · [CSL-JSON](docs/citation.json) · [CITATION.cff](CITATION.cff)
 
 ```bibtex
-@software{li2026heuristic,
+@software{li2026lenat,
   author    = {Li, Jiufeng},
-  title     = {{A General Framework for Heuristic Learning}},
+  title     = {{Lenat: A General Framework for Heuristic Learning}},
   year      = {2026},
   version   = {0.1.0},
   publisher = {GitHub},
-  url       = {https://github.com/CoreSheep/code-to-jepa-without-nn}
+  url       = {https://github.com/CoreSheep/lenat}
 }
 ```
 
+[eurisko]: https://www.sciencedirect.com/science/article/abs/pii/S0004370283800058
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
 [mujoco]: https://github.com/google-deepmind/mujoco
-[videos]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/tag/m4-demos-v1
-[reel]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/all-seven.mp4
-[01]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/01-spell-jepa.mp4
-[02]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/02-restore-j.mp4
-[03]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/03-turn-cube.mp4
-[04]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/04-pens-in-cup.mp4
-[05]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/05-dock-earbud.mp4
-[06]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/06-pen-spin.mp4
-[07]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/07-atari.mp4
+[videos]: https://github.com/CoreSheep/lenat/releases/tag/m4-demos-v1
+[reel]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/all-seven.mp4
+[01]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/01-spell-jepa.mp4
+[02]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/02-restore-j.mp4
+[03]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/03-turn-cube.mp4
+[04]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/04-pens-in-cup.mp4
+[05]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/05-dock-earbud.mp4
+[06]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/06-pen-spin.mp4
+[07]: https://github.com/CoreSheep/lenat/releases/download/m4-demos-v1/07-atari.mp4
 
 ---
 
 Just another fun side project inspired by Weng Jiayi; I don't even work on robotics or JEPA 😂. Have fun, guys!
+
+Named after Douglas B. Lenat, whose pioneering work on [EURISKO][eurisko] explored how machines could discover and improve their own heuristics.

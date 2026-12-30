@@ -1,4 +1,4 @@
-"""Run from the repository root with python -m hl."""
+"""Run from the repository root with python -m lenat."""
 
 import argparse
 import json
@@ -14,7 +14,8 @@ from .tasks import BUILTINS, load, title
 
 def parser():
     cli = argparse.ArgumentParser(
-        prog="python -m hl", description="Evaluate or improve a heuristic policy."
+        prog="lenat" if Path(sys.argv[0]).name == "lenat" else "python -m lenat",
+        description="Evaluate or improve a heuristic policy.",
     )
     commands = cli.add_subparsers(dest="action", required=True)
     commands.add_parser("list", help="List built-in tasks without loading simulators.")
@@ -49,7 +50,7 @@ def parser():
             )
             cmd.add_argument("--model")
             cmd.add_argument(
-                "--base-url", help="For chat or responses, using HL_API_KEY"
+                "--base-url", help="For chat or responses, using LENAT_API_KEY"
             )
             cmd.add_argument(
                 "--max-tokens",
@@ -99,6 +100,10 @@ def agent_for(args):
 def main():
     cli = parser()
     args = cli.parse_args()
+    # Resolve explicitly requested local modules in the installed CLI, too.
+    if any(":" in getattr(args, name, "") for name in ("task", "agent")):
+        if str(Path.cwd()) not in sys.path:
+            sys.path.append(str(Path.cwd()))
     if args.action == "list":
         for name, item in BUILTINS.items():
             number, label = title(name)
@@ -117,7 +122,7 @@ def main():
                 raise ValueError("Use an object of expressions in JSON")
         if args.action == "optimize":
             agent = agent_for(args)
-            out = args.out or Path("output/hl") / uuid.uuid4().hex[:12]
+            out = args.out or Path("output/lenat") / uuid.uuid4().hex[:12]
             print(f"Experiment: {out}", file=sys.stderr)
             result = optimize(
                 task,

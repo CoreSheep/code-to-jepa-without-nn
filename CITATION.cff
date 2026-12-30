@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this software in your research, please cite it as shown below."
 type: software
-title: "A General Framework for Heuristic Learning"
+title: "Lenat: A General Framework for Heuristic Learning"
 authors:
   - family-names: Li
     given-names: Jiufeng
 version: "0.1.0"
 date-released: "2026-12-30"
 license: MIT
-repository-code: "https://github.com/CoreSheep/code-to-jepa-without-nn"
-url: "https://github.com/CoreSheep/code-to-jepa-without-nn"
+repository-code: "https://github.com/CoreSheep/lenat"
+url: "https://github.com/CoreSheep/lenat"

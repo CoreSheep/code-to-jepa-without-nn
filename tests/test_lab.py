@@ -11,10 +11,10 @@ from unittest.mock import patch
 import mujoco as mj
 import numpy as np
 
-from hl.tasks import GROUPS, components, title
-from hl.tasks.pen.hand import Spin, evaluate_spin, joints
-from hl.tasks.tabletop.tracking import SettledLetter, evaluate_reactive
-from hl.tasks.tabletop.upstream import Scene, policy
+from lenat.tasks import GROUPS, components, title
+from lenat.tasks.pen.hand import Spin, evaluate_spin, joints
+from lenat.tasks.tabletop.tracking import SettledLetter, evaluate_reactive
+from lenat.tasks.tabletop.upstream import Scene, policy
 from studio.render import export
 from studio.runner import ROOT, TASKS, assemble, resample
 from studio.titles import caption, clear_rate
@@ -38,7 +38,7 @@ class LocalTrials(unittest.TestCase):
         standard = {"time", "math", "xml.etree", "collections"}
         for path in (
             "sim/policy.py",
-            "hl/tasks/gym/control.py",
+            "lenat/tasks/gym/control.py",
             *RELOCATED.values(),
         ):
             tree = ast.parse((ROOT / path).read_text())
@@ -76,7 +76,7 @@ class LocalTrials(unittest.TestCase):
                     self.assertGreater(result["end"]["score"], 0)
 
     def test_ball_does_not_replace_a_brick_in_an_empty_cell(self):
-        from hl.tasks.gym.control import read_court
+        from lenat.tasks.gym.control import read_court
 
         factory, _ = components("atari")
         with factory("atari", 40100) as e:
@@ -133,7 +133,7 @@ class LocalTrials(unittest.TestCase):
                     self.assertGreater(positions[k + 2, e.m.body("spark_0").id, 2], 0)
                 else:
                     # Collision 108 stops ALE immediately. Only the visual effect continues.
-                    from hl.tasks.gym.control import TILES
+                    from lenat.tasks.gym.control import TILES
                     from studio.runner import finish_impact
 
                     poses = [e.d.qpos.copy() for _ in range(90)]
@@ -214,7 +214,7 @@ class LocalTrials(unittest.TestCase):
             self.assertEqual(e.m.body("pen").jntnum[0], 1)
             joint = e.m.body("pen").jntadr[0]
             self.assertEqual(e.m.jnt_type[joint], mj.mjtJoint.mjJNT_FREE)
-            with patch("hl.tasks.pen.hand.joints", return_value=joints(0.0)):
+            with patch("lenat.tasks.pen.hand.joints", return_value=joints(0.0)):
                 result, _ = evaluate_spin(e, 40100)
             self.assertFalse(result["pass_trial"])
             self.assertLess(abs(result["end"]["pen_deg"]), 1.0)
@@ -246,7 +246,7 @@ class LocalTrials(unittest.TestCase):
         with (
             Spin("penspin", 40100) as e,
             patch(
-                "hl.tasks.pen.hand.joints", side_effect=lambda t: joints(min(t, 0.60))
+                "lenat.tasks.pen.hand.joints", side_effect=lambda t: joints(min(t, 0.60))
             ),
         ):
             trial, _ = evaluate_spin(e, 40100)
@@ -255,7 +255,7 @@ class LocalTrials(unittest.TestCase):
         self.assertFalse(trial["pass_trial"])
 
     def test_aim_depends_on_remaining_bricks(self):
-        from hl.tasks.gym.brick_policy import plan
+        from lenat.tasks.gym.brick_policy import plan
 
         tiles = np.zeros((6, 18), bool)
         tiles[5, 3] = True
@@ -263,7 +263,7 @@ class LocalTrials(unittest.TestCase):
         self.assertGreater(plan(79.5, 0.5, tiles[:, ::-1], 1, 0), 0)
 
     def test_partial_wall_fails(self):
-        with patch("hl.tasks.gym.control.MAX_FRAMES", 1800):
+        with patch("lenat.tasks.gym.control.MAX_FRAMES", 1800):
             factory, score = components("atari")
             with factory("atari", 40100) as scene:
                 result, _ = score(scene, 40100)

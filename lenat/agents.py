@@ -50,10 +50,16 @@ HARNESSES = ("codex", "claude", "hermes", "agy")
 
 def _credential(provider, variable):
     key = os.environ.get(variable, "").strip()
+    if provider in CUSTOM and variable not in os.environ:
+        key = os.environ.get("HL_API_KEY", "").strip()
     if provider in _KEY_FILES and not key:
-        path = pathlib.Path.home() / ".config" / "code-to-jepa" / _KEY_FILES[provider]
-        if path.exists():
-            info = path.lstat()
+        config = pathlib.Path.home() / ".config"
+        for directory in ("lenat", "code-to-jepa"):
+            path = config / directory / _KEY_FILES[provider]
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                continue
             if (
                 not stat.S_ISREG(info.st_mode)
                 or info.st_uid != os.getuid()
@@ -64,6 +70,7 @@ def _credential(provider, variable):
                     f"Expected a private file owned by you. Check chmod 600 {path}"
                 )
             key = path.read_text().strip()
+            break
     if not key or not key.isascii() or not key.isprintable() or " " in key:
         raise ValueError(f"Set {variable} to a valid API key")
     return key
@@ -229,7 +236,7 @@ def api_agent(provider, model, *, base_url=None, timeout=90, max_tokens=2048):
             )
         ):
             raise ValueError("Custom endpoints need an HTTPS base URL or localhost")
-        endpoint = Endpoint(provider, base_url, "HL_API_KEY")
+        endpoint = Endpoint(provider, base_url, "LENAT_API_KEY")
     elif provider in PROVIDERS and not base_url:
         endpoint = PROVIDERS[provider]
     else:
@@ -249,7 +256,7 @@ class Command:
 
     def __call__(self, prompt):
         argv = [*self.argv, prompt] if self.positional else list(self.argv)
-        with tempfile.TemporaryDirectory(prefix="hl-proposal-") as cwd:
+        with tempfile.TemporaryDirectory(prefix="lenat-proposal-") as cwd:
             try:
                 result = subprocess.run(
                     argv,

@@ -3,7 +3,7 @@
 import json
 from random import Random
 
-from hl import Output, Task, Trial
+from lenat import Output, Task, Trial
 
 
 def episode(act, seed):

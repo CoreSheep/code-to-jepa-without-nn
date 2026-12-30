@@ -8,8 +8,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from examples.catch import task
-from hl import InvalidPolicy, evaluate, optimize
-from hl.tasks import load
+from lenat import InvalidPolicy, evaluate, optimize
+from lenat.tasks import load
 
 
 class Isolation(unittest.TestCase):
@@ -22,8 +22,8 @@ class Isolation(unittest.TestCase):
 
 
 @unittest.skipUnless(
-    os.getenv("HL_TEST_DOCKER") == "1",
-    "Set HL_TEST_DOCKER=1 to run disposable containers",
+    os.getenv("LENAT_TEST_DOCKER", os.getenv("HL_TEST_DOCKER")) == "1",
+    "Set LENAT_TEST_DOCKER=1 to run disposable containers",
 )
 class DockerIntegration(unittest.TestCase):
     def test_state_is_reset_and_invalid_actions_are_rejected(self):

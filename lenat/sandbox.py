@@ -98,7 +98,7 @@ def _exchange(proc, data, timeout):
 @contextmanager
 def isolated(source):
     check_module(source)
-    name = "hl-" + uuid.uuid4().hex
+    name = "lenat-" + uuid.uuid4().hex
     args = [
         "docker",
         "run",

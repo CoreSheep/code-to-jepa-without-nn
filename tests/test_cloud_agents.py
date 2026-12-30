@@ -11,9 +11,9 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from examples.catch import task
-from hl import optimize
-from hl.__main__ import agent_for, parser
-from hl.agents import api_agent
+from lenat import optimize
+from lenat.__main__ import agent_for, parser
+from lenat.agents import api_agent
 
 # Independent wire contracts. Only the socket destination changes in these tests.
 CASES = {
@@ -153,11 +153,11 @@ class CloudProviders(unittest.TestCase):
             with (
                 self.subTest(provider=provider),
                 TemporaryDirectory() as d,
-                patch.dict(os.environ, {"HOME": d, "HL_API_KEY": "other"}, clear=True),
+                patch.dict(os.environ, {"HOME": d, "LENAT_API_KEY": "other"}, clear=True),
             ):
                 with self.assertRaisesRegex(ValueError, key):
                     api_agent(provider, model)
-                path = Path(d) / ".config/code-to-jepa" / filename
+                path = Path(d) / ".config/lenat" / filename
                 path.parent.mkdir(parents=True)
                 path.write_text("fixture")
                 path.chmod(0o644)
@@ -219,7 +219,7 @@ class CloudProviders(unittest.TestCase):
     def test_custom_chat_does_not_inherit_the_moonshot_key(self):
         with (
             patch.dict(os.environ, {"MOONSHOT_API_KEY": "placeholder"}, clear=True),
-            self.assertRaisesRegex(ValueError, "HL_API_KEY"),
+            self.assertRaisesRegex(ValueError, "LENAT_API_KEY"),
         ):
             api_agent("chat", "model", base_url="https://example.org/v1")
 

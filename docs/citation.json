@@ -1,12 +1,12 @@
 [
   {
-    "id": "li2026heuristic",
+    "id": "li2026lenat",
     "type": "software",
     "author": [{ "family": "Li", "given": "Jiufeng" }],
-    "title": "A General Framework for Heuristic Learning",
+    "title": "Lenat: A General Framework for Heuristic Learning",
     "issued": { "date-parts": [[2026]] },
     "version": "0.1.0",
     "publisher": "GitHub",
-    "URL": "https://github.com/CoreSheep/code-to-jepa-without-nn"
+    "URL": "https://github.com/CoreSheep/lenat"
   }
 ]

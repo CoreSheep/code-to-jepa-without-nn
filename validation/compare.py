@@ -8,7 +8,7 @@ import gymnasium as gym
 import numpy as np
 from envpool.mujoco.gym import heuristic
 
-from hl.tasks.gym.control import GYM, reach, stabilizer
+from lenat.tasks.gym.control import GYM, reach, stabilizer
 
 # Trinkle23897/beating-neural-nets, env/mujoco_eval.py and results/mujoco11.csv
 SEEDS = range(60_040_000, 60_040_256)

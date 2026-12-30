@@ -7,9 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends libosmesa6 libg
     && rm -rf /var/lib/apt/lists/*
 COPY requirements-mac.txt .
 RUN python -m pip install --no-cache-dir --only-binary=:all: -r requirements-mac.txt
-COPY hl/ hl/
+COPY lenat/ lenat/
 COPY examples/*.py examples/
 RUN mkdir -p /app/output && chown 65534:65534 /app/output
 ENV MESA_SHADER_CACHE_DISABLE=true
 USER 65534:65534
-ENTRYPOINT ["python", "-m", "hl"]
+ENTRYPOINT ["python", "-m", "lenat"]

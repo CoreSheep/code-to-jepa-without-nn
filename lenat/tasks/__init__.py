@@ -69,6 +69,6 @@ def load(name: str) -> Task:
         return task
     if name not in BUILTINS:
         raise ValueError(
-            f"Unknown task {name}. Run 'python -m hl list' or use module:task"
+            f"Unknown task {name}. Run 'python -m lenat list' or use module:task"
         )
     return BUILTINS[name].simulation().task

@@ -1,4 +1,4 @@
-"""Heuristic policy evaluation and revision. Importing hl needs only Python."""
+"""Heuristic policy evaluation and revision. Importing lenat needs only Python."""
 
 from .eval import Report, Task, Trial, evaluate
 from .loop import optimize

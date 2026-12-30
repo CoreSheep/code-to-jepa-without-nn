@@ -7,7 +7,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest.mock import patch
 
-from hl.agents import api_agent
+from lenat.agents import api_agent
 
 
 class Providers(unittest.TestCase):
@@ -33,7 +33,7 @@ class Providers(unittest.TestCase):
             t = threading.Thread(target=server.handle_request, daemon=True)
             t.start()
             url = f"http://127.0.0.1:{server.server_port}/v1"
-            with patch.dict(os.environ, {"HL_API_KEY": "fake-test-key"}):
+            with patch.dict(os.environ, {"LENAT_API_KEY": "fake-test-key"}):
                 agent = api_agent("responses", "chosen-model", base_url=url)
                 self.assertEqual(agent("prompt"), "{}")
             t.join(2)
@@ -45,7 +45,7 @@ class Providers(unittest.TestCase):
         self.assertNotIn("fake-test-key", repr(agent))
 
     def test_api_protocols_use_the_selected_model_and_provider_only(self):
-        from hl.agents import PROVIDERS
+        from lenat.agents import PROVIDERS
 
         for provider, endpoint in PROVIDERS.items():
             fake = "provider-test-credential"
@@ -129,7 +129,7 @@ class Providers(unittest.TestCase):
         from tempfile import TemporaryDirectory
 
         with TemporaryDirectory() as d, patch.dict(os.environ, {"HOME": d}, clear=True):
-            path = Path(d) / ".config/code-to-jepa/openai.key"
+            path = Path(d) / ".config/lenat/openai.key"
             path.parent.mkdir(parents=True)
             path.write_text("test-only-key")
             path.chmod(0o644)
@@ -140,12 +140,43 @@ class Providers(unittest.TestCase):
             path.chmod(0o600)
             self.assertNotIn("test-only-key", repr(api_agent("openai", "model")))
 
+    def test_legacy_key_files_are_only_used_when_the_new_file_is_missing(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from lenat.agents import _credential
+
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"HOME": d}, clear=True):
+            old = Path(d) / ".config/code-to-jepa/openai.key"
+            new = Path(d) / ".config/lenat/openai.key"
+            old.parent.mkdir(parents=True)
+            old.write_text("legacy-placeholder")
+            old.chmod(0o600)
+            self.assertEqual(_credential("openai", "OPENAI_API_KEY"), "legacy-placeholder")
+            new.parent.mkdir()
+            new.write_text("current-placeholder")
+            new.chmod(0o644)
+            with self.assertRaisesRegex(ValueError, "private file"):
+                _credential("openai", "OPENAI_API_KEY")
+            new.chmod(0o600)
+            self.assertEqual(_credential("openai", "OPENAI_API_KEY"), "current-placeholder")
+
+    def test_custom_key_migration_is_scoped_to_custom_endpoints(self):
+        from lenat.agents import _credential
+
+        with patch.dict(os.environ, {"HL_API_KEY": "legacy"}, clear=True):
+            self.assertEqual(_credential("chat", "LENAT_API_KEY"), "legacy")
+            os.environ["LENAT_API_KEY"] = "current"
+            self.assertEqual(_credential("responses", "LENAT_API_KEY"), "current")
+            with self.assertRaisesRegex(ValueError, "ANTHROPIC_API_KEY"):
+                _credential("anthropic", "ANTHROPIC_API_KEY")
+
     def test_cli_harness_contract(self):
         import sys
         from pathlib import Path
         from tempfile import TemporaryDirectory
 
-        from hl.agents import HARNESSES, cli_agent
+        from lenat.agents import HARNESSES, cli_agent
 
         with TemporaryDirectory() as d, patch.dict(os.environ, {"PATH": d}):
             for name in HARNESSES:

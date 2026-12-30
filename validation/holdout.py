@@ -11,8 +11,8 @@ from unittest.mock import patch
 import mujoco as mj
 import numpy as np
 
-from hl.tasks import GROUPS, components
-from hl.tasks.gym.control import MAX_FRAMES, read_court
+from lenat.tasks import GROUPS, components
+from lenat.tasks.gym.control import MAX_FRAMES, read_court
 
 from .evidence import PLAN, PLAN_SHA, REPORT, digest, fingerprints, published
 
@@ -61,7 +61,7 @@ def jobs(path):
 
 
 def randomized(factory, shifted):
-    from hl.tasks.tabletop.upstream import MOVED
+    from lenat.tasks.tabletop.upstream import MOVED
 
     class Trial(factory):
         def reset(self, seed):
@@ -111,7 +111,7 @@ def play(scene, scorer, seed, shifted):
     x, ball, tiles = read_court(scene.obs)
     if ball is not None or not tiles.all():
         raise ValueError("Invalid opening")
-    with patch("hl.tasks.gym.control.MAX_FRAMES", MAX_FRAMES - len(prefix)):
+    with patch("lenat.tasks.gym.control.MAX_FRAMES", MAX_FRAMES - len(prefix)):
         row = scorer(scene, seed)[0]
     end = row["end"]
     return {

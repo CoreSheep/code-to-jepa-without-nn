@@ -133,7 +133,9 @@ int main(int argc, char **argv) {
       [writer startSessionAtSourceTime:kCMTimeZero];
     }
     const auto offset = ftell(in);
-    const char *stop = getenv("JEPA_PREVIEW_FRAMES");
+    const char *stop = getenv("LENAT_PREVIEW_FRAMES");
+    if (!stop)
+      stop = getenv("JEPA_PREVIEW_FRAMES");
     for (int k = 0; interactive || k < nf; k++) {
       @autoreleasepool {
         id<CAMetalDrawable> drawable = nil;
