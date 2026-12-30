@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import random
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
@@ -10,11 +9,9 @@ from statistics import fmean
 
 from .eval import Report, Task, evaluate
 from .policy import InvalidPolicy, Policy
+from .splits import AUDIT, CONFIRMATION, DEVELOPMENT, SplitPlan, draw_test
 
-# Disjoint from demos, the video evaluation and the published holdout.
-DEVELOPMENT = range(100_000, 500_000)
-CONFIRMATION = range(500_000, 1_000_000)
-AUDIT = range(2_010_000_000, 2_050_000_000)
+__all__ = ["AUDIT", "CONFIRMATION", "DEVELOPMENT", "beats", "optimize", "run_test"]
 
 
 def beats(candidate: Report, reference: Report):
@@ -113,7 +110,7 @@ def _write(path, value):
     tmp.replace(path)
 
 
-def _audit(task, seeds, policy):
+def _score(task, seeds, policy):
     """Retain every case, even if a policy fails only on an unseen observation."""
     rows = []
     for case in seeds:
@@ -133,28 +130,114 @@ def _audit(task, seeds, policy):
     }
 
 
-def _finish(task, out, best, initial, current, audit, decisions):
-    # Freeze first. No agent calls or selection after this point.
-    source = _serialize(current)
-    if best.read_bytes() != source:
-        raise RuntimeError("The selected file changed outside the experiment")
-    frozen = hashlib.sha256(source).hexdigest()
-    final = random.SystemRandom().sample(AUDIT, audit)
-    _write(out / "freeze.json", {"sha256": frozen, "seeds": final})
-    baseline = _audit(task, final, initial)
-    winner = _audit(task, final, current) if initial != current else baseline
-    _write(out / "audit.json", {"baseline": baseline, "selected": winner})
+def _compare(baseline, selected):
     fields = ("passes", "total", "mean")
+    pairs = list(zip(baseline["trials"], selected["trials"], strict=True))
+    return {
+        "baseline": {k: baseline[k] for k in fields},
+        "selected": {k: selected[k] for k in fields},
+        "gained": sum(not a["passed"] and b["passed"] for a, b in pairs),
+        "lost": sum(a["passed"] and not b["passed"] for a, b in pairs),
+    }
+
+
+def _paired(task, cases, initial, current, path):
+    baseline = _score(task, cases, initial)
+    selected = _score(task, cases, current) if initial != current else baseline
+    _write(path, {"baseline": baseline, "selected": selected})
+    return _compare(baseline, selected)
+
+
+def _digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _contract(task):
+    """Check that the task declaration is unchanged across separate CLI calls."""
+    return _digest(
+        _serialize(
+            {
+                "name": task.name,
+                "goal": task.goal,
+                "inputs": task.inputs,
+                "outputs": {
+                    name: asdict(value) for name, value in task.outputs.items()
+                },
+                "feedback": task.feedback,
+                "grouped": task.case_group is not None,
+            }
+        )
+    )
+
+
+def _freeze(task, out, best, initial, current, plan, decisions, train):
+    """Lock both policies and the split before reporting validation scores."""
+    ext = best.suffix
+    sources = {
+        best.name: _serialize(current),
+        f"initial{ext}": _serialize(initial),
+        "plan.json": _serialize(plan),
+    }
+    for name, source in sources.items():
+        if (out / name).read_bytes() != source:
+            raise RuntimeError(f"{name} changed outside the experiment")
+    hashes = {name: _digest(source) for name, source in sources.items()}
+    _write(out / "selection.json", hashes)
+    validation = _paired(
+        task, plan["validation"], initial, current, out / "validation.json"
+    )
     result = {
         "task": task.name,
         "accepted": decisions.count("accept"),
         "rounds": len(decisions),
         "decisions": decisions,
-        "baseline_audit": {k: baseline[k] for k in fields},
-        "audit": {k: winner[k] for k in fields},
+        "train": train,
+        "validation": validation,
+        "test": None,
         "policy": str(best),
-        "sha256": frozen,
+        "sha256": hashes[best.name],
     }
+    _write(out / "summary.json", result)
+    return result
+
+
+def run_test(task: Task, *, out: Path):
+    """Score one frozen run on a new paired test set, without an agent."""
+    out = Path(out)
+    reservation = out / "freeze.json"
+    if reservation.exists():
+        raise ValueError("This run has already reserved its test cases")
+    hashes = json.loads((out / "selection.json").read_bytes())
+
+    def checked_file(name):
+        source = (out / name).read_bytes()
+        if _digest(source) != hashes.get(name):
+            raise ValueError(f"{name} changed after selection")
+        return source.decode("utf-8")
+
+    plan = json.loads(checked_file("plan.json"))
+    result = json.loads((out / "summary.json").read_bytes())
+    if plan["contract"] != _contract(task) or task.name != result["task"]:
+        raise ValueError("Use the same task as the frozen experiment")
+    ext = plan["mode"]
+    if ext not in ("json", "py"):
+        raise ValueError("Invalid policy mode")
+    initial = checked_file(f"initial.{ext}")
+    current = checked_file(f"best.{ext}")
+    if result["sha256"] != hashes[f"best.{ext}"] or result["test"] is not None:
+        raise ValueError("Summary does not match the frozen policy")
+    if ext == "json":
+        initial, current = json.loads(initial), json.loads(current)
+    final = draw_test(plan, task.case_group)
+    # Exclusive creation prevents concurrent testers from scoring different draws.
+    with reservation.open("xb") as file:
+        file.write(_serialize({"sha256": result["sha256"], "seeds": final}))
+    comparison = _paired(task, final, initial, current, out / "audit.json")
+    result.update(
+        test=comparison,
+        baseline_audit=comparison["baseline"],
+        audit=comparison["selected"],
+    )
     _write(out / "summary.json", result)
     return result
 
@@ -165,19 +248,38 @@ def optimize(
     *,
     out: Path,
     rounds=3,
-    trials=4,
-    audit=8,
+    trials=None,
+    audit=None,
+    train_size=None,
+    validation_size=None,
+    test_size=None,
+    defer_test=False,
     seed=None,
     initial: Policy | None = None,
     python=False,
 ):
-    """Call the agent at most once per round. Never update the original source."""
+    """Tune on train_size cases, confirming edits on new validation_size batches.
+
+    Compare the frozen pair on a separate validation_size batch. Set defer_test
+    when comparing runs, then call run_test on only the chosen experiment.
+    """
     if not callable(agent):
         raise TypeError("Agent must take a prompt and return policy text")
-    if not 1 <= rounds <= 100 or not 1 <= trials <= 1000 or not 1 <= audit <= 10000:
-        raise ValueError(
-            "Expected 1..100 rounds, 1..1000 trials and 1..10000 audit cases"
-        )
+    if trials is not None and train_size is not None:
+        raise ValueError("Use train_size or legacy trials, not both")
+    if audit is not None and test_size is not None:
+        raise ValueError("Use test_size or legacy audit, not both")
+    batch = 4 if trials is None else trials
+    if test_size is None:
+        test_size = 8 if audit is None else audit
+    split = SplitPlan.draw(
+        rounds=rounds,
+        train_size=batch if train_size is None else train_size,
+        validation_size=batch if validation_size is None else validation_size,
+        test_size=test_size,
+        seed=seed,
+        group=task.case_group,
+    )
     if initial is None:
         initial = task.baseline(python)
     if isinstance(initial, dict):
@@ -187,41 +289,35 @@ def optimize(
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     ext = "py" if python else "json"
-    rng = random.Random(seed)
-    dev = rng.sample(DEVELOPMENT, trials)
-    checks = rng.sample(CONFIRMATION, trials * rounds)
-    _write(
-        out / "plan.json",
-        {
-            "task": task.name,
-            "development": dev,
-            "confirmation": checks,
-            "rounds": rounds,
-            "audit_size": audit,
-            "mode": ext,
-            "agent": getattr(agent, "label", "custom"),
-        },
-    )
+    plan = {
+        **split.data(),
+        "task": task.name,
+        "mode": ext,
+        "agent": getattr(agent, "label", "custom"),
+        "contract": _contract(task),
+        "seed": seed,
+    }
+    _write(out / "plan.json", plan)
     current = initial
-    reference = evaluate(task, dev, current)
-    _write(out / "baseline.json", reference.data())
+    reference = evaluate(task, split.train, current)
+    baseline = reference.data()
+    _write(out / "baseline.json", baseline)
     _write(out / f"initial.{ext}", initial)
     best = out / f"best.{ext}"
     _write(best, current)
     history = []
     decisions = []
-    for i in range(rounds):
+    for i, fresh in enumerate(split.confirmation):
         prefix = out / f"round-{i + 1:03}"
         event = {"round": i + 1, "decision": "reject", "stage": "development"}
         answer = agent(_prompt(task, current, reference, history))
         try:
             proposal = _revise(current, answer)
-            candidate = evaluate(task, dev, proposal)
+            candidate = evaluate(task, split.train, proposal)
             _write(prefix.with_suffix(".policy." + ext), proposal)
             event["development"] = candidate.data()
             if beats(candidate, reference):
                 event["stage"] = "confirmation"
-                fresh = checks[i * trials : (i + 1) * trials]
                 control = evaluate(task, fresh, current)
                 check = evaluate(task, fresh, proposal)
                 event["confirmation"] = {
@@ -252,4 +348,14 @@ def optimize(
         decisions.append(event["decision"])
         history = history[-2:]
 
-    return _finish(task, out, best, initial, current, audit, decisions)
+    result = _freeze(
+        task,
+        out,
+        best,
+        initial,
+        current,
+        plan,
+        decisions,
+        _compare(baseline, reference.data()),
+    )
+    return result if defer_test else run_test(task, out=out)

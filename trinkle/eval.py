@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass, field
 from statistics import fmean
 
 from .policy import Output, Policy, checked, rules
+from .splits import CaseGroup
 
 
 @dataclass(frozen=True)
@@ -31,8 +32,11 @@ class Task:
     outputs: dict[str, Output]
     run: Callable[[Callable[..., dict[str, float]], int], Trial]
     feedback: tuple[str, ...] = ()  # Only these metric fields may leave the simulator.
+    case_group: CaseGroup | None = None  # Equal keys identify equivalent starts.
 
     def __post_init__(self):
+        if self.case_group is not None and not callable(self.case_group):
+            raise TypeError("case_group must map an integer seed to a scenario ID")
         if not self.outputs or len(set(self.inputs)) != len(self.inputs):
             raise ValueError("Declare unique inputs and at least one output")
         if not all(
