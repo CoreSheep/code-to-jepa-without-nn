@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "trinkle"
 version = "0.1.0"
-description = "A general framework for heuristic learning."
+description = "A general multi-agent framework for heuristic learning."
 requires-python = ">=3.12"
 license = "MIT"
 dependencies = []

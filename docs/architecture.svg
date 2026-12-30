@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="730" viewBox="0 0 1280 730" role="img" aria-labelledby="title desc">
-  <title id="title">Trinkle architecture</title>
-  <desc id="desc">The Trinkle optimizer and simulator run on a local machine or cloud VM. An agent CLI, SDK or API client sends the policy and simulation feedback to one cloud model. Trinkle validates the returned policy on development and fresh confirmation trials. Accept an improvement or keep the current policy and repeat. After the last round, freeze the selected policy for a separate audit.</desc>
+  <title id="title">Trinkle multi-agent architecture</title>
+  <desc id="desc">The Trinkle optimizer and simulator run on a local machine or cloud VM. A single agent or a team receives the policy and training feedback. Team members can use different models to propose edits in parallel and optionally challenge one another. Trinkle ranks the edits on shared training cases and checks the best eligible edit on fresh cases. It freezes the selected policy before validation and testing.</desc>
   <defs>
     <style>
       text { fill:#2a2923; font-family:Arial,Helvetica,sans-serif }
@@ -50,7 +50,7 @@
     <text class="detail" x="148" y="281">Best policy</text>
     <text class="label" x="413" y="253">Simulator</text>
     <text class="detail" x="413" y="281">Run and score</text>
-    <text class="label" x="678" y="253">Agent interface</text>
+    <text class="label" x="678" y="253">Agent or team</text>
     <text class="detail" x="678" y="281">CLI / SDK / API</text>
   </g>
   <g class="ink" transform="translate(148 190)">
@@ -88,7 +88,7 @@
     <text class="edge" x="894" y="434">Revised code</text>
   </g>
 
-  <!-- One provider handles a proposal. The simulator remains on the host. -->
+  <!-- Agents can use different providers. The simulator remains on the host. -->
   <g transform="translate(1110 222)" class="ink">
     <ellipse rx="101" ry="73" fill="url(#dots)" opacity=".55" stroke="none"/>
     <path d="M-55 44C-103 43-107-18-66-25C-57-79 20-84 39-41C79-50 86-17 83-8C117 8 100 48 69 47Z" fill="#fcfbf5"/>
@@ -101,7 +101,7 @@
     <path d="M83-47L92-55M90-37L103-40M71-54L74-65"/>
   </g>
   <g text-anchor="middle">
-    <text class="label" x="1109" y="350">One model per round</text>
+    <text class="label" x="1109" y="350">One or more models</text>
     <path d="M1013 371H1207" stroke="#92a69a" stroke-width="1.5"/>
     <text x="1109" y="407" font-size="20">OpenAI · Anthropic</text>
     <text x="1109" y="439" font-size="20">Gemini · DeepSeek</text>
@@ -118,11 +118,11 @@
     <path d="M-18 9H-6M-12 3V15" stroke="#427b68" stroke-width="3.5"/>
   </g>
   <g text-anchor="middle">
-    <text class="label" x="678" y="486">Candidate policy</text>
+    <text class="label" x="678" y="486">Policy proposals</text>
     <text class="detail" x="678" y="514">Rules or Python</text>
     <path d="M413 357L527 455L413 553L299 455Z" fill="#f3c5ad" stroke="#493e32" stroke-width="1.8" stroke-linejoin="round"/>
-    <text class="label" x="413" y="448">Validation</text>
-    <text class="detail" x="413" y="476">Two checks</text>
+    <text class="label" x="413" y="448">Selection</text>
+    <text class="detail" x="413" y="476">Rank and confirm</text>
   </g>
   <path class="flow" d="M570 455H535"/>
   <path class="flow" d="M353 409H227Q210 409 210 392V316"/>
