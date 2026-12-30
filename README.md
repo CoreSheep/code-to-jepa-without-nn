@@ -1,55 +1,14 @@
 # Heuristic Learning for Robotics and Atari
 
-**A Python framework for heuristic learning.** Coding agents revise policies between simulation runs. The controllers use no neural networks or gradient descent.
+[**Watch the 84-second demo**][reel] · [4K downloads][videos] · [Trial log](validation/holdout.jsonl) · [Reproduce the results](REPRODUCE.md) · [Quick start](#quick-start)
 
-[**Bring your own simulator**](docs/feedback.md#bring-your-own-simulator) · [**Choose a model or agent**](#choose-a-model) · [**Run Python in isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux)
-
-## Evaluate and improve a policy
-
-[Try the offline example](docs/feedback.md#try-it-offline) with Python 3.12 or [set up the built-in tasks](#run-on-apple-silicon). **Local evaluation needs no API key.**
-
-```sh
-.venv/bin/python -m hl list
-.venv/bin/python -m hl eval penspin --seeds 40100,40101
-```
-
-### Choose a model
-
-Bring your own API key. Set the environment variable for **one** provider and choose a model available to your account. The model proposes edits between rounds. Simulations run locally.
-
-| Provider | `--agent` | Example `--model` | API key variable |
-|---|---|---|---|
-| [OpenAI](https://developers.openai.com/api/docs/models/gpt-5.4-mini) | `openai` | `gpt-5.4-mini` | `OPENAI_API_KEY` |
-| [Anthropic Claude](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) | `anthropic` | `claude-sonnet-4-6` | `ANTHROPIC_API_KEY` |
-| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | `deepseek` | `deepseek-flash` | `DEEPSEEK_API_KEY` |
-| [Z.ai GLM](https://docs.z.ai/api-reference/introduction) | `zai` | `glm-5.4` | `ZAI_API_KEY` |
-| [Zhipu GLM (mainland China)](https://docs.bigmodel.cn/cn/guide/start/quick-start) | `glm` | `glm-5.4` | `GLM_API_KEY` |
-| [Moonshot Kimi](https://platform.kimi.ai/docs/models) | `kimi` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` |
-| [MiniMax](https://platform.minimax.io/docs/api-reference/text-chat-anthropic) | `minimax` | `MiniMax-M4` | `MINIMAX_API_KEY` |
-| [Google Gemini](https://ai.google.dev/gemini-api/docs/models) | `gemini` | `gemini-3.8-flash` | `GEMINI_API_KEY` |
-
-For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch providers, change `--agent`, `--model` and the key. Each built-in agent selects its own endpoint.
-
-```sh
-.venv/bin/python -m hl optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
-```
-
-Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
-
-[OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
-
-## Seven demos
-
-[**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [MIT License](LICENSE)
-
-The six MuJoCo tasks and Atari Breakout use **16.47 KiB of policy code**. The original policies passed **996 of 1,000 held-out trials**.
-
-Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
-Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
+The policies passed **996 of 1,000 held-out trials** across six MuJoCo tasks and Atari Breakout. They use **16.47 KiB of code** and run without neural networks or gradient descent.
 
 [![Robot arms spelling JEPA, a five-finger pen spin and an Atari brick clear](docs/preview.webp)][videos]
 
-| # | Task | [Code](validation/policy-sizes.json) | Standard | Shifted | Demo |
+## Experimental Results and Demos for Seven Tasks
+
+| # | Task | [Policy Size](validation/policy-sizes.json) | Standard Starts | Shifted Starts | Demo |
 |---|---|---:|---:|---:|---|
 | 01 | Spell JEPA | 1.75 KiB | 100/100 | 20/20 | [MP4][01] |
 | 02 | Restore J after four disturbances | 3.68 KiB | 100/100 | 20/20 | [MP4][02] |
@@ -61,15 +20,17 @@ Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 
 [Shifted starts](REPRODUCE.md#fresh-test) move objects farther from their usual positions or vary the paddle position. The demos use a separate seed.
 
-## How this works (HL + online learning)
-
-The policy is code. The coding agent acts as the optimizer. I guided the edits in chat for the seven demos. The [automated loop](docs/feedback.md#selection-and-evidence) now handles revisions between trials. The policy stays fixed during each trial.
-
-![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with Codex + GPT-6.3 Astra. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
-
 We froze the policies and [committed 1,000 fresh seeds](validation/plan.json) before scoring. The [trial log](validation/holdout.jsonl) records two failed pen spins and two Atari timeouts with one brick left.
 
-## Simulation environment
+## Policy Improvements and Runtime Benchmarks
+
+- **Shot Selection in Atari Breakout** — Choosing where the ball hits the paddle raised clears from [75 to 99](validation/aim-comparison.json) on the 100 seeds behind the video’s 99% label. The median frame count fell 37% in the 74 games both versions cleared.
+- **Thumb Coordination in Pen Spinning** — Coordinating the thumb lift and catch raised success from [78 to 98](validation/results.json) on 100 paired starts within ±4 mm.
+- **Simulation Runtime** — A headless rerun on an M4 Pro took [0.40 s for the pen, 1.59 s for Atari and 12.20 s for all seven](validation/timing.json). These medians exclude editing and rendering.
+
+On [two separate MuJoCo tasks](REPRODUCE.md#neural-comparison), our controllers matched the published neural baseline on one and trailed on the other. We did not benchmark online learning speed.
+
+## Simulation Environments and Control Rates
 
 The six robotics tasks run in [MuJoCo 3.4.0][mujoco]. Gymnasium runs Atari through the Arcade Learning Environment (ALE).
 
@@ -84,15 +45,22 @@ Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](hl/tasks/tabl
 
 Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
 
-## What changed
+## How Coding Agents Optimize Policies
 
-- **Atari** — Choosing where the ball hits the paddle raised clears from [75 to 99](validation/aim-comparison.json) on the 100 seeds behind the video’s 99% label. The median frame count fell 37% in the 74 games both versions cleared.
-- **Pen spin** — Coordinating the thumb lift and catch raised success from [78 to 98](validation/results.json) on 100 paired starts within ±4 mm.
-- **Feedback time** — A headless rerun on an M4 Pro took [0.40 s for the pen, 1.59 s for Atari and 12.20 s for all seven](validation/timing.json). These medians exclude editing and rendering.
+The Python framework treats the policy as code and the coding agent as the optimizer. I guided the edits in chat for the seven demos. The [automated loop](docs/feedback.md#selection-and-evidence) now handles revisions between trials. The policy stays fixed during each trial.
 
-On [two separate MuJoCo tasks](REPRODUCE.md#neural-comparison), our controllers matched the published neural baseline on one and trailed on the other. We did not benchmark online learning speed.
+![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with Codex + GPT-6.3 Astra. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
 
-## Run on Apple Silicon
+Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
+Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
+
+## Quick Start
+
+[**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MIT License](LICENSE)
+
+[Try the offline example](docs/feedback.md#try-it-offline) with Python 3.12 or follow the setup below to run the built-in simulations.
+
+### Apple Silicon Setup and Video Export
 
 Requires Xcode Command Line Tools, `uv` and FFmpeg.
 
@@ -104,15 +72,51 @@ python3 verify.py                  # Check the recorded results offline
 ./run.sh all --reactive --video    # Export 4K at 60 fps
 ```
 
-## Future improvements & conclusion
+### Evaluate a Policy Locally
 
-1. **Generalization concerns**<br>
+**Local evaluation needs no API key.**
+
+```sh
+.venv/bin/python -m hl list
+.venv/bin/python -m hl eval penspin --seeds 40100,40101
+```
+
+### Choose a Model
+
+Bring your own API key. Set the environment variable for **one** provider and choose a model available to your account. The model proposes edits between rounds. Simulations run locally.
+
+| Provider | `--agent` | Example `--model` | API key variable |
+|---|---|---|---|
+| [OpenAI](https://developers.openai.com/api/docs/models/gpt-5.4-mini) | `openai` | `gpt-5.4-mini` | `OPENAI_API_KEY` |
+| [Anthropic Claude](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) | `anthropic` | `claude-sonnet-4-6` | `ANTHROPIC_API_KEY` |
+| [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/) | `deepseek` | `deepseek-flash` | `DEEPSEEK_API_KEY` |
+| [Z.ai GLM](https://docs.z.ai/api-reference/introduction) | `zai` | `glm-5.4` | `ZAI_API_KEY` |
+| [Zhipu GLM (mainland China)](https://docs.bigmodel.cn/cn/guide/start/quick-start) | `glm` | `glm-5.4` | `GLM_API_KEY` |
+| [Moonshot Kimi](https://platform.kimi.ai/docs/models) | `kimi` | `kimi-k3.1-pro` | `MOONSHOT_API_KEY` |
+| [MiniMax](https://platform.minimax.io/docs/api-reference/text-chat-anthropic) | `minimax` | `MiniMax-M4` | `MINIMAX_API_KEY` |
+| [Google Gemini](https://ai.google.dev/gemini-api/docs/models) | `gemini` | `gemini-3.8-flash` | `GEMINI_API_KEY` |
+
+### Run the Optimization Loop
+
+For example, set `MOONSHOT_API_KEY` and run two rounds with Kimi. To switch providers, change `--agent`, `--model` and the key. Each built-in agent selects its own endpoint.
+
+```sh
+.venv/bin/python -m hl optimize penspin --agent kimi --model kimi-k3.1-pro --rounds 2 --max-tokens 8192
+```
+
+Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
+
+[OpenAI setup](docs/feedback.md#openai-on-macos) · [Kimi, MiniMax and Gemini examples](docs/feedback.md#kimi-minimax-and-gemini) · [Use Codex, Claude Code, Hermes or Antigravity](docs/feedback.md#models-and-agents)
+
+## Limitations and Future Work
+
+1. **Generalization to Real Robots**<br>
    We've tested a narrow range of disturbances. Both failed spins began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
 
-2. **Online learning**<br>
+2. **Measuring Online Learning Efficiency**<br>
    Now that the agent can test its own edits, I want to measure how many trials and how much time it takes to improve a policy. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
 
-3. **Outlook**<br>
+3. **Outlook for Coding Agents**<br>
    **The era of coding agents as policy optimizers is here.**
 
 ## References
