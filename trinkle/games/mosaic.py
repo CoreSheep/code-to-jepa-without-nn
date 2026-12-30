@@ -1,6 +1,6 @@
 """Mosaic. Complete colorful rows using a shuffled set of six ceramic motifs."""
 
-from itertools import pairwise
+from itertools import islice, pairwise
 from random import Random
 
 from trinkle import Output, Task, Trial
@@ -85,8 +85,20 @@ def _choose(act, board, color):
     return best
 
 
-def play(act, seed, record=None):
+def _pieces(seed):
     rng = Random(seed)
+    while True:
+        bag = list(range(1, len(MOTIFS) + 1))
+        rng.shuffle(bag)
+        yield from reversed(bag)
+
+
+def opening(seed):
+    """Group empty-board starts by their first two bags in exact draw order."""
+    return tuple(islice(_pieces(seed), 2 * len(MOTIFS)))
+
+
+def play(act, seed, record=None):
     board = (EMPTY,) * HEIGHT
     piece = cleared = ()
     score = lines = move = color = 0
@@ -106,12 +118,7 @@ def play(act, seed, record=None):
             )
 
     snapshot()
-    bag = []
-    while move < DROPS:
-        if not bag:
-            bag = list(range(1, len(MOTIFS) + 1))
-            rng.shuffle(bag)
-        color = bag.pop()
+    for color in islice(_pieces(seed), DROPS):
         choice = _choose(act, board, color)
         if choice is None:
             break
@@ -135,6 +142,7 @@ task = Task(
     {"rank": Output("points - peak - landing", -100000, 100000)},
     play,
     feedback=("lines", "moves"),
+    case_group=opening,
 )
 
 
