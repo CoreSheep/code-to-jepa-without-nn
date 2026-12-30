@@ -5,7 +5,7 @@
     "author": [{ "family": "Li", "given": "Jiufeng" }],
     "title": "Trinkle: A General Multi-Agent Framework for Heuristic Learning",
     "issued": { "date-parts": [[2026]] },
-    "version": "0.1.0",
+    "version": "0.2.0",
     "publisher": "GitHub",
     "URL": "https://github.com/CoreSheep/trinkle"
   }
