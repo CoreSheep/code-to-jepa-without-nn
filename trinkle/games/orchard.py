@@ -77,11 +77,13 @@ def _start(rng):
 
 
 def _features(board, gain, merges):
-    pairs = rough = 0
+    pairs = ready = rough = 0
     for i, j in NEIGHBORS:
         x, y = board[i], board[j]
         if x and y:
-            pairs += x == y
+            if x == y:
+                pairs += 1
+                ready += x
             rough += abs(x.bit_length() - y.bit_length())
     return {
         "gain": gain,
@@ -91,6 +93,7 @@ def _features(board, gain, merges):
         "rough": rough,
         "corner": max(board[0], board[4], board[20], board[24]),
         "order": sum((len(SNAKE) - i) * board[k] for i, k in enumerate(SNAKE)),
+        "ready": ready,
     }
 
 
@@ -140,10 +143,11 @@ task = Task(
     "orchard",
     "Reach a 384 fruit within 160 swipes. Maximize total merge points. "
     "Highest priority wins among legal swipes, before planting. Two merges guarantee a new 6. "
-    "gain is merge points, space counts empty cells, pairs are adjacent equals, rough sums "
+    "gain is merge points, space counts empty cells and pairs is the number of adjacent matches. "
+    "ready sums one fruit value per match, rough sums "
     "adjacent rank gaps, corner is the largest corner fruit and order favors large fruit "
     "early on a snake path from the top left.",
-    ("gain", "merges", "space", "pairs", "rough", "corner", "order"),
+    ("gain", "merges", "space", "pairs", "rough", "corner", "order", "ready"),
     {"priority": Output("gain", -1e9, 1e9)},
     play,
     feedback=("peak", "moves"),
@@ -158,4 +162,9 @@ CANDIDATES = {
     "smooth": {
         "priority": "order + 4 * gain + 60 * space + 40 * pairs - 15 * rough + 5 * corner"
     },
+    # Break close decisions in favor of neighboring fruits with similar ranks.
+    "smooth_space": {"priority": "space * 30 + gain + pairs * 5 - rough / 100"},
+    # Prioritize large pairs over the same number of small pairs.
+    "ripe_pairs": {"priority": "space * 15 + gain + pairs * 5 + ready - rough / 100"},
+    "clusters": {"priority": "space * 15 + gain + pairs * 18 + ready - rough"},
 }
