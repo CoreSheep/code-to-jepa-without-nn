@@ -51,7 +51,7 @@ We compared the previous winners with revised rules on **900 new games**. The se
 | [09 Mosaic](validation/arcade/mosaic.json) | Clear 22 rows and finish 60 drops | 292/300 | **299/300** | [MP4][09] |
 | [10 Slingshot](validation/arcade/slingshot.json) | Hit six targets and catch seven returns | 300/300 | **300/300** | [MP4][10] |
 
-Each game used 128 training and 128 validation cases. We froze all three policies before drawing the tests. The revised rules won 18 previously lost games and lost four previously won games. [Run the experiment](docs/game-evaluation.md) · [Videos, policies and trial logs][arcade]
+Each game used 128 training and 128 validation cases. We froze all three policies before drawing the tests. The revised rules won 18 previously lost games and lost four previously won games. [Replay these scores](REPRODUCE.md#replay-the-three-games) · [Run a new experiment](docs/game-evaluation.md) · [Videos and trial logs][arcade]
 
 ## Policy Improvements and Runtime Benchmarks
 
@@ -72,7 +72,7 @@ The six robotics tasks run in [MuJoCo 3.4.0][mujoco]. Gymnasium runs Atari throu
 | **06** | Five fingers, 21 joints, fixed wrist | 0.25 ms (4,000 Hz) | Elapsed time | 500 Hz |
 | **07** | `ALE/Breakout-v5` | One game frame | 160 × 210 RGB | Every frame |
 
-Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](trinkle/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](trinkle/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
+Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](src/trinkle/tasks/tabletop/tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](src/trinkle/tasks/pen/hand.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
 
 Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
 
@@ -85,7 +85,13 @@ cd trinkle
 
 [**Custom simulators**](docs/feedback.md#bring-your-own-simulator) · [**Multi-agent teams**](#multi-agent-optimization) · [**Models and agents**](#choose-a-model) · [**Python isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux) · [MIT License](LICENSE)
 
-[Try the offline example](docs/feedback.md#try-it-offline) with Python 3.12 or follow the setup below to run the built-in simulations.
+The package lives in [`src/trinkle/`](src/trinkle/). In a Python 3.12 virtual environment, run `python -m pip install -e .` to develop locally. Repeat this step if your editable install predates the move to `src/`. The simulation setup below installs the package for you.
+
+To [try Trinkle offline](docs/feedback.md#try-it-offline) without installing anything, run this from the repository root.
+
+```sh
+PYTHONPATH=src python -m trinkle eval examples.catch:task --seeds 3,7,19
+```
 
 ### Apple Silicon Setup and Video Export
 
@@ -153,7 +159,7 @@ Run different models or local functions in parallel. Turn on peer challenges to 
 Try the [two-agent example](examples/catch-team.json) without an API key.
 
 ```sh
-python -m trinkle optimize examples.catch:task --team examples/catch-team.json --rounds 1 --seed 15
+PYTHONPATH=src python -m trinkle optimize examples.catch:task --team examples/catch-team.json --rounds 1 --seed 15
 ```
 
 [Configure a team](docs/agent-teams.md) · [Mix models](docs/agent-teams.md#mix-models) · [Python API](docs/agent-teams.md#python-api)

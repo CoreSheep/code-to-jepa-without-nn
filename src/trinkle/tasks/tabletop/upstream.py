@@ -4,7 +4,7 @@ import sys
 from importlib import import_module
 from pathlib import Path
 
-SCENES = Path(__file__).resolve().parents[3] / "sim"
+SCENES = Path(__file__).resolve().parents[4] / "sim"
 if not (SCENES / "evaluate.py").is_file():
     raise RuntimeError("Missing tabletop scenes. Run ./setup.sh from the checkout.")
 

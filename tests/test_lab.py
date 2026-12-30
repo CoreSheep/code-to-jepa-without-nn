@@ -11,13 +11,13 @@ from unittest.mock import patch
 import mujoco as mj
 import numpy as np
 
+from studio.render import export
+from studio.runner import ROOT, TASKS, assemble, resample
+from studio.titles import caption, clear_rate
 from trinkle.tasks import GROUPS, components, title
 from trinkle.tasks.pen.hand import Spin, evaluate_spin, joints
 from trinkle.tasks.tabletop.tracking import SettledLetter, evaluate_reactive
 from trinkle.tasks.tabletop.upstream import Scene, policy
-from studio.render import export
-from studio.runner import ROOT, TASKS, assemble, resample
-from studio.titles import caption, clear_rate
 from validation.evidence import RELOCATED
 
 
@@ -38,7 +38,7 @@ class LocalTrials(unittest.TestCase):
         standard = {"time", "math", "xml.etree", "collections"}
         for path in (
             "sim/policy.py",
-            "trinkle/tasks/gym/control.py",
+            "src/trinkle/tasks/gym/control.py",
             *RELOCATED.values(),
         ):
             tree = ast.parse((ROOT / path).read_text())
@@ -133,8 +133,8 @@ class LocalTrials(unittest.TestCase):
                     self.assertGreater(positions[k + 2, e.m.body("spark_0").id, 2], 0)
                 else:
                     # Collision 108 stops ALE immediately. Only the visual effect continues.
-                    from trinkle.tasks.gym.control import TILES
                     from studio.runner import finish_impact
+                    from trinkle.tasks.gym.control import TILES
 
                     poses = [e.d.qpos.copy() for _ in range(90)]
                     finish_impact(poses, result, 2, 90)
@@ -246,7 +246,8 @@ class LocalTrials(unittest.TestCase):
         with (
             Spin("penspin", 40100) as e,
             patch(
-                "trinkle.tasks.pen.hand.joints", side_effect=lambda t: joints(min(t, 0.60))
+                "trinkle.tasks.pen.hand.joints",
+                side_effect=lambda t: joints(min(t, 0.60)),
             ),
         ):
             trial, _ = evaluate_spin(e, 40100)

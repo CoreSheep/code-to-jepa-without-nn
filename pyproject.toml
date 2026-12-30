@@ -22,5 +22,6 @@ Documentation = "https://github.com/CoreSheep/trinkle/blob/main/docs/feedback.md
 trinkle = "trinkle.__main__:main"
 
 [tool.setuptools.packages.find]
+where = ["src"]
 include = ["trinkle", "trinkle.*"]
 namespaces = false

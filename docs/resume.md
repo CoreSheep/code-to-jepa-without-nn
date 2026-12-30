@@ -3,6 +3,7 @@
 For a frozen run on a local macOS or Linux filesystem, keep the same simulator, dependencies and task implementation. Use the original run directory.
 
 ```sh
+export PYTHONPATH="$PWD/src"  # Skip if Trinkle is installed
 python3 -m trinkle test examples.catch:task --run output/catch --resume
 ```
 

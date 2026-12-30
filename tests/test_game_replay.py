@@ -1,6 +1,7 @@
 """Small synthetic archives catch damaged evidence even after rehashing."""
 
 import hashlib
+import io
 import json
 import shutil
 import subprocess
@@ -11,10 +12,11 @@ from random import Random
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from tests import source_env
 from trinkle.games import mosaic
 from trinkle.games.experiment import PILOT, run
 from trinkle.splits import AUDIT
-from validation.game_replay import verify
+from validation.game_replay import verify, verify_published
 
 
 class GameReplay(unittest.TestCase):
@@ -26,7 +28,7 @@ class GameReplay(unittest.TestCase):
             run(cls.fixture, train_size=2, validation_size=1, test_size=2, seed=72)
 
     def setUp(self):
-        self.root = Path(self.enterContext(TemporaryDirectory())) / "games"
+        self.root = Path(self.enterContext(TemporaryDirectory())) / "upgrade"
         shutil.copytree(self.fixture, self.root)
 
     def edit(self, relative, mutate):
@@ -43,11 +45,33 @@ class GameReplay(unittest.TestCase):
         before = (self.root / "checksums.json").read_bytes()
         result = subprocess.run(
             [sys.executable, "-S", "-m", "validation.game_replay", self.root],
+            env=source_env(),
             capture_output=True,
             check=True,
         )
         self.assertEqual(result.stdout.count(b"replay matched"), 3)
         self.assertEqual(before, (self.root / "checksums.json").read_bytes())
+
+    def test_published_archive_runs_the_same_verifier(self):
+        archive = shutil.make_archive(
+            str(self.root.parent / "games"), "zip", self.root.parent, "upgrade"
+        )
+        data = Path(archive).read_bytes()
+        with (
+            patch("validation.game_replay.urlopen", return_value=io.BytesIO(data)),
+            patch(
+                "validation.game_replay.ARCHIVE_SHA256",
+                hashlib.sha256(data).hexdigest(),
+            ),
+        ):
+            self.assertEqual(verify_published(), verify(self.fixture))
+
+    def test_published_download_rejects_bad_bytes_before_unpacking(self):
+        with (
+            patch("validation.game_replay.urlopen", return_value=io.BytesIO(b"bad")),
+            self.assertRaisesRegex(ValueError, "SHA-256"),
+        ):
+            verify_published()
 
     def test_missing_checksum_rejected(self):
         (self.root / "checksums.json").write_text("{}")

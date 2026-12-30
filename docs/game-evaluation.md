@@ -1,8 +1,9 @@
 # Compare heuristic game policies
 
-Run Mosaic, Orchard and Slingshot locally with Python 3.12. The games use the standard library and need no API key. Use a new directory for each experiment.
+[Replay the published scores](../REPRODUCE.md#replay-the-three-games) to check the original cases. The command below starts a new experiment with fresh test cases. Use Python 3.12 and a new output directory. No API key is required.
 
 ```sh
+export PYTHONPATH="$PWD/src"  # Skip if Trinkle is installed
 python -m trinkle.games --out output/games --workers 4
 ```
 
