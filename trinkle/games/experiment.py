@@ -10,7 +10,7 @@ from ..batch import MAX_WORKERS, Evaluator
 from ..splits import DEVELOPMENT, VALIDATION, SplitPlan, _sample, _size, draw_test
 from . import GAMES
 
-PILOT = DEVELOPMENT[:5000]
+PILOT = DEVELOPMENT[:7000]
 
 
 def _write(path, obj):
@@ -27,10 +27,40 @@ def _digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _plan(task, seed, train_size, validation_size, test_size):
-    # Reserve one representative per pilot group for draw_test's exclusion list.
-    group = task.case_group
-    pilot = {group(s): s for s in PILOT} if group else {}
+def _previous(root, name):
+    """Reuse the previous winner and case IDs. Never load prior scores or test rows."""
+    path = Path(root) / name
+    hashes = _read(path.parent / "checksums.json")
+    for filename in ("plan.json", "best.json", "test-seeds.json"):
+        if hashes[f"{name}/{filename}"] != _digest(path / filename):
+            raise ValueError(f"{name} previous {filename} changed")
+    plan = _read(path / "plan.json")
+    return {
+        "policy": _read(path / "best.json"),
+        "excluded": sorted(
+            set(
+                plan.get("previous", {}).get("excluded", [])
+                + plan["development"]
+                + plan["validation"]
+                + _read(path / "test-seeds.json")
+            )
+        ),
+    }
+
+
+def _policies(game, previous):
+    baseline = previous["policy"] if previous else game.task.baseline()
+    return {
+        "baseline": baseline,
+        **{k: v for k, v in game.CANDIDATES.items() if v != baseline},
+    }
+
+
+def _plan(task, seed, train_size, validation_size, test_size, previous=None):
+    # Reserve one representative per excluded group for the final draw.
+    group = task.case_group or int
+    blocked = previous["excluded"] if previous else ()
+    pilot = {group(s): s for s in (*PILOT, 40100, *blocked)}
     seen = set(pilot)
     val = _sample(
         Random(f"val:{task.name}:{seed}"), VALIDATION, validation_size, group, seen
@@ -60,25 +90,28 @@ def _summaries(reports):
     return {key: report.summary() for key, report in reports.items()}
 
 
-def _select(game, path, workers, seed, sizes):
+def _select(game, path, workers, seed, sizes, previous):
     path.mkdir()
-    plan, pilot = _plan(game.task, seed, *sizes)
-    baseline = game.task.baseline()
-    policies = {"baseline": baseline, **game.CANDIDATES}
+    plan, pilot = _plan(game.task, seed, *sizes, previous)
+    policies = _policies(game, previous)
+    candidates = list(policies)[1:]
     _write(
         path / "plan.json",
-        {"seed": seed, "candidate_order": list(game.CANDIDATES), **plan.data()},
+        {
+            "seed": seed,
+            "candidate_order": candidates,
+            "previous": previous or {},
+            **plan.data(),
+        },
     )
     _write(path / "candidates.json", policies)
     with Evaluator(f"{game.__name__}:task", workers) as runner:
         train = _stage(path / "train.json", runner, plan.train, policies)
-        leaders = sorted(game.CANDIDATES, key=lambda k: _rank(train[k]), reverse=True)[
-            :3
-        ]
+        leaders = sorted(candidates, key=lambda k: _rank(train[k]), reverse=True)[:3]
         finalists = {k: policies[k] for k in ("baseline", *leaders)}
         valid = _stage(path / "validation.json", runner, plan.validation, finalists)
     winner = max(valid, key=lambda k: _rank(valid[k]))
-    _write(path / "baseline.json", baseline)
+    _write(path / "baseline.json", policies["baseline"])
     _write(path / "best.json", finalists[winner])
     locked = {p.name: _digest(p) for p in path.glob("*.json")}
     _write(
@@ -127,7 +160,14 @@ def _test(game, path, workers, reserved):
 
 
 def run(
-    out, *, workers=1, seed=20261230, train_size=64, validation_size=32, test_size=100
+    out,
+    *,
+    previous=None,
+    workers=1,
+    seed=20261230,
+    train_size=64,
+    validation_size=32,
+    test_size=100,
 ):
     """Run a new experiment. Only training and validation use the supplied seed."""
     _size("workers", workers, MAX_WORKERS)
@@ -142,7 +182,12 @@ def run(
     summary, pilot = {}, {}
     for name, game in games.items():
         summary[name], pilot[name] = _select(
-            game, root / name, workers, seed, (train_size, validation_size, test_size)
+            game,
+            root / name,
+            workers,
+            seed,
+            (train_size, validation_size, test_size),
+            _previous(previous, name) if previous is not None else None,
         )
     reservations = {}
     for name, game in games.items():
@@ -150,7 +195,7 @@ def run(
         _check(game, path)
         plan = _read(path / "plan.json")
         plan["development"].extend(pilot[name])
-        seeds = draw_test(plan, game.task.case_group)
+        seeds = draw_test(plan, game.task.case_group or int)
         _write(path / "test-seeds.json", seeds)
         reservations[name] = _digest(path / "test-seeds.json")
     for name, game in games.items():
