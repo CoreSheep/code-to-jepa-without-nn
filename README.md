@@ -1,8 +1,28 @@
 # Heuristic Learning for Robotics and Atari
 
+**A Python framework for heuristic learning.** Coding agents revise policies between simulation runs. The controllers use no neural networks or gradient descent.
+
+[**Bring your own simulator**](docs/feedback.md#bring-your-own-simulator) · [**Choose a model or agent**](docs/feedback.md#models-and-agents) · [**Run Python in isolation**](docs/feedback.md#complete-python-policies) · [**Headless Linux**](docs/feedback.md#headless-linux)
+
+## Evaluate and improve a policy
+
+[Try the offline example](docs/feedback.md#try-it-offline) with just Python 3.12, or [set up MuJoCo on Apple Silicon](#run-on-apple-silicon) to run the pen spin.
+
+```sh
+# Evaluate two starting positions locally
+.venv/bin/python -m hl eval penspin --seeds 40100,40101
+
+# Ask OpenAI for two revisions and test each one
+.venv/bin/python -m hl optimize penspin --agent openai --model gpt-5.4-mini --rounds 2
+```
+
+The second command requires an [OpenAI key](docs/feedback.md#openai-on-macos). Each edit must improve both development and fresh confirmation results while preserving every previous pass. The loop freezes the selected policy for an independent test and saves the run in `output/hl/`.
+
+## Seven demos
+
 [**84-second reel**][reel] · [4K downloads][videos] · [1,000 trials](validation/holdout.jsonl) · [Reproduce](REPRODUCE.md) · [MIT License](LICENSE)
 
-Seven simulated tasks run locally on **16.47 KiB of policy code**. The controllers use no neural networks or gradient descent.
+The six MuJoCo tasks and Atari Breakout use **16.47 KiB of policy code**. The original policies passed **996 of 1,000 held-out trials**.
 
 Built entirely with **GPT-6.3 Astra (Extra High)** in Codex.<br>
 Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
@@ -19,11 +39,11 @@ Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 | 06 | Spin a pen 360° and catch it | 5.15 KiB | 100/100 | 98/100 | [MP4][06] |
 | 07 | Clear all 108 Atari bricks | 5.18 KiB | 98/100 | 100/100 | [MP4][07] |
 
-The policies passed **996 of 1,000 held-out trials**. [Shifted starts](REPRODUCE.md#fresh-test) move objects farther from their usual positions or vary the paddle position. The demos use a separate seed.
+[Shifted starts](REPRODUCE.md#fresh-test) move objects farther from their usual positions or vary the paddle position. The demos use a separate seed.
 
 ## How this works (HL + online learning)
 
-In heuristic learning (HL), the policy is code and the coding agent acts as the optimizer. I guided the edits in chat for the seven demos. The [feedback loop](docs/feedback.md) can now propose and test edits automatically between runs. Each policy stays fixed during a trial.
+The policy is code. The coding agent acts as the optimizer. I guided the edits in chat for the seven demos. The [automated loop](docs/feedback.md#selection-and-evidence) now handles revisions between trials. The policy stays fixed during each trial.
 
 ![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with Codex + GPT-6.3 Astra. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
 
@@ -63,19 +83,6 @@ python3 verify.py                  # Check the recorded results offline
 ./run.sh penspin --studio          # Open an interactive replay
 ./run.sh all --reactive --video    # Export 4K at 60 fps
 ```
-
-## Evaluate and improve a policy
-
-After setup, score a controller locally or let a coding agent propose changes. Only the second command needs an [OpenAI key](docs/feedback.md#openai-on-macos).
-
-```sh
-.venv/bin/python -m hl eval penspin --seeds 40100,40101
-.venv/bin/python -m hl optimize penspin --agent openai --model gpt-5.4-mini --rounds 2
-```
-
-Each edit must win on development and fresh confirmation cases. The loop freezes the selected policy before a separate audit. Experiments stay in `output/hl/` and leave the published results intact.
-
-[Bring your own simulator](docs/feedback.md#bring-your-own-simulator) · [Models and agents](docs/feedback.md#models-and-agents) · [Isolated Python policies](docs/feedback.md#complete-python-policies) · [Headless Linux](docs/feedback.md#headless-linux)
 
 ## Future improvements & conclusion
 
