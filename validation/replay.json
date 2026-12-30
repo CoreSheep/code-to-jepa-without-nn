@@ -1,9 +1,11 @@
 {
   "studio/runner.py": "ba21bef3b3a18a6c08e91375968347d2ce3467566aa7e70eebcce5ddfa988d97",
   "trinkle/__init__.py": "68af132c044c0d7629e768bb15ecac7794cbb865490316670fec3b95b2e9a1b8",
+  "trinkle/batch.py": "cbfeb3ee081f6c6e26e21c4155eb768d82e2a0184c34a986bc371753e9f3ae5a",
   "trinkle/eval.py": "7a853b4ccdf2102162a98a8e73d394115dfd623f99c010fc3b2da6beb8fd61c1",
-  "trinkle/loop.py": "d8c7abe3e747454aba0ca72acf9617170268a80152ca1b8c28d739f6239d2183",
+  "trinkle/loop.py": "691e7bd4caaff8a2e3db626fb301ff6d36c72b16e984dab7a594861be7c75f38",
   "trinkle/policy.py": "f5ddc9bff7b04523cd1a000e1d876c7fac089f35cd7fc1f450ee22036e9d1ffe",
+  "trinkle/records.py": "4b7820d0d2558828e12ad9212497a4cdb11b2cad2d3dda52aa7cd95282530b00",
   "trinkle/splits.py": "5beb6155e49656c77d83da1ce0732c7834e8499393f9730744ab9f9b97974efb",
   "trinkle/tasks/__init__.py": "01c42cd0e335c041d9151053e696ccbbe5062f2d2c8a7cbe3fa5a6b4ea879028",
   "trinkle/tasks/_base.py": "27bb01700eb691b97fa8954b7eb3ff0fab6f93d39490889a3fb9fe3fdcd2d963",
@@ -13,7 +15,7 @@
   "trinkle/tasks/pen/__init__.py": "bf0dc0a55f2ca4820b58c975ff769f3f725f441d9ab925a90ddb605b4907c5a5",
   "trinkle/tasks/tabletop/__init__.py": "ae81d4e0625f5a00cb41eaca8adb9f00fd54b898066caf49a43ad38206d5db55",
   "trinkle/tasks/tabletop/upstream.py": "526c0b7d982c3eab955cbc5c267d92dfedccfa95adae10045d476ad4541bf820",
-  "validation/evidence.py": "adb4318094699dbc36391c9b24e835d6ca0ab132ad71b615c52b45dc0b2b52a4",
+  "validation/evidence.py": "b14285909027ce5595859f354c201f391d6292ac3913116e126fc3cab9735086",
   "validation/holdout.py": "181e6a83ace062f6a9c9620f1a5a5ba7fb0f1892f4ba1458c392a29e8a8429d4",
   "validation/validate.py": "93a3d8fccd1109328881505559aa544c2bca4ef10c691979176a96ac6bd46bf2"
 }

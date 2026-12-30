@@ -62,7 +62,7 @@ class ParallelSelection(unittest.TestCase):
             return prompts, {
                 p.name: p.read_bytes()
                 for p in out.iterdir()
-                if p.name != "summary.json"
+                if p.name not in ("summary.json", "test.sqlite")
             }
 
         self.assertEqual(run(1), run(2))

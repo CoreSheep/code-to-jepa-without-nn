@@ -41,6 +41,11 @@ def parser():
         type=Path,
         help="Directory produced by optimize --defer-test",
     )
+    test.add_argument(
+        "--resume",
+        action="store_true",
+        help="Finish an interrupted test using its original draw.",
+    )
     for name, description in (
         ("init", "Print a task's baseline policy."),
         ("eval", "Score a policy on explicit cases without an agent."),
@@ -204,7 +209,9 @@ def main():
                 python=args.python or isinstance(policy, str),
             )
         elif args.action == "test":
-            result = run_test(args.task, out=args.run, workers=args.workers)
+            result = run_test(
+                args.task, out=args.run, workers=args.workers, resume=args.resume
+            )
         elif args.action == "eval":
             result = evaluate_batch(
                 args.task, map(int, args.seeds.split(",")), policy, workers=args.workers

@@ -1,12 +1,12 @@
 """Between-run policy revision with paired comparisons and a one-way audit."""
 
-import hashlib
 import json
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
 
+from . import records
 from .batch import Evaluator
 from .eval import Report, Task
 from .policy import InvalidPolicy, Policy
@@ -98,24 +98,14 @@ def _revise(current, text):
     return proposal
 
 
-def _serialize(value):
-    data = (
-        value
-        if isinstance(value, str)
-        else json.dumps(value, indent=2, allow_nan=False, sort_keys=True) + "\n"
-    )
-    return data.encode("utf-8")
-
-
-def _write(path, value):
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_bytes(_serialize(value))
-    tmp.replace(path)
-
-
-def _score(runner, seeds, policy):
-    """Retain every case, even if a policy fails only on an unseen observation."""
-    rows = list(runner.rows(seeds, policy))
+def _score(runner, seeds, policy, side, ledger):
+    """Persist each ordered result before requesting the next case."""
+    rows = [] if ledger is None else ledger.rows[side]
+    missing = seeds[len(rows) :]
+    for seed, row in zip(missing, runner.rows(missing, policy), strict=True):
+        if ledger is not None:
+            ledger.save(side, seed, row)
+        rows.append(row)
     scores = [row["score"] for row in rows]
     return {
         "task": runner.task.name,
@@ -138,21 +128,21 @@ def _compare(baseline, selected):
     }
 
 
-def _paired(runner, cases, initial, current, path):
-    baseline = _score(runner, cases, initial)
-    selected = _score(runner, cases, current) if initial != current else baseline
-    _write(path, {"baseline": baseline, "selected": selected})
+def _paired(runner, cases, initial, current, path, ledger=None):
+    baseline = _score(runner, cases, initial, "baseline", ledger)
+    selected = (
+        _score(runner, cases, current, "selected", ledger)
+        if initial != current
+        else baseline
+    )
+    records.write(path, {"baseline": baseline, "selected": selected})
     return _compare(baseline, selected)
-
-
-def _digest(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def _contract(task):
     """Check that the task declaration is unchanged across separate CLI calls."""
-    return _digest(
-        _serialize(
+    return records.digest(
+        records.serialize(
             {
                 "name": task.name,
                 "goal": task.goal,
@@ -171,15 +161,15 @@ def _freeze(runner, out, best, initial, current, plan, decisions, train):
     """Lock both policies and the split before reporting validation scores."""
     ext = best.suffix
     sources = {
-        best.name: _serialize(current),
-        f"initial{ext}": _serialize(initial),
-        "plan.json": _serialize(plan),
+        best.name: records.serialize(current),
+        f"initial{ext}": records.serialize(initial),
+        "plan.json": records.serialize(plan),
     }
     for name, source in sources.items():
         if (out / name).read_bytes() != source:
             raise RuntimeError(f"{name} changed outside the experiment")
-    hashes = {name: _digest(source) for name, source in sources.items()}
-    _write(out / "selection.json", hashes)
+    hashes = {name: records.digest(source) for name, source in sources.items()}
+    records.write(out / "selection.json", hashes)
     validation = _paired(
         runner, plan["validation"], initial, current, out / "validation.json"
     )
@@ -194,27 +184,28 @@ def _freeze(runner, out, best, initial, current, plan, decisions, train):
         "policy": str(best),
         "sha256": hashes[best.name],
     }
-    _write(out / "summary.json", result)
+    records.write(out / "summary.json", result)
     return result
 
 
-def run_test(task: Task | str, *, out: Path, workers: int = 1):
-    """Score one frozen run on a new paired test set, without an agent."""
+def run_test(task: Task | str, *, out: Path, workers: int = 1, resume=False):
+    """Score one frozen pair or finish an interrupted test on its original cases."""
     with Evaluator(task, workers) as runner:
-        return _run_test(runner, out=out)
+        return _run_test(runner, out=out, resume=resume)
 
 
-def _run_test(runner, *, out):
-    task = runner.task
+def _run_test(runner, *, out, resume=False):
     out = Path(out)
-    reservation = out / "freeze.json"
-    if reservation.exists():
-        raise ValueError("This run has already reserved its test cases")
-    hashes = json.loads((out / "selection.json").read_bytes())
+    with records.locked_selection(out, resume) as hashes:
+        return _test_locked(runner, out, hashes, resume)
+
+
+def _test_locked(runner, out, hashes, resume):
+    task = runner.task
 
     def checked_file(name):
         source = (out / name).read_bytes()
-        if _digest(source) != hashes.get(name):
+        if records.digest(source) != hashes.get(name):
             raise ValueError(f"{name} changed after selection")
         return source.decode("utf-8")
 
@@ -229,23 +220,25 @@ def _run_test(runner, *, out):
         raise ValueError("Invalid policy mode")
     initial = checked_file(f"initial.{ext}")
     current = checked_file(f"best.{ext}")
-    if result["sha256"] != hashes[f"best.{ext}"] or result["test"] is not None:
+    if result["test"] is not None:
+        raise ValueError("This run has already completed its test")
+    if result["sha256"] != hashes[f"best.{ext}"]:
         raise ValueError("Summary does not match the frozen policy")
     if ext == "json":
         initial, current = json.loads(initial), json.loads(current)
     runner.check_policy(initial)
     runner.check_policy(current)
-    final = draw_test(plan, task.case_group)
-    # Exclusive creation prevents concurrent testers from scoring different draws.
-    with reservation.open("xb") as file:
-        file.write(_serialize({"sha256": result["sha256"], "seeds": final}))
-    comparison = _paired(runner, final, initial, current, out / "audit.json")
+    draw = None if resume else draw_test(plan, task.case_group)
+    with records.test_ledger(out, hashes, result, plan["audit_size"], draw) as ledger:
+        comparison = _paired(
+            runner, ledger.seeds, initial, current, out / "audit.json", ledger
+        )
     result.update(
         test=comparison,
         baseline_audit=comparison["baseline"],
         audit=comparison["selected"],
     )
-    _write(out / "summary.json", result)
+    records.write(out / "summary.json", result)
     return result
 
 
@@ -315,14 +308,14 @@ def _select(runner, agent, split, out, seed, initial, python, defer_test):
     }
     if task.revision is not None:
         plan["task_revision"] = task.revision
-    _write(out / "plan.json", plan)
+    records.write(out / "plan.json", plan)
     current = initial
     reference = runner.evaluate(split.train, current)
     baseline = reference.data()
-    _write(out / "baseline.json", baseline)
-    _write(out / f"initial.{ext}", initial)
+    records.write(out / "baseline.json", baseline)
+    records.write(out / f"initial.{ext}", initial)
     best = out / f"best.{ext}"
-    _write(best, current)
+    records.write(best, current)
     history = []
     decisions = []
     for i, fresh in enumerate(split.confirmation):
@@ -332,7 +325,7 @@ def _select(runner, agent, split, out, seed, initial, python, defer_test):
         try:
             proposal = _revise(current, answer)
             candidate = runner.evaluate(split.train, proposal)
-            _write(prefix.with_suffix(".policy." + ext), proposal)
+            records.write(prefix.with_suffix(".policy." + ext), proposal)
             event["development"] = candidate.data()
             if beats(candidate, reference):
                 event["stage"] = "confirmation"
@@ -345,7 +338,7 @@ def _select(runner, agent, split, out, seed, initial, python, defer_test):
                 if beats(check, control):
                     event["decision"] = "accept"
                     current, reference = proposal, candidate
-                    _write(best, current)
+                    records.write(best, current)
             history.append(
                 {
                     "decision": event["decision"],
