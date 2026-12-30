@@ -5,13 +5,14 @@ import os
 import subprocess
 import sys
 import unittest
+from dataclasses import replace
 from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from trinkle import InvalidPolicy, evaluate
-from trinkle.batch import evaluate_batch
+from trinkle.batch import Evaluator, evaluate_batch
 from trinkle.tasks import load
 
 TASK = "examples.catch:task"
@@ -63,6 +64,20 @@ task = make()
                 self.assertEqual(os.environ["OPENAI_API_KEY"], "test-value")
                 with self.assertRaisesRegex(RuntimeError, "simulation interrupted"):
                     evaluate_batch(target, [4, -1, 7], workers=2)
+
+    def test_workers_reject_a_different_revision_or_task_declaration(self):
+        # A long-lived notebook can retain an older import than its spawned workers.
+        original = load(TASK)
+        for change in ({"revision": "old-physics"}, {"goal": "old scoring rule"}):
+            with (
+                self.subTest(change=change),
+                patch("examples.catch.task", replace(original, **change)),
+                Evaluator(TASK, workers=2) as runner,
+            ):
+                with self.assertRaisesRegex(ValueError, "Worker task"):
+                    runner.evaluate([3, 5], None)
+                with self.assertRaisesRegex(ValueError, "Worker task"):
+                    list(runner.rows([3, 5], None))
 
     def test_bad_rules_and_missing_tasks_propagate(self):
         with self.assertRaises(InvalidPolicy):

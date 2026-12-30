@@ -10,7 +10,7 @@ Trinkle should let someone replace a game, a robot or a scheduling problem witho
 
 [Three offline games](game-evaluation.md) exercise rule selection on disjoint cases across revisions. Next, vary board geometry, piece distributions and launch speeds, then measure how often a fixed policy transfers. Hold out entire rule variants as well as seeds.
 
-On an M4 Pro, eight local processes evaluated 32 pen spins in 0.80 seconds versus 4.28 seconds serially. Starting workers more than doubled the time for 32 inexpensive catch trials. Keep the default serial and let users choose based on [measured workloads](batch.md#worker-scaling-on-apple-m4-pro).
+On an M4 Pro, eight local processes evaluated 32 pen spins in 0.80 seconds versus 4.28 seconds serially. Using eight workers increased the time for 32 inexpensive catch trials from 0.071 to 0.146 seconds. Keep the default serial and let users choose based on [measured workloads](batch.md#worker-scaling-on-apple-m4-pro).
 
 ## What stays small
 

@@ -30,7 +30,7 @@ Each game excludes demo seed 40100 and development seeds 100000–106999. Orchar
 
 ## Compare a revision against its predecessor
 
-Add or edit a rule in the game's `CANDIDATES` dictionary. To compare it with a previous winner, use a new output directory and pass the previous experiment to the runner.
+Add or edit a rule in the game's `CANDIDATES` dictionary. The name `baseline` is reserved for the reference rule. To compare it with a previous winner, use a new output directory and pass the previous experiment to the runner.
 
 ```sh
 python -m trinkle.games --previous output/games --out output/upgrade --workers 4 \

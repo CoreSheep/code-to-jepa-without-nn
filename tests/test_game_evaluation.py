@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from trinkle.games import GAMES
+from trinkle.games import GAMES, mosaic
 from trinkle.games.experiment import PILOT, run
 from trinkle.splits import AUDIT, DEVELOPMENT, VALIDATION, draw_test
 
@@ -24,6 +24,14 @@ def read(path):
 class GameEvaluation(unittest.TestCase):
     def setUp(self):
         self.out = Path(self.enterContext(TemporaryDirectory())) / "games"
+
+    def test_candidate_cannot_overwrite_the_comparison_baseline(self):
+        with (
+            patch.dict(mosaic.CANDIDATES, baseline={"rank": "peak"}),
+            self.assertRaisesRegex(ValueError, "baseline"),
+        ):
+            run(self.out, **SMALL)
+        self.assertFalse(any(self.out.glob("*/test.json")))
 
     def test_freeze_before_draw_and_paired_reports(self):
         def draw(*args):

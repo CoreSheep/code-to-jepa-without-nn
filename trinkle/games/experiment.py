@@ -49,6 +49,10 @@ def _previous(root, name):
 
 
 def _policies(game, previous):
+    if "baseline" in game.CANDIDATES:
+        raise ValueError(
+            "The candidate name 'baseline' is reserved for the reference policy"
+        )
     baseline = previous["policy"] if previous else game.task.baseline()
     return {
         "baseline": baseline,

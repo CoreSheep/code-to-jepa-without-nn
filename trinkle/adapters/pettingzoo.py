@@ -30,6 +30,7 @@ class Episode:
 def _legal(space, observation, info):
     if (
         not isinstance(getattr(space, "n", None), Integral)
+        or getattr(space, "shape", ()) != ()
         or getattr(space, "start", 0) != 0
     ):
         raise ValueError("Expected a zero-based discrete action space")
