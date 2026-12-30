@@ -99,11 +99,17 @@ def parser():
                 help="Cases per confirmation round and for final validation (default 4 or --trials)",
             )
             cmd.add_argument("--rounds", type=int, default=3)
-            cmd.add_argument(
+            test_size = cmd.add_mutually_exclusive_group()
+            test_size.add_argument(
                 "--test-size",
-                "--audit",
                 type=int,
                 help="Paired test cases after freezing (default 8)",
+            )
+            test_size.add_argument(
+                "--audit",
+                dest="test_size",
+                type=int,
+                help="Legacy name for --test-size",
             )
             cmd.add_argument(
                 "--defer-test",
