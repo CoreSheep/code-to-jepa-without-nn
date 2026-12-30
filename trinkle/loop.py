@@ -7,7 +7,8 @@ from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
 
-from .eval import Report, Task, evaluate
+from .batch import Evaluator
+from .eval import Report, Task
 from .policy import InvalidPolicy, Policy
 from .splits import AUDIT, CONFIRMATION, DEVELOPMENT, SplitPlan, draw_test
 
@@ -89,6 +90,8 @@ def _revise(current, text):
             raise InvalidPolicy("Expected a JSON object") from None
         if not isinstance(patch, dict):
             raise InvalidPolicy("Expected a JSON object")
+        if any(type(v) is not str for v in patch.values()):
+            raise InvalidPolicy("Each rule must be a short expression")
         proposal = current | patch
     if proposal == current:
         raise InvalidPolicy("Proposal does not change the policy")
@@ -110,18 +113,12 @@ def _write(path, value):
     tmp.replace(path)
 
 
-def _score(task, seeds, policy):
+def _score(runner, seeds, policy):
     """Retain every case, even if a policy fails only on an unseen observation."""
-    rows = []
-    for case in seeds:
-        try:
-            (trial,) = evaluate(task, [case], policy).trials
-            rows.append(asdict(trial))
-        except InvalidPolicy as exc:
-            rows.append({"passed": False, "score": None, "error": str(exc)})
+    rows = list(runner.rows(seeds, policy))
     scores = [row["score"] for row in rows]
     return {
-        "task": task.name,
+        "task": runner.task.name,
         "seeds": seeds,
         "trials": rows,
         "passes": sum(row["passed"] for row in rows),
@@ -141,9 +138,9 @@ def _compare(baseline, selected):
     }
 
 
-def _paired(task, cases, initial, current, path):
-    baseline = _score(task, cases, initial)
-    selected = _score(task, cases, current) if initial != current else baseline
+def _paired(runner, cases, initial, current, path):
+    baseline = _score(runner, cases, initial)
+    selected = _score(runner, cases, current) if initial != current else baseline
     _write(path, {"baseline": baseline, "selected": selected})
     return _compare(baseline, selected)
 
@@ -170,7 +167,7 @@ def _contract(task):
     )
 
 
-def _freeze(task, out, best, initial, current, plan, decisions, train):
+def _freeze(runner, out, best, initial, current, plan, decisions, train):
     """Lock both policies and the split before reporting validation scores."""
     ext = best.suffix
     sources = {
@@ -184,10 +181,10 @@ def _freeze(task, out, best, initial, current, plan, decisions, train):
     hashes = {name: _digest(source) for name, source in sources.items()}
     _write(out / "selection.json", hashes)
     validation = _paired(
-        task, plan["validation"], initial, current, out / "validation.json"
+        runner, plan["validation"], initial, current, out / "validation.json"
     )
     result = {
-        "task": task.name,
+        "task": runner.task.name,
         "accepted": decisions.count("accept"),
         "rounds": len(decisions),
         "decisions": decisions,
@@ -201,8 +198,14 @@ def _freeze(task, out, best, initial, current, plan, decisions, train):
     return result
 
 
-def run_test(task: Task, *, out: Path):
+def run_test(task: Task | str, *, out: Path, workers: int = 1):
     """Score one frozen run on a new paired test set, without an agent."""
+    with Evaluator(task, workers) as runner:
+        return _run_test(runner, out=out)
+
+
+def _run_test(runner, *, out):
+    task = runner.task
     out = Path(out)
     reservation = out / "freeze.json"
     if reservation.exists():
@@ -228,11 +231,13 @@ def run_test(task: Task, *, out: Path):
         raise ValueError("Summary does not match the frozen policy")
     if ext == "json":
         initial, current = json.loads(initial), json.loads(current)
+    runner.check_policy(initial)
+    runner.check_policy(current)
     final = draw_test(plan, task.case_group)
     # Exclusive creation prevents concurrent testers from scoring different draws.
     with reservation.open("xb") as file:
         file.write(_serialize({"sha256": result["sha256"], "seeds": final}))
-    comparison = _paired(task, final, initial, current, out / "audit.json")
+    comparison = _paired(runner, final, initial, current, out / "audit.json")
     result.update(
         test=comparison,
         baseline_audit=comparison["baseline"],
@@ -243,7 +248,7 @@ def run_test(task: Task, *, out: Path):
 
 
 def optimize(
-    task: Task,
+    task: Task | str,
     agent: Callable[[str], str],
     *,
     out: Path,
@@ -257,6 +262,7 @@ def optimize(
     seed=None,
     initial: Policy | None = None,
     python=False,
+    workers: int = 1,
 ):
     """Tune on train_size cases, confirming edits on new validation_size batches.
 
@@ -272,21 +278,29 @@ def optimize(
     batch = 4 if trials is None else trials
     if test_size is None:
         test_size = 8 if audit is None else audit
-    split = SplitPlan.draw(
-        rounds=rounds,
-        train_size=batch if train_size is None else train_size,
-        validation_size=batch if validation_size is None else validation_size,
-        test_size=test_size,
-        seed=seed,
-        group=task.case_group,
-    )
+    with Evaluator(task, workers) as runner:
+        runner.check_policy(initial, python=python)
+        split = SplitPlan.draw(
+            rounds=rounds,
+            train_size=batch if train_size is None else train_size,
+            validation_size=batch if validation_size is None else validation_size,
+            test_size=test_size,
+            seed=seed,
+            group=runner.task.case_group,
+        )
+        return _select(
+            runner, agent, split, Path(out), seed, initial, python, defer_test
+        )
+
+
+def _select(runner, agent, split, out, seed, initial, python, defer_test):
+    task = runner.task
     if initial is None:
         initial = task.baseline(python)
     if isinstance(initial, dict):
         initial = task.baseline() | initial
     if isinstance(initial, str) != python:
         raise ValueError("Initial policy must match the selected mode")
-    out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     ext = "py" if python else "json"
     plan = {
@@ -299,7 +313,7 @@ def optimize(
     }
     _write(out / "plan.json", plan)
     current = initial
-    reference = evaluate(task, split.train, current)
+    reference = runner.evaluate(split.train, current)
     baseline = reference.data()
     _write(out / "baseline.json", baseline)
     _write(out / f"initial.{ext}", initial)
@@ -313,13 +327,13 @@ def optimize(
         answer = agent(_prompt(task, current, reference, history))
         try:
             proposal = _revise(current, answer)
-            candidate = evaluate(task, split.train, proposal)
+            candidate = runner.evaluate(split.train, proposal)
             _write(prefix.with_suffix(".policy." + ext), proposal)
             event["development"] = candidate.data()
             if beats(candidate, reference):
                 event["stage"] = "confirmation"
-                control = evaluate(task, fresh, current)
-                check = evaluate(task, fresh, proposal)
+                control = runner.evaluate(fresh, current)
+                check = runner.evaluate(fresh, proposal)
                 event["confirmation"] = {
                     "reference": control.data(),
                     "candidate": check.data(),
@@ -349,7 +363,7 @@ def optimize(
         history = history[-2:]
 
     result = _freeze(
-        task,
+        runner,
         out,
         best,
         initial,
@@ -358,4 +372,4 @@ def optimize(
         decisions,
         _compare(baseline, reference.data()),
     )
-    return result if defer_test else run_test(task, out=out)
+    return result if defer_test else _run_test(runner, out=out)
