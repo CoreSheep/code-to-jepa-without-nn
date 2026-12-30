@@ -1,14 +1,24 @@
 """Verify game evidence and replay both policies on every archived test start."""
 
 import argparse
+import hashlib
 import json
 from importlib import import_module
+from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.request import urlopen
+from zipfile import ZipFile
 
 from trinkle import Report, Trial, evaluate
 from trinkle.games import GAMES
 from trinkle.games.experiment import _digest, _plan, _policies, _rank, _read, _summaries
 from trinkle.splits import AUDIT, _size
+
+ARCHIVE_URL = (
+    "https://github.com/CoreSheep/trinkle/releases/download/arcade-v1/trinkle-games.zip"
+)
+ARCHIVE_SHA256 = "7790d918b2204e32a30536128478a2c86e078c1a493cc6a77a2fd6826e09455a"
 
 FROZEN = ("baseline", "best", "candidates", "plan", "train", "validation")
 FILES = (*FROZEN, "freeze", "test-seeds", "test")
@@ -124,11 +134,31 @@ def verify(root):
     return summary
 
 
+def verify_published():
+    """Replay the pinned arcade-v1 upgrade without touching local runs."""
+    with urlopen(ARCHIVE_URL, timeout=30) as response:
+        payload = response.read(1024 * 1024)
+    if hashlib.sha256(payload).hexdigest() != ARCHIVE_SHA256:
+        raise ValueError("Published game archive failed SHA-256 verification")
+    with TemporaryDirectory() as root, ZipFile(BytesIO(payload)) as archive:
+        archive.extractall(root)
+        return verify(Path(root) / "upgrade")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument(
+        "directory", type=Path, nargs="?", help="Extracted experiment directory"
+    )
+    source.add_argument(
+        "--published",
+        action="store_true",
+        help="Download and replay the 900 published arcade cases",
+    )
+    args = parser.parse_args()
     try:
-        games = verify(parser.parse_args().directory)
+        games = verify_published() if args.published else verify(args.directory)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.error(str(exc))
     for name, result in games.items():
