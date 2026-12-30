@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="406" viewBox="0 0 1000 406" role="img" aria-labelledby="title description">
+  <title id="title">How this works (HL + online learning)</title>
+  <desc id="description">On development seeds, run a heuristic policy, review failures, and work with a coding agent to revise the code. Once the code is frozen, score it on 1,000 fresh seeds. This final test does not feed back into development.</desc>
+  <defs>
+    <linearGradient id="background" x2="0.85" y2="1">
+      <stop stop-color="#122337"/>
+      <stop offset="1" stop-color="#0b1423"/>
+    </linearGradient>
+    <linearGradient id="arm" x2="0" y2="1">
+      <stop stop-color="#f0fcff"/>
+      <stop offset="1" stop-color="#82b3ce"/>
+    </linearGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="1" fill="#809ec1" opacity=".14"/>
+    </pattern>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 10 6 1 11" fill="none" stroke="#92e7d0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="test" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 10 6 1 11" fill="none" stroke="#a3bfdf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="998" height="404" rx="22" fill="url(#background)" stroke="#30455b" stroke-width="2"/>
+  <rect x="3" y="3" width="994" height="285" rx="20" fill="url(#grid)"/>
+
+  <!-- Development feedback returns only to the simulator. -->
+  <g fill="none" stroke="#92e7d0" stroke-width="2.6" stroke-linecap="round">
+    <path d="M826 76 V62 Q826 38 802 38 H671 M329 38 H198 Q174 38 174 62 V76" marker-end="url(#arrow)"/>
+    <path d="M274 144 H400" marker-end="url(#arrow)"/>
+    <path d="M600 144 H726" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Two-link arm and gripper. -->
+  <g transform="translate(174 144)" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="0" cy="46" rx="79" ry="9" fill="#06101d" opacity=".6"/>
+    <path d="M-75 45 H75" stroke="#456480" stroke-width="2"/>
+    <path d="M-60 44 V35 Q-60 30 -54 30 H-21 Q-15 30 -15 35 V44Z" fill="#80b0cd" stroke="#d7f0ff" stroke-width="2"/>
+    <path d="M-51 30 V17 H-24 V30" fill="#294462" stroke="#bdd5e7" stroke-width="2"/>
+    <path d="M-38 15 -11 -37 39 -19" fill="none" stroke="#203c52" stroke-width="25"/>
+    <path d="M-38 15 -11 -37 39 -19" fill="none" stroke="url(#arm)" stroke-width="18"/>
+    <g fill="#20354b" stroke="#d9f4ff" stroke-width="3">
+      <circle cx="-38" cy="14" r="14"/><circle cx="-11" cy="-37" r="14"/><circle cx="39" cy="-19" r="11"/>
+    </g>
+    <g fill="#7ee8cf">
+      <circle cx="-38" cy="14" r="5"/><circle cx="-11" cy="-37" r="5"/><circle cx="39" cy="-19" r="4"/>
+    </g>
+    <path d="M39 -6 V1 M21 18 V5 L26 1 H52 L57 5 V18" fill="none" stroke="#bedbe9" stroke-width="5"/>
+    <path d="M21 13 V20 M57 13 V20" stroke="#70dfc3" stroke-width="5"/>
+    <rect x="27" y="11" width="24" height="24" rx="4" fill="#4ab7a2" stroke="#9bf9db" stroke-width="2"/>
+    <path d="M31 15 H47" stroke="#9bf9db" stroke-width="2"/>
+  </g>
+
+  <!-- A replay trace with one missed target. -->
+  <g transform="translate(500 144)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-63" y="-44" width="116" height="84" rx="10" fill="#182b41" stroke="#a6c4df" stroke-width="2.6"/>
+    <path d="M-62 -23 H52 M-46 -7 H37 M-46 10 H37 M-46 27 H37" stroke="#3b556d" stroke-width="1.5"/>
+    <circle cx="-50" cy="-33" r="3" fill="#ffb57d"/><circle cx="-39" cy="-33" r="3" fill="#81e1d0"/>
+    <path d="M-46 16 Q-30 -15 -10 1 T26 18" fill="none" stroke="#a4ebda" stroke-width="3.5"/>
+    <path d="M50 32 68 50" stroke="#adc6e3" stroke-width="9"/>
+    <circle cx="33" cy="14" r="25" fill="#132338" stroke="#e4f0ff" stroke-width="4"/>
+    <path d="M25 6 41 22 M41 6 25 22" stroke="#ffb580" stroke-width="5"/>
+  </g>
+
+  <!-- A code diff and the conversation that guides it. -->
+  <g transform="translate(826 144)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-63" y="-44" width="110" height="86" rx="10" fill="#182b41" stroke="#a6c4df" stroke-width="2.6"/>
+    <path d="M-62 -23 H46" stroke="#3b556d" stroke-width="1.5"/>
+    <circle cx="-50" cy="-33" r="3" fill="#ffb57d"/><circle cx="-39" cy="-33" r="3" fill="#81e1d0"/>
+    <path d="M-48 -8 H-38 M-26 -8 H14" stroke="#ffb580" stroke-width="4"/>
+    <path d="M-48 9 H-38 M-43 4 V14 M-26 9 H1 M-26 25 H-7" stroke="#82e1c7" stroke-width="4"/>
+    <path d="M21 -4 H58 Q69 -4 69 7 V28 Q69 38 58 38 H39 L24 50 V38 H21 Q10 38 10 28 V7 Q10 -4 21 -4Z" fill="#224746" stroke="#93eed3" stroke-width="2.5"/>
+    <path d="M32 10 25 17 32 24 M47 10 54 17 47 24" fill="none" stroke="#abffe6" stroke-width="3.5"/>
+  </g>
+
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" text-anchor="middle">
+    <text x="500" y="45" fill="#9cf2d8" font-size="21" font-weight="600">Repeat on development seeds</text>
+    <g fill="#f3f8ff" font-size="26" font-weight="700">
+      <text x="174" y="234">Run the policy</text>
+      <text x="500" y="234">Inspect failures</text>
+      <text x="826" y="234">Revise the code</text>
+    </g>
+    <g fill="#c0d0e4" font-size="21">
+      <text x="174" y="263">MuJoCo or ALE</text>
+      <text x="500" y="263">Scores and replays</text>
+      <text x="826" y="263">Human + coding agent</text>
+    </g>
+
+    <!-- Holdout is a one-way path. -->
+    <rect x="24" y="310" width="952" height="72" rx="14" fill="#1b3049" stroke="#395474" stroke-width="1.5"/>
+    <g fill="none" stroke="#a3bfdf" stroke-width="2.6" stroke-linecap="round" marker-end="url(#test)">
+      <path d="M174 276 V316"/>
+      <path d="M285 346 H360"/>
+      <path d="M640 346 H704"/>
+    </g>
+    <g transform="translate(84 346)" fill="none" stroke="#acceff" stroke-width="2.6" stroke-linecap="round">
+      <rect x="-11" y="-3" width="22" height="17" rx="4"/>
+      <path d="M-7 -4 V-7 A7 7 0 0 1 7 -7 V-4 M0 4 V7"/>
+    </g>
+    <g fill="#edf5ff" font-weight="600" font-size="22">
+      <text x="192" y="353">Freeze policy</text>
+      <text x="500" y="353">1,000 fresh seeds</text>
+      <text x="837" y="353"><tspan fill="#9cf2d8">996 passed</tspan> · <tspan fill="#ffc599">4 failed</tspan></text>
+    </g>
+  </g>
+</svg>

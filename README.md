@@ -19,7 +19,30 @@ Inspired by Jiayi Weng’s blog post [*Beating Neural Nets with Code*][weng].
 | 06 | Spin a pen 360° and catch it | 5.15 KiB | 100/100 | 98/100 | [MP4][06] |
 | 07 | Clear all 108 Atari bricks | 5.18 KiB | 98/100 | 100/100 | [MP4][07] |
 
-We froze the policies and [committed 1,000 fresh seeds](validation/plan.json) before testing. Results show passes / trials. [Shifted starts](REPRODUCE.md#fresh-test) move objects farther or vary the paddle position. The demos use a separate seed.
+The policies passed **996 of 1,000 held-out trials**. [Shifted starts](REPRODUCE.md#fresh-test) move objects farther from their usual positions or vary the paddle position. The demos use a separate seed.
+
+## How this works (HL + online learning)
+
+In heuristic learning (HL), the policy is code and the coding agent acts as the optimizer. Today I share failures in chat and guide the agent's edits between runs. The policy stays fixed during each run.
+
+![Run the policy in MuJoCo or ALE, inspect failures, and revise the code with a coding agent. Repeat on development seeds. Freeze the policy before the separate held-out test.](docs/learning-loop.svg)
+
+We froze the policies and [committed 1,000 fresh seeds](validation/plan.json) before scoring. The [trial log](validation/holdout.jsonl) records two failed pen spins and two Atari timeouts with one brick left.
+
+## Simulation environment
+
+The six robotics tasks run in [MuJoCo 3.4.0][mujoco]. Gymnasium runs Atari through the Arcade Learning Environment (ALE).
+
+| Tasks | Setup | Simulation step | Policy input | Control rate |
+|---|---|---|---|---|
+| **01–04** | Two AgileX PiPER arms | 1 ms (1,000 Hz) | 320 × 240 RGB | 50 Hz |
+| **05** | Gento Luna V3, two arms | 1 ms (1,000 Hz) | 320 × 240 RGB | 50 Hz |
+| **06** | Five fingers, 21 joints, fixed wrist | 0.25 ms (4,000 Hz) | Elapsed time | 500 Hz |
+| **07** | `ALE/Breakout-v5` | One game frame | 160 × 210 RGB | Every frame |
+
+Tasks 01, 03, 04, and 05 use one camera frame per trial. [Task 02](tracking.py) checks for motion at 10 Hz while waiting for J to settle. In [task 06](penspin.py), the controller moves the fingers. MuJoCo computes the pen's motion from gravity and contact.
+
+Rates are per second of simulated time. The [Apple Metal renderer](studio/) exports replays at 3840 × 2160 and 60 fps.
 
 ## What changed
 
@@ -41,13 +64,23 @@ python3 verify.py                  # Check the recorded results offline
 ./run.sh all --reactive --video    # Export 4K at 60 fps
 ```
 
+## Future improvements & conclusion
+
+We've tested a narrow range of disturbances. Both failed spins began with the pen almost 4 mm off center. Real robots also face changes in friction, lighting, and camera position. I want to keep testing and refining the code under those conditions. My bet is that fast iteration with a strong LLM could give code-based policies an edge over neural policies.
+
+The next step is online learning. I want the agent to use feedback from each development run to update the policy and test the change automatically. I think the speed and efficiency of that loop will determine how far heuristic AGI can go. I'm optimistic.
+
+**The era of coding agents as policy optimizers is here.**
+
 ## References
 
-- Junhan — [Five JEPA tasks on X][junhan]
-- Jiayi Weng — [*Beating Neural Nets with Code*][weng]
+- Junhan · [Five JEPA tasks on X][junhan]
+- Jiayi Weng · [*Beating Neural Nets with Code*][weng]
+- Google DeepMind · [MuJoCo on GitHub][mujoco]
 
 [junhan]: https://x.com/DavidSunok47/status/2135715950850867289?s=20
 [weng]: https://trinkle23897.github.io/beating-neural-nets/#en
+[mujoco]: https://github.com/google-deepmind/mujoco
 [videos]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/tag/m4-demos-v1
 [reel]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/all-seven.mp4
 [01]: https://github.com/CoreSheep/code-to-jepa-without-nn/releases/download/m4-demos-v1/01-spell-jepa.mp4
